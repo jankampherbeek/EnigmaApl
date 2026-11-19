@@ -15,4 +15,12 @@ nonisolated struct RadixOverviewKeys {
     static let columnJulianDay = "view.radixoverviewscreen.column.julianday"
     static let select         = "view.radixoverviewscreen.select"
     static let help           = "view.radixoverviewscreen.help"
+    static let edit           = "view.radixoverviewscreen.edit"
+    static let delete         = "view.radixoverviewscreen.delete"
+    static let deleteTitle    = "view.radixoverviewscreen.delete.title"
+    static let deleteMessage  = "view.radixoverviewscreen.delete.message"
+    static let deleteConfirm  = "view.radixoverviewscreen.delete.confirm"
+    static let deleteCancel   = "view.radixoverviewscreen.delete.cancel"
+    static let deleteFailed   = "view.radixoverviewscreen.delete.failed"
+    static let notFound       = "view.radixoverviewscreen.notfound"
 }

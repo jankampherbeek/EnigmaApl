@@ -3,6 +3,7 @@
 // Created by Jan Kampherbeek 2026
 
 import SwiftUI
+import SwiftData
 
 private func ro(_ key: String) -> String {
     NSLocalizedString(key, tableName: "RadixOverview", bundle: .main, comment: "")
@@ -11,11 +12,16 @@ private func ro(_ key: String) -> String {
 struct RadixOverviewScreen: View {
     @EnvironmentObject private var chartSession: ChartSession
     @EnvironmentObject private var radixNav: RadixNavigator
+    @Environment(\.modelContext) private var modelContext
     @StateObject private var model = RadixOverviewModel()
     @State private var showHelp = false
+    @State private var chartToDelete: NamedChart? = nil
+    @State private var horoscopeToDelete: HoroscopeModel? = nil
+    @State private var showDeleteConfirmation = false
+    @State private var errorMessage: String? = nil
 
-    private let nameWidth: CGFloat = 240
-    private let julianDayWidth: CGFloat = 120
+    private let nameMinWidth: CGFloat = 120
+    private let julianDayWidth: CGFloat = 110
 
     var body: some View {
         ScrollView {
@@ -24,6 +30,12 @@ struct RadixOverviewScreen: View {
                     .font(.title2.weight(.semibold))
 
                 actionButtons
+
+                if let errorMessage {
+                    Text(errorMessage)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
 
                 chartsTable
             }
@@ -42,6 +54,17 @@ struct RadixOverviewScreen: View {
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: ro(RadixOverviewKeys.help))
+        }
+        .alert(ro(RadixOverviewKeys.deleteTitle), isPresented: $showDeleteConfirmation, presenting: horoscopeToDelete) { horoscope in
+            Button(ro(RadixOverviewKeys.deleteConfirm), role: .destructive) {
+                confirmDelete(horoscope)
+            }
+            Button(ro(RadixOverviewKeys.deleteCancel), role: .cancel) {
+                chartToDelete = nil
+                horoscopeToDelete = nil
+            }
+        } message: { horoscope in
+            Text(String(format: ro(RadixOverviewKeys.deleteMessage), horoscope.name))
         }
     }
 
@@ -71,50 +94,112 @@ struct RadixOverviewScreen: View {
                 .font(.callout)
         } else {
             GroupBox(ro(RadixOverviewKeys.chartsHeader)) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    VStack(spacing: 0) {
-                        HStack(spacing: 12) {
-                            Text(ro(RadixOverviewKeys.columnName))
-                                .frame(width: nameWidth, alignment: .leading)
-                            Text(ro(RadixOverviewKeys.columnJulianDay))
-                                .frame(width: julianDayWidth, alignment: .trailing)
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
+                VStack(spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(ro(RadixOverviewKeys.columnName))
+                            .frame(minWidth: nameMinWidth, maxWidth: .infinity, alignment: .leading)
+                        Text(ro(RadixOverviewKeys.columnJulianDay))
+                            .frame(width: julianDayWidth, alignment: .trailing)
+                        // Invisible copy of the row buttons, so the header columns line up with the rows.
+                        rowButtons(for: nil).hidden()
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
 
-                        Divider()
+                    Divider()
 
-                        ForEach(Array(chartSession.charts.enumerated()), id: \.element.id) { index, named in
-                            let isSelected = chartSession.selected?.id == named.id
-                            HStack(spacing: 12) {
-                                HStack(spacing: 4) {
-                                    if isSelected {
-                                        Image(systemName: "checkmark.circle.fill")
-                                            .foregroundStyle(Color.accentColor)
-                                            .imageScale(.small)
-                                    }
-                                    Text(named.name)
-                                        .lineLimit(1)
-                                }
-                                .frame(width: nameWidth, alignment: .leading)
-                                Text(model.formattedJulianDay(named.chart.JulianDay))
-                                    .frame(width: julianDayWidth, alignment: .trailing)
-                                    .foregroundStyle(.secondary)
-                            }
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 6)
-                            .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                chartSession.select(named)
-                                radixNav.setInspector(.positions)
-                            }
-                        }
+                    ForEach(Array(chartSession.charts.enumerated()), id: \.element.id) { index, named in
+                        chartRow(named, index: index)
                     }
                 }
             }
+        }
+    }
+
+    // MARK: - Chart row
+
+    /// One row: the chart information may wrap onto several lines; the buttons at the end always stay visible.
+    private func chartRow(_ named: NamedChart, index: Int) -> some View {
+        let isSelected = chartSession.selected?.id == named.id
+        return HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(Color.accentColor)
+                            .imageScale(.small)
+                    }
+                    Text(named.name)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(minWidth: nameMinWidth, maxWidth: .infinity, alignment: .leading)
+                Text(model.formattedJulianDay(named.chart.JulianDay))
+                    .frame(width: julianDayWidth, alignment: .trailing)
+                    .foregroundStyle(.secondary)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                chartSession.select(named)
+                radixNav.setInspector(.positions)
+            }
+
+            rowButtons(for: named)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
+    }
+
+    private func rowButtons(for named: NamedChart?) -> some View {
+        HStack(spacing: 6) {
+            Button(ro(RadixOverviewKeys.edit)) {
+                if let named { startEdit(named) }
+            }
+            Button(ro(RadixOverviewKeys.delete), role: .destructive) {
+                if let named { startDelete(named) }
+            }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .fixedSize()
+        .layoutPriority(1)
+    }
+
+    // MARK: - Actions
+
+    private func startEdit(_ named: NamedChart) {
+        errorMessage = nil
+        guard let horoscope = model.storedHoroscope(for: named, context: modelContext) else {
+            errorMessage = String(format: ro(RadixOverviewKeys.notFound), named.name)
+            return
+        }
+        chartSession.editingHoroscope = horoscope
+        chartSession.editingNamedChart = named
+        radixNav.setInspector(.editChart)
+    }
+
+    private func startDelete(_ named: NamedChart) {
+        errorMessage = nil
+        guard let horoscope = model.storedHoroscope(for: named, context: modelContext) else {
+            errorMessage = String(format: ro(RadixOverviewKeys.notFound), named.name)
+            return
+        }
+        chartToDelete = named
+        horoscopeToDelete = horoscope
+        showDeleteConfirmation = true
+    }
+
+    private func confirmDelete(_ horoscope: HoroscopeModel) {
+        let named = chartToDelete
+        chartToDelete = nil
+        horoscopeToDelete = nil
+        do {
+            try model.delete(horoscope, context: modelContext)
+            if let named { chartSession.remove(named) }
+        } catch {
+            errorMessage = ro(RadixOverviewKeys.deleteFailed)
         }
     }
 }

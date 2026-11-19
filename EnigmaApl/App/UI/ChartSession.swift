@@ -15,24 +15,28 @@ struct NamedChart: Identifiable {
     let baseRequest: CalcRequest
     /// UTC offset in decimal hours (e.g. 1.0 for +01:00, -5.5 for -05:30).
     let timeZoneOffsetHours: Double
+    /// Id of the stored HoroscopeModel this chart was calculated from, if known.
+    let horoscopeId: UUID?
 
-    init(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0) {
+    init(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil) {
         self.id = UUID()
         self.version = UUID()
         self.name = name
         self.chart = chart
         self.baseRequest = baseRequest
         self.timeZoneOffsetHours = timeZoneOffsetHours
+        self.horoscopeId = horoscopeId
     }
 
     /// Used internally to preserve identity while replacing chart content.
-    fileprivate init(preservingId id: UUID, name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double) {
+    fileprivate init(preservingId id: UUID, name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double, horoscopeId: UUID?) {
         self.id = id
         self.version = UUID()
         self.name = name
         self.chart = chart
         self.baseRequest = baseRequest
         self.timeZoneOffsetHours = timeZoneOffsetHours
+        self.horoscopeId = horoscopeId
     }
 }
 
@@ -68,8 +72,8 @@ final class ChartSession: ObservableObject {
         return Array(raw[1...12])
     }
 
-    func add(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0) {
-        let named = NamedChart(name: name, chart: chart, baseRequest: baseRequest, timeZoneOffsetHours: timeZoneOffsetHours)
+    func add(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil) {
+        let named = NamedChart(name: name, chart: chart, baseRequest: baseRequest, timeZoneOffsetHours: timeZoneOffsetHours, horoscopeId: horoscopeId)
         charts.append(named)
         selected = named
     }
@@ -83,6 +87,15 @@ final class ChartSession: ObservableObject {
         let removedId = charts[index].id
         charts.remove(at: index)
         if selected?.id == removedId {
+            selected = charts.last
+        }
+    }
+
+    /// Removes the given chart from the session, together with any other session charts
+    /// that were calculated from the same stored horoscope.
+    func remove(_ named: NamedChart) {
+        charts.removeAll { $0.id == named.id || (named.horoscopeId != nil && $0.horoscopeId == named.horoscopeId) }
+        if let sel = selected, !charts.contains(where: { $0.id == sel.id }) {
             selected = charts.last
         }
     }
@@ -106,12 +119,9 @@ final class ChartSession: ObservableObject {
 
     func replace(_ old: NamedChart, with new: NamedChart, timeZoneOffsetHours: Double? = nil) {
         guard let index = charts.firstIndex(where: { $0.id == old.id }) else { return }
-        let updated: NamedChart
-        if let tz = timeZoneOffsetHours {
-            updated = NamedChart(preservingId: old.id, name: new.name, chart: new.chart, baseRequest: new.baseRequest, timeZoneOffsetHours: tz)
-        } else {
-            updated = NamedChart(preservingId: old.id, name: new.name, chart: new.chart, baseRequest: new.baseRequest, timeZoneOffsetHours: old.timeZoneOffsetHours)
-        }
+        let updated = NamedChart(preservingId: old.id, name: new.name, chart: new.chart, baseRequest: new.baseRequest,
+                                 timeZoneOffsetHours: timeZoneOffsetHours ?? old.timeZoneOffsetHours,
+                                 horoscopeId: new.horoscopeId ?? old.horoscopeId)
         charts[index] = updated
         if selected?.id == old.id {
             selected = updated
@@ -134,7 +144,7 @@ final class ChartSession: ObservableObject {
                 calculationConfig: calculationConfig
             )
             let newChart = AstronCalcOrchestrator.PerformCalculation(newRequest, seWrapper: seWrapper)
-            return NamedChart(preservingId: named.id, name: named.name, chart: newChart, baseRequest: newRequest, timeZoneOffsetHours: named.timeZoneOffsetHours)
+            return NamedChart(preservingId: named.id, name: named.name, chart: newChart, baseRequest: newRequest, timeZoneOffsetHours: named.timeZoneOffsetHours, horoscopeId: named.horoscopeId)
         }
         if let selectedId {
             selected = charts.first(where: { $0.id == selectedId })

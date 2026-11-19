@@ -193,7 +193,7 @@ struct RadixSearchScreen: View {
         guard let (chart, request) = searchModel.calculateChart(for: horoscope, factorsToUse: factors, calculationConfig: activeConfigs.first?.calculationConfig ?? CalculationConfig()) else { return }
         let preferredDT = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first
         let tzOffset = parseTimeZoneOffset(preferredDT?.timeZoneIdentifier ?? "+00:00")
-        chartSession.add(name: horoscope.name, chart: chart, baseRequest: request, timeZoneOffsetHours: tzOffset)
+        chartSession.add(name: horoscope.name, chart: chart, baseRequest: request, timeZoneOffsetHours: tzOffset, horoscopeId: horoscope.id)
         radixNav.setInspector(.positions)
     }
 

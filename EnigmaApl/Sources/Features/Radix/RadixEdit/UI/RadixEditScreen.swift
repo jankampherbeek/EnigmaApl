@@ -174,11 +174,12 @@ struct RadixEditScreen: View {
         }
 
         let tz = utOffsetDecimalHours()
-        let newNamed = NamedChart(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: tz)
+        let horoscopeId = editModel.horoscope.id
+        let newNamed = NamedChart(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: tz, horoscopeId: horoscopeId)
         if let editing = chartSession.editingNamedChart {
             chartSession.replace(editing, with: newNamed, timeZoneOffsetHours: tz)
         } else {
-            chartSession.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: tz)
+            chartSession.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: tz, horoscopeId: horoscopeId)
         }
         chartSession.editingHoroscope = nil
         chartSession.editingNamedChart = nil

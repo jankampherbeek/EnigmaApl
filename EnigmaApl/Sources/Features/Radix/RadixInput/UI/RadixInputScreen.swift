@@ -170,9 +170,9 @@ struct RadixInputScreen: View {
 
     private func navigateToResult() {
         guard let chart = inputModel.lastChart, let request = inputModel.lastRequest else { return }
-        chartSession.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: utOffsetDecimalHours())
+        let horoscopeId = saveHoroscope(julianDate: request.JulianDay)
+        chartSession.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: utOffsetDecimalHours(), horoscopeId: horoscopeId)
         radixNav.setInspector(.positions)
-        saveHoroscope(julianDate: request.JulianDay)
     }
 
     private func utOffsetDecimalHours() -> Double {
@@ -182,14 +182,20 @@ struct RadixInputScreen: View {
         return utOffsetDirection == .earlier ? hours : -hours
     }
 
-    private func saveHoroscope(julianDate: Double) {
+    /// Saves the horoscope and returns its id, or nil when saving failed.
+    @discardableResult
+    private func saveHoroscope(julianDate: Double) -> UUID? {
         let repository = HoroscopeRepository(context: modelContext)
         let lat = dmsToDecimal(deg: latitudeDegrees ?? 0, min: latitudeMinutes ?? 0, sec: latitudeSeconds ?? 0, negative: latHemi == .south)
         let lon = dmsToDecimal(deg: longitudeDegrees ?? 0, min: longitudeMinutes ?? 0, sec: longitudeSeconds ?? 0, negative: lonHemi == .west)
         do {
             let horoscope = try repository.add(name: chartName, notes: chartDescription.isEmpty ? nil : chartDescription, source: source.isEmpty ? nil : source, roddenRating: roddenRating.rawValue, placeName: locationName.isEmpty ? nil : locationName, latitude: lat, longitude: lon)
             _ = try repository.addDateTime(to: horoscope, julianDate: julianDate, timeZoneIdentifier: utOffsetIdentifier(), originalInput: originalInputString())
-        } catch { showSaveWarning = true }
+            return horoscope.id
+        } catch {
+            showSaveWarning = true
+            return nil
+        }
     }
 
     private func utOffsetIdentifier() -> String {
