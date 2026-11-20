@@ -12,6 +12,8 @@ nonisolated enum ResultsExporterError: Error {
 
 /// Exports analysis results to a semicolon-delimited CSV file.
 ///
+/// All texts (headers, factor and sign names) are localized in the language of the user interface.
+///
 /// Each `AnalysisResult` case produces its own column layout.
 /// The file is written to `destinationPath` and overwrites any existing file.
 ///
@@ -49,6 +51,30 @@ nonisolated struct ResultsExporter {
 
     // MARK: - Helpers
 
+    /// Localized display name of a factor, in the language of the user interface.
+    private func name(_ factor: Factors) -> String {
+        NSLocalizedString(factor.localizedName, bundle: .main, comment: "")
+    }
+
+    /// Localized display name of a sign, in the language of the user interface.
+    private func name(_ sign: Signs) -> String {
+        NSLocalizedString(sign.rbKey, bundle: .main, comment: "")
+    }
+
+    /// Localized text from the ResearchProjects table.
+    private func t(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "ResearchProjects", bundle: .main, comment: "")
+    }
+
+    private var lblData: String    { t(ResearchProjectsKeys.csvData) }
+    private var lblControl: String { t(ResearchProjectsKeys.csvControl) }
+    private var lblTotal: String   { t(ResearchProjectsKeys.csvTotal) }
+
+    /// Comment line with the number of skipped records.
+    private func skippedLine(_ count: Int) -> String {
+        "# \(t(ResearchProjectsKeys.csvSkipped)): \(count)"
+    }
+
     /// Formats a control-group integer count.
     /// When divisor > 1, divides and shows one decimal place; otherwise plain integer.
     private func ctrl(_ count: Int, divisor: Int) -> String {
@@ -71,8 +97,8 @@ nonisolated struct ResultsExporter {
     /// ```
     private func buildFactorsInSignsCsv(_ result: FactorsInSignsResult, divisor: Int) -> String {
         var lines: [String] = []
-        let signHeaders = Signs.allCases.map { "\($0)" }.joined(separator: ";")
-        let colHeader   = "Factor;\(signHeaders);Total"
+        let signHeaders = Signs.allCases.map { name($0) }.joined(separator: ";")
+        let colHeader   = "\(t(ResearchProjectsKeys.csvFactor));\(signHeaders);\(lblTotal)"
 
         // Per-sign totals across all factors
         let dataSignTotals: [Int] = (0..<12).map { si in
@@ -84,28 +110,28 @@ nonisolated struct ResultsExporter {
         let dataGrandTotal = dataSignTotals.reduce(0, +)
         let ctrlGrandTotal = ctrlSignTotals.reduce(0, +)
 
-        lines.append("Data")
+        lines.append(lblData)
         lines.append(colHeader)
         for dist in result.distributions {
             let dataCounts = dist.signCounts.map { String($0.dataCount) }.joined(separator: ";")
-            lines.append("\(dist.factor);\(dataCounts);\(dist.totalData)")
+            lines.append("\(name(dist.factor));\(dataCounts);\(dist.totalData)")
         }
         let dataTotalRow = dataSignTotals.map { String($0) }.joined(separator: ";")
-        lines.append("Total;\(dataTotalRow);\(dataGrandTotal)")
+        lines.append("\(lblTotal);\(dataTotalRow);\(dataGrandTotal)")
 
         lines.append("")
-        lines.append("Control group")
+        lines.append(lblControl)
         lines.append(colHeader)
         for dist in result.distributions {
             let ctrlCounts = dist.signCounts.map { ctrl($0.controlCount, divisor: divisor) }.joined(separator: ";")
-            lines.append("\(dist.factor);\(ctrlCounts);\(ctrl(dist.totalControl, divisor: divisor))")
+            lines.append("\(name(dist.factor));\(ctrlCounts);\(ctrl(dist.totalControl, divisor: divisor))")
         }
         let ctrlTotalRow = ctrlSignTotals.map { ctrl($0, divisor: divisor) }.joined(separator: ";")
-        lines.append("Total;\(ctrlTotalRow);\(ctrl(ctrlGrandTotal, divisor: divisor))")
+        lines.append("\(lblTotal);\(ctrlTotalRow);\(ctrl(ctrlGrandTotal, divisor: divisor))")
 
         if result.skippedRecords > 0 {
             lines.append("")
-            lines.append("# Skipped records: \(result.skippedRecords)")
+            lines.append(skippedLine(result.skippedRecords))
         }
         return lines.joined(separator: "\n")
     }
@@ -124,8 +150,8 @@ nonisolated struct ResultsExporter {
     /// ```
     private func buildFactorsInHousesCsv(_ result: FactorsInHousesResult, divisor: Int) -> String {
         var lines: [String] = []
-        let houseHeaders = (1...result.nrOfHouses).map { "House \($0)" }.joined(separator: ";")
-        let colHeader    = "Factor;\(houseHeaders);Total"
+        let houseHeaders = (1...result.nrOfHouses).map { String(format: t(ResearchProjectsKeys.csvHouse), $0) }.joined(separator: ";")
+        let colHeader    = "\(t(ResearchProjectsKeys.csvFactor));\(houseHeaders);\(lblTotal)"
 
         // Per-house totals across all factors
         let dataHouseTotals: [Int] = (0..<result.nrOfHouses).map { hi in
@@ -137,28 +163,28 @@ nonisolated struct ResultsExporter {
         let dataGrandTotal = dataHouseTotals.reduce(0, +)
         let ctrlGrandTotal = ctrlHouseTotals.reduce(0, +)
 
-        lines.append("Data")
+        lines.append(lblData)
         lines.append(colHeader)
         for dist in result.distributions {
             let dataCounts = dist.houseCounts.map { String($0.dataCount) }.joined(separator: ";")
-            lines.append("\(dist.factor);\(dataCounts);\(dist.totalData)")
+            lines.append("\(name(dist.factor));\(dataCounts);\(dist.totalData)")
         }
         let dataTotalRow = dataHouseTotals.map { String($0) }.joined(separator: ";")
-        lines.append("Total;\(dataTotalRow);\(dataGrandTotal)")
+        lines.append("\(lblTotal);\(dataTotalRow);\(dataGrandTotal)")
 
         lines.append("")
-        lines.append("Control group")
+        lines.append(lblControl)
         lines.append(colHeader)
         for dist in result.distributions {
             let ctrlCounts = dist.houseCounts.map { ctrl($0.controlCount, divisor: divisor) }.joined(separator: ";")
-            lines.append("\(dist.factor);\(ctrlCounts);\(ctrl(dist.totalControl, divisor: divisor))")
+            lines.append("\(name(dist.factor));\(ctrlCounts);\(ctrl(dist.totalControl, divisor: divisor))")
         }
         let ctrlTotalRow = ctrlHouseTotals.map { ctrl($0, divisor: divisor) }.joined(separator: ";")
-        lines.append("Total;\(ctrlTotalRow);\(ctrl(ctrlGrandTotal, divisor: divisor))")
+        lines.append("\(lblTotal);\(ctrlTotalRow);\(ctrl(ctrlGrandTotal, divisor: divisor))")
 
         if result.skippedRecords > 0 {
             lines.append("")
-            lines.append("# Skipped records: \(result.skippedRecords)")
+            lines.append(skippedLine(result.skippedRecords))
         }
         return lines.joined(separator: "\n")
     }
@@ -194,9 +220,9 @@ nonisolated struct ResultsExporter {
         }
 
         let angleHeaders = angles.map { "\($0.formatted(.number.precision(.significantDigits(1...5))))°" }.joined(separator: ";")
-        let colHeader = "Factor 1;Factor 2;\(angleHeaders);Total"
+        let colHeader = "\(t(ResearchProjectsKeys.csvFactor1));\(t(ResearchProjectsKeys.csvFactor2));\(angleHeaders);\(lblTotal)"
 
-        for (sectionLabel, isData) in [("Data", true), ("Control group", false)] {
+        for (sectionLabel, isData) in [(lblData, true), (lblControl, false)] {
             let angleTotals: [Int] = angles.map { angle in
                 result.counts.filter { $0.aspectAngle == angle }
                     .reduce(0) { $0 + (isData ? $1.dataCount : $1.controlCount) }
@@ -210,16 +236,16 @@ nonisolated struct ResultsExporter {
                 let rowTotal = row.reduce(0, +)
                 let cells = row.map { isData ? "\($0)" : ctrl($0, divisor: divisor) }.joined(separator: ";")
                 let rowTotalStr = isData ? "\(rowTotal)" : ctrl(rowTotal, divisor: divisor)
-                lines.append("\(pair.0);\(pair.1);\(cells);\(rowTotalStr)")
+                lines.append("\(name(pair.0));\(name(pair.1));\(cells);\(rowTotalStr)")
             }
             let totCells = angleTotals.map { isData ? "\($0)" : ctrl($0, divisor: divisor) }.joined(separator: ";")
             let grandTotalStr = isData ? "\(grandTotal)" : ctrl(grandTotal, divisor: divisor)
-            lines.append("Total;;\(totCells);\(grandTotalStr)")
+            lines.append("\(lblTotal);;\(totCells);\(grandTotalStr)")
             lines.append("")
         }
 
         if result.skippedRecords > 0 {
-            lines.append("# Skipped records: \(result.skippedRecords)")
+            lines.append(skippedLine(result.skippedRecords))
         }
         return lines.joined(separator: "\n")
     }
@@ -231,30 +257,34 @@ nonisolated struct ResultsExporter {
     /// Data
     /// Factor;Count
     /// …
+    /// Total;<sum>
     ///
     /// Control group
     /// Factor;Count
     /// …
+    /// Total;<sum>
     /// ```
     private func buildUnaspectCsv(_ result: UnaspectResult, divisor: Int) -> String {
         var lines: [String] = []
-        let colHeader = "Factor;Count"
+        let colHeader = "\(t(ResearchProjectsKeys.csvFactor));\(t(ResearchProjectsKeys.csvCount))"
 
-        lines.append("Data")
+        lines.append(lblData)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.factor);\(c.dataCount)")
+            lines.append("\(name(c.factor));\(c.dataCount)")
         }
+        lines.append("\(lblTotal);\(result.counts.reduce(0) { $0 + $1.dataCount })")
         lines.append("")
-        lines.append("Control group")
+        lines.append(lblControl)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.factor);\(ctrl(c.controlCount, divisor: divisor))")
+            lines.append("\(name(c.factor));\(ctrl(c.controlCount, divisor: divisor))")
         }
+        lines.append("\(lblTotal);\(ctrl(result.counts.reduce(0) { $0 + $1.controlCount }, divisor: divisor))")
 
         if result.skippedRecords > 0 {
             lines.append("")
-            lines.append("# Skipped records: \(result.skippedRecords)")
+            lines.append(skippedLine(result.skippedRecords))
         }
         return lines.joined(separator: "\n")
     }
@@ -273,23 +303,23 @@ nonisolated struct ResultsExporter {
     /// ```
     private func buildMidpointsCsv(_ result: MidpointsResult, divisor: Int) -> String {
         var lines: [String] = []
-        let colHeader = "Factor A;Factor B;Occupant;Dial size;Count"
+        let colHeader = "\(t(ResearchProjectsKeys.csvFactorA));\(t(ResearchProjectsKeys.csvFactorB));\(t(ResearchProjectsKeys.csvOccupant));\(t(ResearchProjectsKeys.csvDialSize));\(t(ResearchProjectsKeys.csvCount))"
 
-        lines.append("Data")
+        lines.append(lblData)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.factorA);\(c.factorB);\(c.occupant);\(c.dialSize);\(c.dataCount)")
+            lines.append("\(name(c.factorA));\(name(c.factorB));\(name(c.occupant));\(c.dialSize);\(c.dataCount)")
         }
         lines.append("")
-        lines.append("Control group")
+        lines.append(lblControl)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.factorA);\(c.factorB);\(c.occupant);\(c.dialSize);\(ctrl(c.controlCount, divisor: divisor))")
+            lines.append("\(name(c.factorA));\(name(c.factorB));\(name(c.occupant));\(c.dialSize);\(ctrl(c.controlCount, divisor: divisor))")
         }
 
         if result.skippedRecords > 0 {
             lines.append("")
-            lines.append("# Skipped records: \(result.skippedRecords)")
+            lines.append(skippedLine(result.skippedRecords))
         }
         return lines.joined(separator: "\n")
     }
@@ -310,25 +340,25 @@ nonisolated struct ResultsExporter {
     /// ```
     private func buildHarmonicsCsv(_ result: HarmonicsResult, divisor: Int) -> String {
         var lines: [String] = []
-        lines.append("Harmonic number;\(result.harmonicNumber)")
+        lines.append("\(t(ResearchProjectsKeys.csvHarmonicNumber));\(result.harmonicNumber)")
         lines.append("")
-        let colHeader = "Harmonic factor;Radix factor;Count"
+        let colHeader = "\(t(ResearchProjectsKeys.csvHarmonicFactor));\(t(ResearchProjectsKeys.csvRadixFactor));\(t(ResearchProjectsKeys.csvCount))"
 
-        lines.append("Data")
+        lines.append(lblData)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.harmonicFactor);\(c.radixFactor);\(c.dataCount)")
+            lines.append("\(name(c.harmonicFactor));\(name(c.radixFactor));\(c.dataCount)")
         }
         lines.append("")
-        lines.append("Control group")
+        lines.append(lblControl)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.harmonicFactor);\(c.radixFactor);\(ctrl(c.controlCount, divisor: divisor))")
+            lines.append("\(name(c.harmonicFactor));\(name(c.radixFactor));\(ctrl(c.controlCount, divisor: divisor))")
         }
 
         if result.skippedRecords > 0 {
             lines.append("")
-            lines.append("# Skipped records: \(result.skippedRecords)")
+            lines.append(skippedLine(result.skippedRecords))
         }
         return lines.joined(separator: "\n")
     }
@@ -347,7 +377,7 @@ nonisolated struct ResultsExporter {
     /// ```
     private func buildParallelsCsv(_ result: ParallelsResult, divisor: Int) -> String {
         var lines: [String] = []
-        let colHeader = "Factor 1;Factor 2;Parallel;Contra-parallel;Total"
+        let colHeader = "\(t(ResearchProjectsKeys.csvFactor1));\(t(ResearchProjectsKeys.csvFactor2));\(t(ResearchProjectsKeys.csvParallel));\(t(ResearchProjectsKeys.csvContraParallel));\(lblTotal)"
 
         // Unique factor pairs in sorted order
         var seen = Set<String>()
@@ -366,8 +396,7 @@ nonisolated struct ResultsExporter {
             return (match?.dataCount ?? 0, match?.controlCount ?? 0)
         }
 
-        for section in ["Data", "Control group"] {
-            let isData = (section == "Data")
+        for (section, isData) in [(lblData, true), (lblControl, false)] {
             lines.append(section)
             lines.append(colHeader)
             var totalP = 0, totalC = 0
@@ -379,18 +408,18 @@ nonisolated struct ResultsExporter {
                 let pOut = isData ? "\(pRaw)" : ctrl(pRaw, divisor: divisor)
                 let cOut = isData ? "\(cRaw)" : ctrl(cRaw, divisor: divisor)
                 let sOut = isData ? "\(pRaw + cRaw)" : ctrl(pRaw + cRaw, divisor: divisor)
-                lines.append("\(f1);\(f2);\(pOut);\(cOut);\(sOut)")
+                lines.append("\(name(f1));\(name(f2));\(pOut);\(cOut);\(sOut)")
                 totalP += pRaw; totalC += cRaw
             }
             let pOut = isData ? "\(totalP)" : ctrl(totalP, divisor: divisor)
             let cOut = isData ? "\(totalC)" : ctrl(totalC, divisor: divisor)
             let sOut = isData ? "\(totalP + totalC)" : ctrl(totalP + totalC, divisor: divisor)
-            lines.append("Total;\(pOut);\(cOut);\(sOut)")
+            lines.append("\(lblTotal);;\(pOut);\(cOut);\(sOut)")
             lines.append("")
         }
 
         if result.skippedRecords > 0 {
-            lines.append("# Skipped records: \(result.skippedRecords)")
+            lines.append(skippedLine(result.skippedRecords))
         }
         return lines.joined(separator: "\n")
     }
@@ -409,23 +438,23 @@ nonisolated struct ResultsExporter {
     /// ```
     private func buildDeclMidpointsCsv(_ result: DeclMidpointsResult, divisor: Int) -> String {
         var lines: [String] = []
-        let colHeader = "Factor A;Factor B;Occupant;Count"
+        let colHeader = "\(t(ResearchProjectsKeys.csvFactorA));\(t(ResearchProjectsKeys.csvFactorB));\(t(ResearchProjectsKeys.csvOccupant));\(t(ResearchProjectsKeys.csvCount))"
 
-        lines.append("Data")
+        lines.append(lblData)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.factorA);\(c.factorB);\(c.occupant);\(c.dataCount)")
+            lines.append("\(name(c.factorA));\(name(c.factorB));\(name(c.occupant));\(c.dataCount)")
         }
         lines.append("")
-        lines.append("Control group")
+        lines.append(lblControl)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.factorA);\(c.factorB);\(c.occupant);\(ctrl(c.controlCount, divisor: divisor))")
+            lines.append("\(name(c.factorA));\(name(c.factorB));\(name(c.occupant));\(ctrl(c.controlCount, divisor: divisor))")
         }
 
         if result.skippedRecords > 0 {
             lines.append("")
-            lines.append("# Skipped records: \(result.skippedRecords)")
+            lines.append(skippedLine(result.skippedRecords))
         }
         return lines.joined(separator: "\n")
     }
@@ -446,25 +475,25 @@ nonisolated struct ResultsExporter {
     /// ```
     private func buildOobCsv(_ result: OobResult, divisor: Int) -> String {
         var lines: [String] = []
-        lines.append("Obliquity threshold;\(result.obliquity.formatted(.number.precision(.fractionLength(4))))")
+        lines.append("\(t(ResearchProjectsKeys.csvObliquity));\(result.obliquity.formatted(.number.precision(.fractionLength(4))))")
         lines.append("")
-        let colHeader = "Factor;Count"
+        let colHeader = "\(t(ResearchProjectsKeys.csvFactor));\(t(ResearchProjectsKeys.csvCount))"
 
-        lines.append("Data")
+        lines.append(lblData)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.factor);\(c.dataCount)")
+            lines.append("\(name(c.factor));\(c.dataCount)")
         }
         lines.append("")
-        lines.append("Control group")
+        lines.append(lblControl)
         lines.append(colHeader)
         for c in result.counts {
-            lines.append("\(c.factor);\(ctrl(c.controlCount, divisor: divisor))")
+            lines.append("\(name(c.factor));\(ctrl(c.controlCount, divisor: divisor))")
         }
 
         if result.skippedRecords > 0 {
             lines.append("")
-            lines.append("# Skipped records: \(result.skippedRecords)")
+            lines.append(skippedLine(result.skippedRecords))
         }
         return lines.joined(separator: "\n")
     }

@@ -113,6 +113,26 @@
 "view.researchresultscreen.export.failed"              = "Échec de l'export.";
 "view.researchresultscreen.button.back"                = "Retour";
 
+"view.researchresultscreen.csv.data"      = "Données";
+"view.researchresultscreen.csv.control"   = "Groupe de contrôle";
+"view.researchresultscreen.csv.total"     = "Total";
+"view.researchresultscreen.csv.factor"    = "Facteur";
+"view.researchresultscreen.csv.factor1"   = "Facteur 1";
+"view.researchresultscreen.csv.factor2"   = "Facteur 2";
+"view.researchresultscreen.csv.factora"   = "Facteur A";
+"view.researchresultscreen.csv.factorb"   = "Facteur B";
+"view.researchresultscreen.csv.occupant"  = "Occupant";
+"view.researchresultscreen.csv.dialsize"  = "Cadran";
+"view.researchresultscreen.csv.count"     = "Nombre";
+"view.researchresultscreen.csv.house"     = "Maison %d";
+"view.researchresultscreen.csv.harmonicfactor" = "Facteur harmonique";
+"view.researchresultscreen.csv.radixfactor" = "Facteur radix";
+"view.researchresultscreen.csv.parallel"  = "Parallèle";
+"view.researchresultscreen.csv.contraparallel" = "Contre-parallèle";
+"view.researchresultscreen.csv.harmonicnumber" = "Nombre harmonique";
+"view.researchresultscreen.csv.obliquity" = "Seuil d'obliquité";
+"view.researchresultscreen.csv.skipped"   = "Enregistrements ignorés";
+
 "view.researchprojectconfigscreen.title"               = "Configuration du projet";
 "view.researchprojectconfigscreen.section.factors"     = "Facteurs";
 "view.researchprojectconfigscreen.section.aspects"     = "Aspects";

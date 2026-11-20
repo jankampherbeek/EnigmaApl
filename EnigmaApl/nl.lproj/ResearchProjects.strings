@@ -113,6 +113,26 @@
 "view.researchresultscreen.export.failed"              = "Exporteren mislukt.";
 "view.researchresultscreen.button.back"                = "Terug";
 
+"view.researchresultscreen.csv.data"      = "Data";
+"view.researchresultscreen.csv.control"   = "Controlegroep";
+"view.researchresultscreen.csv.total"     = "Totaal";
+"view.researchresultscreen.csv.factor"    = "Factor";
+"view.researchresultscreen.csv.factor1"   = "Factor 1";
+"view.researchresultscreen.csv.factor2"   = "Factor 2";
+"view.researchresultscreen.csv.factora"   = "Factor A";
+"view.researchresultscreen.csv.factorb"   = "Factor B";
+"view.researchresultscreen.csv.occupant"  = "Bezetter";
+"view.researchresultscreen.csv.dialsize"  = "Wijzerplaat";
+"view.researchresultscreen.csv.count"     = "Aantal";
+"view.researchresultscreen.csv.house"     = "Huis %d";
+"view.researchresultscreen.csv.harmonicfactor" = "Harmonische factor";
+"view.researchresultscreen.csv.radixfactor" = "Radixfactor";
+"view.researchresultscreen.csv.parallel"  = "Parallel";
+"view.researchresultscreen.csv.contraparallel" = "Contraparallel";
+"view.researchresultscreen.csv.harmonicnumber" = "Harmonisch getal";
+"view.researchresultscreen.csv.obliquity" = "Obliquiteitsdrempel";
+"view.researchresultscreen.csv.skipped"   = "Overgeslagen records";
+
 "view.researchprojectconfigscreen.title"               = "Projectconfiguratie";
 "view.researchprojectconfigscreen.section.factors"     = "Factoren";
 "view.researchprojectconfigscreen.section.aspects"     = "Aspecten";
