@@ -11,7 +11,6 @@ nonisolated struct AppModeKeys {
         .progressive:   "enum.appmode.progressive",
         .research:      "enum.appmode.research",
         .cycles:        "enum.appmode.cycles",
-        .calculators:   "enum.appmode.calculators",
         .config:        "enum.appmode.config",
         .synastry:      "enum.appmode.synastry",
         .importExport:  "enum.appmode.importexport",

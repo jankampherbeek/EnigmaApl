@@ -80,8 +80,6 @@ struct DetailColumn: View {
             return ""
         case .cycles:
             return nv(NavigationKeys.detail)
-        case .calculators:
-            return le(app.nav.calculators.section.rbKey)
         case .config:
             return configNav.selectedConfig?.name ?? le(AppMode.config.rbKey)
         case .synastry:
@@ -194,13 +192,6 @@ struct DetailColumn: View {
                             LongTimeEphemerisResultsView()
                         case .eclipses:
                             EclipsesResultsScreen()
-                        }
-                    case .calculators:
-                        switch app.nav.calculators.section {
-                        case .julianDay:
-                            JulianDayView()
-                        case .obliquity:
-                            ObliquityView()
                         }
                     case .config:
                         EmptyView()

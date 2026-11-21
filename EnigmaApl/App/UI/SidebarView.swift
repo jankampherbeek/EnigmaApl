@@ -16,7 +16,6 @@ struct SidebarView: View {
     @EnvironmentObject private var progressiveNav: ProgressiveNavigator
     @EnvironmentObject private var researchNav: ResearchNavigator
     @EnvironmentObject private var cyclesNav: CyclesNavigator
-    @EnvironmentObject private var calculatorsNav: CalculatorsNavigator
     @EnvironmentObject private var configNav: ConfigNavigator
     @EnvironmentObject private var importExportNav: ImportExportNavigator
     @EnvironmentObject private var unsavedChanges: UnsavedChangesGuard
@@ -53,12 +52,6 @@ struct SidebarView: View {
                 Section(le(AppMode.cycles.rbKey)) {
                     ForEach(CyclesSection.allCases) { section in
                         Text(le(section.rbKey)).tag(SidebarItem.cycles(section))
-                    }
-                }
-            case .calculators:
-                Section(le(AppMode.calculators.rbKey)) {
-                    ForEach(CalculatorsSection.allCases) { section in
-                        Text(le(section.rbKey)).tag(SidebarItem.calculators(section))
                     }
                 }
             case .config:
@@ -99,7 +92,6 @@ struct SidebarView: View {
         case .progressive:  return .progressive(app.nav.progressive.section)
         case .research:     return .research(app.nav.research.section)
         case .cycles:       return .cycles(app.nav.cycles.section)
-        case .calculators:  return .calculators(app.nav.calculators.section)
         case .importExport: return .importExport(app.nav.importExport.section)
         case .config, .synastry: return .mode(app.nav.mode)
         }
@@ -112,7 +104,6 @@ struct SidebarView: View {
         case .progressive(let section):    progressiveNav.setSection(section)
         case .research(let section):       researchNav.setSection(section)
         case .cycles(let section):         cyclesNav.setSection(section)
-        case .calculators(let section):    calculatorsNav.setSection(section)
         case .importExport(let section):   importExportNav.setSection(section)
         }
     }
@@ -125,7 +116,6 @@ private enum SidebarItem: Hashable {
     case progressive(ProgressiveSection)
     case research(ResearchSection)
     case cycles(CyclesSection)
-    case calculators(CalculatorsSection)
     case importExport(ImportExportSection)
 }
 

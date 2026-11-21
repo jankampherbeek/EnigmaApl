@@ -344,7 +344,6 @@
 "enum.radixinspector.analysisfixstars" = "Fixed Stars";
 "enum.appmode.research" = "Research";
 "enum.appmode.cycles" = "Periods";
-"enum.appmode.calculators" = "Calculators";
 "enum.appmode.config" = "Configuration";
 "enum.appmode.synastry" = "Synastry";
 "enum.appmode.importexport" = "Import/Export";
@@ -393,10 +392,6 @@
 "enum.cyclessection.ephemeris" = "Monthly Ephemeris";
 "enum.cyclessection.longtimeephemeris" = "Long Time Ephemeris";
 "enum.cyclessection.eclipses" = "Eclipses";
-
-// CalculatorsSection
-"enum.calculatorssection.julianday" = "Julian Day";
-"enum.calculatorssection.obliquity" = "Obliquity";
 
 // ImportExportSection
 "enum.importexportsection.enigma" = "Enigma";

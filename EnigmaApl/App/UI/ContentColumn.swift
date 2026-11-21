@@ -143,8 +143,6 @@ struct ContentColumn: View {
                 case .eclipses:
                     EclipsesInputScreen()
                 }
-            case .calculators:
-                CalculatorsScreen()
             case .config:
                 ConfigListScreen()
             case .synastry:

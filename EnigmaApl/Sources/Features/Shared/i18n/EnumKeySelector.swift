@@ -27,6 +27,5 @@ nonisolated struct EnumKeySelector {
     static func key(for value: ProgressiveSection) -> String   { ProgressiveSectionKeys.key(for: value) }
     static func key(for value: ResearchSection) -> String      { ResearchSectionKeys.key(for: value) }
     static func key(for value: CyclesSection) -> String        { CyclesSectionKeys.key(for: value) }
-    static func key(for value: CalculatorsSection) -> String   { CalculatorsSectionKeys.key(for: value) }
     static func key(for value: ImportExportSection) -> String  { ImportExportSectionKeys.key(for: value) }
 }

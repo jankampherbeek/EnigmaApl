@@ -40,8 +40,6 @@ final class AppState: ObservableObject {
             if nav.research.selectedID == nil { nav.research.selectedID = projects.first?.id }
         case .cycles:
             if nav.cycles.selectedID == nil { nav.cycles.selectedID = profiles.first?.id }
-        case .calculators:
-            break
         case .config:
             break
         case .synastry:
@@ -101,7 +99,6 @@ enum AppMode: String, CaseIterable, Identifiable, Hashable {
     case progressive = "Progressive"
     case cycles = "Periods"
     case research = "Research"
-    case calculators = "Calculators"
     case config = "Configuratie"
     case importExport = "Import/Export"
 
@@ -119,7 +116,6 @@ enum AppMode: String, CaseIterable, Identifiable, Hashable {
         case .progressive:  return "arrow.forward.circle"
         case .research:     return "flask"
         case .cycles:       return "waveform.path.ecg"
-        case .calculators:  return "function"
         case .config:       return "gear"
         case .synastry:     return "person.2.circle"
         case .importExport: return "arrow.up.arrow.down.square"
@@ -135,7 +131,6 @@ struct NavigationState: Equatable {
     var progressive = ProgressiveNav()
     var research = ResearchNav()
     var cycles = CyclesNav()
-    var calculators = CalculatorsNav()
     var synastry = SynastryNav()
     var importExport = ImportExportNav()
 }

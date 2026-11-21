@@ -18,7 +18,6 @@ final class AppComposition: ObservableObject {
     let progressiveNav: ProgressiveNavigator
     let researchNav: ResearchNavigator
     let cyclesNav: CyclesNavigator
-    let calculatorsNav: CalculatorsNavigator
     let synastryNav: SynastryNavigator
     let synastryModel: SynastryModel
     let importExportNav: ImportExportNavigator
@@ -83,10 +82,6 @@ final class AppComposition: ObservableObject {
             set: { app.nav.cycles = $0 }
         ))
 
-        self.calculatorsNav = CalculatorsNavigator(nav: Binding(
-            get: { app.nav.calculators },
-            set: { app.nav.calculators = $0 }
-        ))
         self.synastryNav = SynastryNavigator(nav: Binding(
             get: { app.nav.synastry },
             set: { app.nav.synastry = $0 }
