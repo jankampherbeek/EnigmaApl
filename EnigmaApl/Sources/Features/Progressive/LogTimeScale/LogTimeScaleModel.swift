@@ -32,7 +32,7 @@ final class LogTimeScaleModel: ObservableObject {
         return [.logTimeScale: ProgressivePosition(longitude: pos, declination: 0)]
     }
 
-    private let tropicalYear = 365.242199074
+    private let tropicalYear = ProgressiveConstants.TROPICAL_YEAR
     private let orchestrator = LogTimeScaleOrchestrator()
 
     func calculate(mode: LogTimeScaleMode, chart: FullChart?, event: EventModel?) {

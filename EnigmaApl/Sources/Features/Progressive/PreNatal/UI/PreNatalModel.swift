@@ -125,7 +125,7 @@ final class PreNatalModel: ObservableObject {
         }
     }
 
-    private static let conversionFactor = 365.242199074 * (70.0 / 273.217)
+    private static let conversionFactor = ProgressiveConstants.TROPICAL_YEAR * (70.0 / 273.217)
 
     private static func formatDate(_ jd: Double, se: SEWrapper) -> String {
         let dt = se.dateFromJulianDay(jd)

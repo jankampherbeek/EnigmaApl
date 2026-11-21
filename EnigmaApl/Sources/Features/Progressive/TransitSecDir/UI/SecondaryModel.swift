@@ -15,7 +15,27 @@ final class SecondaryModel: ObservableObject {
     @Published private(set) var horoscope: HoroscopeModel?
     @Published var selectedEvent: EventModel?
     @Published private(set) var results: [Factors: ProgressivePosition] = [:]
+    /// Progressed cusps, Ascendant and MC; nil when `cuspMethod` is `.none` or nothing was calculated.
+    @Published private(set) var cuspPositions: SecondaryCuspPositions?
+    /// Method for progressed cusps. Changing it clears the results.
+    @Published var cuspMethod: SecondaryCuspMethods = .none {
+        didSet { if oldValue != cuspMethod { clearResults() } }
+    }
     @Published var errorMessage: String?
+
+    /// Radix chart for which the horoscope was loaded; used for the progressed cusps.
+    private var radixChart: NamedChart?
+
+    /// Secondary positions used for aspects with the radix: the factors plus the progressed
+    /// Ascendant and MC. The other progressed cusps are not used for aspects.
+    var aspectPositions: [Factors: ProgressivePosition] {
+        var positions = results
+        if let cusps = cuspPositions {
+            positions[.ascendant] = cusps.ascendant
+            positions[.mc] = cusps.mc
+        }
+        return positions
+    }
 
     private var modelContext: ModelContext?
     private var progressiveSession: ProgressiveSession?
@@ -33,7 +53,7 @@ final class SecondaryModel: ObservableObject {
             .receive(on: RunLoop.main)
             .sink { [weak self] event in
                 self?.selectedEvent = event
-                self?.results = [:]
+                self?.clearResults()
             }
             .store(in: &cancellables)
     }
@@ -46,8 +66,9 @@ final class SecondaryModel: ObservableObject {
             let newHoroscope = all.first(where: { $0.name == namedChart.name })
             if let current = horoscope, let new = newHoroscope, current.id != new.id {
                 progressiveSession?.clearSelection()
-                results = [:]
+                clearResults()
             }
+            radixChart = namedChart
             horoscope = newHoroscope
             refreshEvents()
         } catch {
@@ -57,7 +78,7 @@ final class SecondaryModel: ObservableObject {
 
     func select(_ event: EventModel) {
         progressiveSession?.select(event)
-        results = [:]
+        clearResults()
     }
 
     func reload() {
@@ -79,9 +100,25 @@ final class SecondaryModel: ObservableObject {
         let orchestrator = ProgressiveOrchestrator(context: context)
         do {
             results = try orchestrator.progressivePositions(request)
+            cuspPositions = nil
+            if cuspMethod != .none, let radix = radixChart {
+                cuspPositions = try SecondaryCuspsCalculator.calculate(
+                    method:       cuspMethod,
+                    radix:        radix.chart,
+                    radixRequest: radix.baseRequest,
+                    natalJD:      natalJD,
+                    eventJD:      event.julianDate,
+                    seWrapper:    SEWrapper()
+                )
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func clearResults() {
+        results = [:]
+        cuspPositions = nil
     }
 
     private func refreshEvents() {

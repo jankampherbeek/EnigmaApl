@@ -91,7 +91,8 @@ struct SecondaryResults: View {
                         transitItems: resolvedSecondaryItems(ascLong: chart.HousePositions.ascendant.longitude),
                         theme:        blackWhite ? .blackWhite : .color,
                         showAspects:  !hideAspects,
-                        drawingType:  drawingType
+                        drawingType:  drawingType,
+                        ringCuspLongitudes: secondaryCuspLongitudes
                     )
                 )
             }
@@ -132,9 +133,32 @@ struct SecondaryResults: View {
                 positionsHeader
                 Divider()
                 ForEach(Array(sortedResults.enumerated()), id: \.element.factor.rawValue) { index, item in
-                    positionRow(item.factor, position: item.position, index: index)
+                    positionRow(label: GlyphSelector.getGlyphForFactor(item.factor), isGlyph: true,
+                                position: item.position, index: index)
+                }
+                if let cusps = secondaryModel.cuspPositions {
+                    cuspRows(cusps)
                 }
             }
+        }
+    }
+
+    /// Progressed Ascendant, MC and house cusps, below the factors.
+    @ViewBuilder
+    private func cuspRows(_ cusps: SecondaryCuspPositions) -> some View {
+        Divider()
+        Text("\(t(SecondaryKeys.cuspsHeader)) – \(NSLocalizedString(cusps.method.rbKey, comment: ""))")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+        positionRow(label: GlyphSelector.getGlyphForFactor(.ascendant), isGlyph: true,
+                    position: cusps.ascendant, index: 0)
+        positionRow(label: GlyphSelector.getGlyphForFactor(.mc), isGlyph: true,
+                    position: cusps.mc, index: 1)
+        ForEach(Array(cusps.cusps.enumerated()), id: \.offset) { index, position in
+            positionRow(label: String(index + 1), isGlyph: false, position: position, index: index + 2)
         }
     }
 
@@ -152,11 +176,14 @@ struct SecondaryResults: View {
         .padding(.vertical, 4)
     }
 
-    private func positionRow(_ factor: Factors, position: ProgressivePosition, index: Int) -> some View {
+    /// - Parameters:
+    ///   - label: glyph of the factor, or the number of a house cusp.
+    ///   - isGlyph: true if `label` is a glyph (shown in the astrological font).
+    private func positionRow(label: String, isGlyph: Bool, position: ProgressivePosition, index: Int) -> some View {
         let (dmsString, sign, valid) = PositionInDegreesConversion.DoubleToDmsSign(position.longitude)
         return HStack(spacing: 12) {
-            Text(GlyphSelector.getGlyphForFactor(factor))
-                .font(.custom("EnigmaAstrology3", size: 18))
+            Text(label)
+                .font(isGlyph ? .custom("EnigmaAstrology3", size: 18) : .body.weight(.semibold))
                 .frame(width: glyphWidth, alignment: .center)
 
             HStack(spacing: 4) {
@@ -274,7 +301,8 @@ struct SecondaryResults: View {
                 transitItems: resolvedSecondaryItems(ascLong: chart.HousePositions.ascendant.longitude),
                 theme:        blackWhite ? .blackWhite : .color,
                 showAspects:  !hideAspects,
-                drawingType:  drawingType
+                drawingType:  drawingType,
+                ringCuspLongitudes: secondaryCuspLongitudes
             )
         }
     }
@@ -284,6 +312,11 @@ struct SecondaryResults: View {
     private struct FactorResult {
         let factor: Factors
         let position: ProgressivePosition
+    }
+
+    /// Progressed house cusps (index 0 = cusp 1), shown in the ring of the dual wheel.
+    private var secondaryCuspLongitudes: [Double] {
+        secondaryModel.cuspPositions?.cusps.map { $0.longitude } ?? []
     }
 
     private var sortedResults: [FactorResult] {
@@ -296,7 +329,7 @@ struct SecondaryResults: View {
         guard let chart = chartSession.selectedChart,
               let config = activeConfigs.first else { return [] }
         return TransitAspectsOrchestrator.calculate(
-            transitPositions: secondaryModel.results,
+            transitPositions: secondaryModel.aspectPositions,
             radixChart:       chart,
             factorConfig:     config.factorConfig,
             aspectConfig:     config.aspectConfig,
@@ -308,7 +341,7 @@ struct SecondaryResults: View {
         guard let chart = chartSession.selectedChart,
               let config = activeConfigs.first else { return [] }
         return TransitParallelsOrchestrator.calculate(
-            transitPositions: secondaryModel.results,
+            transitPositions: secondaryModel.aspectPositions,
             radixChart:       chart,
             factorConfig:     config.factorConfig,
             parallelOrb:      config.orbConfig.parallelOrb
@@ -352,7 +385,7 @@ struct SecondaryResults: View {
     }
 
     private func resolvedSecondaryItems(ascLong: Double) -> [WheelPlotItem] {
-        let items: [WheelPlotItem] = secondaryModel.results.map { factor, position in
+        let items: [WheelPlotItem] = secondaryModel.aspectPositions.map { factor, position in
             let mundane = WheelGeometry.mundaneAngle(
                 longitude: position.longitude,
                 ascendantLongitude: ascLong

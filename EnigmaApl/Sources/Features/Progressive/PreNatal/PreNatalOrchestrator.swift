@@ -29,7 +29,7 @@ nonisolated struct PreNatalMoment: Identifiable, Sendable {
 // MARK: - Orchestrator
 
 nonisolated struct PreNatalOrchestrator: Sendable {
-    private static let TROPICAL_YEAR = 365.242199074
+    private static let TROPICAL_YEAR = ProgressiveConstants.TROPICAL_YEAR
     private static let CONCEPTION_PERIOD = 273.217
     // 70 years of life per 273.217 days of gestation, scaled by tropical year
     private static let CONVERSION_FACTOR = TROPICAL_YEAR * (70.0 / CONCEPTION_PERIOD)

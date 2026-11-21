@@ -329,6 +329,12 @@
 "enum.symbolicmethod.meansun"    = "Mean Sun Arc";
 "enum.symbolicmethod.onedegree"  = "One Degree";
 
+// Secondary cusp methods
+"enum.secondarycuspmethod.none"           = "No cusps";
+"enum.secondarycuspmethod.naibod"         = "Naibod";
+"enum.secondarycuspmethod.solararc"       = "Solar arc";
+"enum.secondarycuspmethod.quotidian"      = "Quotidian";
+
 // FixStarSelections
 "enum.fixstarselections.ptolemy"    = "Ptolemy";
 "enum.fixstarselections.robson"     = "Robson";

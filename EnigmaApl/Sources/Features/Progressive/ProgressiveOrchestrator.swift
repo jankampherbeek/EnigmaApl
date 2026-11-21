@@ -10,7 +10,7 @@ enum ProgressiveOrchestratorError: Error {
     case missingNatalJulianDay
 }
 
-private let TROPICAL_YEAR_IN_DAYS = 365.242199074
+private let TROPICAL_YEAR_IN_DAYS = ProgressiveConstants.TROPICAL_YEAR
 
 /// Dispatches progressive calculations to the appropriate technique
 /// and returns the resulting positions keyed by factor.

@@ -39,6 +39,7 @@ struct SecondaryScreen: View {
                 chartPickerSection
                 createEventButton
                 eventsSection
+                cuspMethodPicker
                 calculateButton
             }
             .frame(maxWidth: 700, alignment: .leading)
@@ -189,6 +190,23 @@ struct SecondaryScreen: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
+    }
+
+    // MARK: - Cusp method picker
+
+    private var cuspMethodPicker: some View {
+        HStack(spacing: 8) {
+            Text(t(SecondaryKeys.cuspMethodLabel))
+                .font(.subheadline.weight(.medium))
+            Picker("", selection: $secondaryModel.cuspMethod) {
+                ForEach(SecondaryCuspMethods.allCases, id: \.self) { method in
+                    Text(NSLocalizedString(method.rbKey, comment: "")).tag(method)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .frame(maxWidth: 450)
+        }
     }
 
     // MARK: - Calculate button

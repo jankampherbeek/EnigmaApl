@@ -19,6 +19,7 @@ nonisolated struct SecondaryKeys {
     static let calculate       = "view.secondaryscreen.calculate"
     static let errorCalcFailed = "view.secondaryscreen.error.calcfailed"
     static let errorNoNatalJD  = "view.secondaryscreen.error.nonataldate"
+    static let cuspMethodLabel = "view.secondaryscreen.cuspmethod"
 
     // SecondaryResults - tabs
     static let helpResults       = "view.secondaryresults.help"
@@ -32,6 +33,7 @@ nonisolated struct SecondaryKeys {
     static let columnFactor      = "view.secondaryresults.col.factor"
     static let columnLongitude   = "view.secondaryresults.col.longitude"
     static let columnDeclination = "view.secondaryresults.col.declination"
+    static let cuspsHeader       = "view.secondaryresults.cuspsheader"
 
     // Matches tab
     static let matchesNoMatches    = "view.secondaryresults.matches.nomatches"

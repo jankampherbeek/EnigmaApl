@@ -16,7 +16,7 @@ nonisolated struct ProgressiveCalendarRangeLimiter {
 
     private init() {}
 
-    private static let TROPICAL_YEAR_IN_DAYS = 365.242199074
+    private static let TROPICAL_YEAR_IN_DAYS = ProgressiveConstants.TROPICAL_YEAR
 
     /// Applies when no rule below matches the current selection.
     static let defaultLimitInDays = 125.0 * TROPICAL_YEAR_IN_DAYS

@@ -26,7 +26,7 @@ nonisolated struct ProgressiveCalendarOrchestrator {
     /// Lunar node type from the calculation configuration; determines mean or true North Node.
     private let lunarNodeType: LunarNodeTypes
 
-    private static let TROPICAL_YEAR_IN_DAYS = 365.242199074
+    private static let TROPICAL_YEAR_IN_DAYS = ProgressiveConstants.TROPICAL_YEAR
     private static let ZERO_CROSSING_TOLERANCE = 1e-6
     /// Small backward probe, in days, used to read the sign of a quantity just before a
     /// detected zero crossing (e.g. to classify a station as retrograde vs. direct).

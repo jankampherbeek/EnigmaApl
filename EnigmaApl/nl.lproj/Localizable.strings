@@ -329,6 +329,12 @@
 "enum.symbolicmethod.meansun"    = "Gemiddelde Zonneboog";
 "enum.symbolicmethod.onedegree"  = "Één Graad";
 
+// Secundaire cuspmethoden
+"enum.secondarycuspmethod.none"           = "Geen cuspen";
+"enum.secondarycuspmethod.naibod"         = "Naibod";
+"enum.secondarycuspmethod.solararc"       = "Zonneboog";
+"enum.secondarycuspmethod.quotidian"      = "Quotidian";
+
 // FixStarSelections
 "enum.fixstarselections.ptolemy"    = "Ptolemaeus";
 "enum.fixstarselections.robson"     = "Robson";

@@ -329,6 +329,12 @@
 "enum.symbolicmethod.meansun"    = "Mittlerer Sonnenbogen";
 "enum.symbolicmethod.onedegree"  = "Ein Grad";
 
+// Sekundäre Häuserspitzenmethoden
+"enum.secondarycuspmethod.none"           = "Keine Häuserspitzen";
+"enum.secondarycuspmethod.naibod"         = "Naibod";
+"enum.secondarycuspmethod.solararc"       = "Sonnenbogen";
+"enum.secondarycuspmethod.quotidian"      = "Quotidian";
+
 // FixStarSelections
 "enum.fixstarselections.ptolemy"    = "Ptolemäus";
 "enum.fixstarselections.robson"     = "Robson";

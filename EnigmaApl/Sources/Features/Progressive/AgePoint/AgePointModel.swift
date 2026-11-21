@@ -29,7 +29,7 @@ final class AgePointModel: ObservableObject {
         return [.agePoint: ProgressivePosition(longitude: pos, declination: 0)]
     }
 
-    private let tropicalYear = 365.242199074
+    private let tropicalYear = ProgressiveConstants.TROPICAL_YEAR
     private let orchestrator = AgePointOrchestrator()
 
     /// - Parameters:

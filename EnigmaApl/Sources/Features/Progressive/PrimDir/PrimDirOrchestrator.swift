@@ -19,8 +19,8 @@ struct PrimDirHit {
 // MARK: - Orchestrator
 
 struct PrimDirOrchestrator {
-    private let TROPICAL_YEAR = 365.242199074
-    private let NAIBOD = 0.985647358006
+    private let TROPICAL_YEAR = ProgressiveConstants.TROPICAL_YEAR
+    private let NAIBOD = ProgressiveConstants.NAIBOD
 
     /// Calculate primary direction hits for the given chart and date range.
     func calculate(

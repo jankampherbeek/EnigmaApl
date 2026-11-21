@@ -4,7 +4,7 @@
 
 import Foundation
 
-private let TROPICAL_YEAR_IN_DAYS: Double = 365.242199074
+private let TROPICAL_YEAR_IN_DAYS: Double = ProgressiveConstants.TROPICAL_YEAR
 private let SE_SUN: Int = 0
 private let SE_FLAGS_TROPICAL: Int = 2 + 256     // SEFLG_SWIEPH + SEFLG_SPEED
 private let SE_FLAGS_SIDEREAL: Int = 2 + 256 + 65536  // + SEFLG_SIDEREAL

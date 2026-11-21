@@ -329,6 +329,12 @@
 "enum.symbolicmethod.meansun"    = "Arc du Soleil Moyen";
 "enum.symbolicmethod.onedegree"  = "Un Degré";
 
+// Méthodes de cuspides secondaires
+"enum.secondarycuspmethod.none"           = "Pas de cuspides";
+"enum.secondarycuspmethod.naibod"         = "Naibod";
+"enum.secondarycuspmethod.solararc"       = "Arc solaire";
+"enum.secondarycuspmethod.quotidian"      = "Quotidien";
+
 // FixStarSelections
 "enum.fixstarselections.ptolemy"    = "Ptolémée";
 "enum.fixstarselections.robson"     = "Robson";
