@@ -45,6 +45,10 @@ nonisolated struct ProgressiveCalendarRangeLimiter {
                 if selection.factors.contains(.moon) {
                     limits.append(60.0 * TROPICAL_YEAR_IN_DAYS)
                 }
+                // Quotidian cusps move more than 360 degrees per year.
+                if selection.cuspMethod == .quotidian {
+                    limits.append(TROPICAL_YEAR_IN_DAYS)
+                }
             case .symbolicDirection:
                 break
             }

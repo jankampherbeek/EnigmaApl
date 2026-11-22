@@ -67,6 +67,26 @@ struct ProgressiveCalendarRangeLimiterTests {
         #expect(abs(limit - 125.0 * tropicalYear) < 1e-6)
     }
 
+    @Test("ProgressiveCalendarRangeLimiter: secondary directions with quotidian cusps limit to 1 year")
+    func testSecondaryDirectionQuotidianCusps() {
+        let selections = [
+            ProgressiveCalendarOrchestrator.Selection(technique: .secondaryDirection, factors: [.sun],
+                                                      cuspMethod: .quotidian)
+        ]
+        let limit = ProgressiveCalendarRangeLimiter.maxRangeInDays(selections: selections)
+        #expect(abs(limit - tropicalYear) < 1e-6)
+    }
+
+    @Test("ProgressiveCalendarRangeLimiter: secondary directions with Naibod cusps fall back to 125 years")
+    func testSecondaryDirectionNaibodCusps() {
+        let selections = [
+            ProgressiveCalendarOrchestrator.Selection(technique: .secondaryDirection, factors: [.sun],
+                                                      cuspMethod: .naibod)
+        ]
+        let limit = ProgressiveCalendarRangeLimiter.maxRangeInDays(selections: selections)
+        #expect(abs(limit - 125.0 * tropicalYear) < 1e-6)
+    }
+
     @Test("ProgressiveCalendarRangeLimiter: symbolic directions never restrict the range on their own")
     func testSymbolicDirectionAlone() {
         let selections = [

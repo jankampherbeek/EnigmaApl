@@ -5,7 +5,7 @@
 import Foundation
 
 /// Methods to calculate progressed house cusps for secondary directions.
-public enum SecondaryCuspMethods: Int, CaseIterable, Codable {
+public nonisolated enum SecondaryCuspMethods: Int, CaseIterable, Codable, Sendable {
     /// No progressed cusps.
     case none      = 0
     /// MC progressed in right ascension with the Naibod key.

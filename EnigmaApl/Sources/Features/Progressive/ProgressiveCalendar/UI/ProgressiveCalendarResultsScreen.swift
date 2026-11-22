@@ -78,7 +78,11 @@ struct ProgressiveCalendarResultsScreen: View {
     private func techniqueTitle(_ technique: ProgressiveCalendarTechnique) -> String {
         switch technique {
         case .transit:            return t(ProgressiveCalendarKeys.useTransits)
-        case .secondaryDirection: return t(ProgressiveCalendarKeys.useSecondaryDirections)
+        case .secondaryDirection:
+            let title = t(ProgressiveCalendarKeys.useSecondaryDirections)
+            guard model.lastSecondaryCuspMethod != .none else { return title }
+            return "\(title) – \(t(ProgressiveCalendarKeys.secondaryCuspMethodLabel)): "
+                + NSLocalizedString(model.lastSecondaryCuspMethod.rbKey, comment: "")
         case .symbolicDirection:  return t(ProgressiveCalendarKeys.useSymbolicDirections)
         }
     }

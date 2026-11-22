@@ -140,6 +140,19 @@ struct ProgressiveCalendarInputScreen: View {
                     factorGlyphs(model.secondaryDirectionFactors)
                 }
 
+                if model.useSecondaryDirections {
+                    LabeledContent(t(ProgressiveCalendarKeys.secondaryCuspMethodLabel)) {
+                        Picker("", selection: $model.secondaryCuspMethod) {
+                            ForEach(SecondaryCuspMethods.allCases, id: \.self) { method in
+                                Text(NSLocalizedString(method.rbKey, comment: "")).tag(method)
+                            }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.segmented)
+                        .frame(maxWidth: 420)
+                    }
+                }
+
                 techniqueRow(t(ProgressiveCalendarKeys.useSymbolicDirections), isOn: $model.useSymbolicDirections) {
                     factorSheet = .symbolic
                 } buttonLabel: {
@@ -276,6 +289,7 @@ struct ProgressiveCalendarInputScreen: View {
                 endDateText: endDateText,
                 natalJD: namedChart.baseRequest.JulianDay,
                 radixChart: namedChart.chart,
+                radixRequest: namedChart.baseRequest,
                 lunarNodeType: activeConfigs.first?.calculationConfig.lunarNodeType ?? .meanNode
             )
         }

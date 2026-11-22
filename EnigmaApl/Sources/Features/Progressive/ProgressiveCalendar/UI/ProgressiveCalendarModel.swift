@@ -23,6 +23,9 @@ final class ProgressiveCalendarModel: ObservableObject {
     @Published var secondaryDirectionFactors: [Factors]
     @Published var symbolicDirectionFactors: [Factors]
     @Published var symbolicKey: SymbolicKeys
+    /// Method for secondary cusps. Like in Secondary Directions this is not part of the saved
+    /// configuration; the default is `.none`.
+    @Published var secondaryCuspMethod: SecondaryCuspMethods = .none
 
     @Published var radixFactors: [Factors]
     @Published var aspects: [Aspects]
@@ -48,6 +51,8 @@ final class ProgressiveCalendarModel: ObservableObject {
     /// by the timeline diagram's x-axis. `nil` until a calculation has completed.
     @Published private(set) var lastStartJD: Double?
     @Published private(set) var lastEndJD: Double?
+    /// Secondary cusp method used by the most recent calculation, shown with the results.
+    @Published private(set) var lastSecondaryCuspMethod: SecondaryCuspMethods = .none
     @Published var isCalculating = false
     @Published var errorMessage: String?
     @Published var inputErrorMessage: String?
@@ -138,8 +143,9 @@ final class ProgressiveCalendarModel: ObservableObject {
         if useTransits, !transitFactors.isEmpty {
             result.append(.init(technique: .transit, factors: transitFactors))
         }
-        if useSecondaryDirections, !secondaryDirectionFactors.isEmpty {
-            result.append(.init(technique: .secondaryDirection, factors: secondaryDirectionFactors))
+        if useSecondaryDirections, !secondaryDirectionFactors.isEmpty || secondaryCuspMethod != .none {
+            result.append(.init(technique: .secondaryDirection, factors: secondaryDirectionFactors,
+                                cuspMethod: secondaryCuspMethod))
         }
         if useSymbolicDirections, !symbolicDirectionFactors.isEmpty {
             result.append(.init(technique: .symbolicDirection, factors: symbolicDirectionFactors, symbolicKey: symbolicKey))
@@ -156,7 +162,7 @@ final class ProgressiveCalendarModel: ObservableObject {
     // MARK: - Calculate
 
     func calculate(startDateText: String, endDateText: String, natalJD: Double, radixChart: FullChart,
-                   lunarNodeType: LunarNodeTypes) {
+                   radixRequest: CalcRequest, lunarNodeType: LunarNodeTypes) {
         guard !isCalculating else { return }
         errorMessage = nil
         inputErrorMessage = nil
@@ -194,6 +200,7 @@ final class ProgressiveCalendarModel: ObservableObject {
         episodes = []
         lastStartJD = startJD
         lastEndJD = endJD
+        lastSecondaryCuspMethod = selections.first { $0.technique == .secondaryDirection }?.cuspMethod ?? .none
 
         let radixFactorsCopy = radixFactors
         let aspectsCopy = aspects
@@ -212,10 +219,10 @@ final class ProgressiveCalendarModel: ObservableObject {
 
         Task.detached(priority: .userInitiated) { [natalJD, radixChart, startJD, endJD, selections,
                                                      radixFactorsCopy, aspectsCopy, aspectOrbCopy,
-                                                     parallelOrbCopy, cuspOrbCopy, toggles, lunarNodeType] in
+                                                     parallelOrbCopy, cuspOrbCopy, toggles, lunarNodeType, radixRequest] in
             let seWrapper = SEWrapper()
             let orchestrator = ProgressiveCalendarOrchestrator(natalJD: natalJD, radixChart: radixChart, seWrapper: seWrapper,
-                                                               lunarNodeType: lunarNodeType)
+                                                               lunarNodeType: lunarNodeType, radixRequest: radixRequest)
             let result = orchestrator.findEvents(
                 startJD: startJD, endJD: endJD,
                 selections: selections,
@@ -240,6 +247,7 @@ final class ProgressiveCalendarModel: ObservableObject {
         episodes = []
         lastStartJD = nil
         lastEndJD = nil
+        lastSecondaryCuspMethod = .none
         errorMessage = nil
         inputErrorMessage = nil
     }

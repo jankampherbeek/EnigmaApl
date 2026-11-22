@@ -5,7 +5,7 @@
 import Foundation
 
 /// Progressed house cusps, Ascendant and MC for secondary directions.
-struct SecondaryCuspPositions {
+nonisolated struct SecondaryCuspPositions {
     let method: SecondaryCuspMethods
     /// House cusps, index 0 = cusp 1.
     let cusps: [ProgressivePosition]
@@ -23,7 +23,7 @@ struct SecondaryCuspPositions {
 ///   The cusps move somewhat more than 360 degrees per year.
 ///
 /// The house system and zodiac (tropical/sidereal) of the radix are used.
-struct SecondaryCuspsCalculator {
+nonisolated struct SecondaryCuspsCalculator {
 
     private init() {}
 

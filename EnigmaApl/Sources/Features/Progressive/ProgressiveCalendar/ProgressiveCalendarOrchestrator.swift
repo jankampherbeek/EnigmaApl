@@ -35,11 +35,31 @@ nonisolated struct ProgressiveCalendarOrchestrator {
     /// angular deviation jumping from +179° to −179°), mirroring `PreNatalOrchestrator`.
     private static let WRAPAROUND_GUARD_SUM = 90.0
 
-    init(natalJD: Double, radixChart: FullChart, seWrapper: SEWrapper, lunarNodeType: LunarNodeTypes = .meanNode) {
+    /// Request used to calculate the radix (location, house system and zodiac). Required for
+    /// secondary cusps; without it no secondary Ascendant/MC are calculated. Its ayanamsha also
+    /// determines the zodiac of all progressive longitudes; without it the tropical zodiac is used.
+    private let radixRequest: CalcRequest?
+
+    /// Zodiac of the radix. Progressive longitudes use the same zodiac, so they can be compared
+    /// with the radix positions and cusps.
+    private let ayanamsha: Ayanamshas
+    /// Swiss Ephemeris flag for sidereal longitudes, 0 for the tropical zodiac.
+    private let siderealFlag: Int
+
+    private static let SEFLG_SIDEREAL = 64 * 1024
+
+    /// Secondary Ascendant and MC are used as extra progressive factors when a cusp method is selected.
+    static let secondaryAngles: [Factors] = [.ascendant, .mc]
+
+    init(natalJD: Double, radixChart: FullChart, seWrapper: SEWrapper, lunarNodeType: LunarNodeTypes = .meanNode,
+         radixRequest: CalcRequest? = nil) {
         self.natalJD = natalJD
         self.radixChart = radixChart
         self.seWrapper = seWrapper
         self.lunarNodeType = lunarNodeType
+        self.radixRequest = radixRequest
+        self.ayanamsha = radixRequest?.calculationConfig.ayanamsha ?? .tropical
+        self.siderealFlag = ayanamsha == .tropical ? 0 : Self.SEFLG_SIDEREAL
     }
 
     // MARK: - Public API
@@ -49,11 +69,17 @@ nonisolated struct ProgressiveCalendarOrchestrator {
         let factors: [Factors]
         /// Required, and only meaningful, for `.symbolicDirection`.
         let symbolicKey: SymbolicKeys?
+        /// Method for secondary cusps; only meaningful for `.secondaryDirection`. When not `.none`, the
+        /// secondary Ascendant and MC are added as progressive factors for aspects, parallels and
+        /// cusp conjunctions (not for stations or declination events), like in Secondary Directions.
+        let cuspMethod: SecondaryCuspMethods
 
-        init(technique: ProgressiveCalendarTechnique, factors: [Factors], symbolicKey: SymbolicKeys? = nil) {
+        init(technique: ProgressiveCalendarTechnique, factors: [Factors], symbolicKey: SymbolicKeys? = nil,
+             cuspMethod: SecondaryCuspMethods = .none) {
             self.technique = technique
             self.factors = factors
             self.symbolicKey = symbolicKey
+            self.cuspMethod = technique == .secondaryDirection ? cuspMethod : .none
         }
     }
 
@@ -98,9 +124,16 @@ nonisolated struct ProgressiveCalendarOrchestrator {
         var events: [ProgressiveCalendarEvent] = []
         var episodes: [ProgressiveOrbEpisode] = []
 
+        if ayanamsha != .tropical {
+            seWrapper.setAyanamsha(idAyanamsha: ayanamsha.seId)
+        }
+
         for selection in selections {
             let provider = techniqueProvider(for: selection)
-            let step = Self.stepSizeInDays(technique: selection.technique, factors: selection.factors)
+            let step = Self.stepSizeInDays(technique: selection.technique, factors: selection.factors,
+                                           cuspMethod: selection.cuspMethod)
+            // Factors plus secondary angles: only for longitude/declination comparisons.
+            let positionFactors = selection.factors + provider.angleFactors.filter { !selection.factors.contains($0) }
 
             if toggles.retrogradeDirectStations, provider.supportsSpeed {
                 events += findStations(technique: selection.technique, factors: selection.factors,
@@ -117,28 +150,28 @@ nonisolated struct ProgressiveCalendarOrchestrator {
                                               startJD: startJD, endJD: endJD, stepSize: step, provider: provider)
             }
             if toggles.cuspConjunctions {
-                events += findCuspConjunctions(technique: selection.technique, factors: selection.factors,
+                events += findCuspConjunctions(technique: selection.technique, factors: positionFactors,
                                                 startJD: startJD, endJD: endJD, stepSize: step, provider: provider)
             }
             if toggles.aspectsToRadix {
-                episodes += findAspectEpisodesToRadix(technique: selection.technique, factors: selection.factors,
+                episodes += findAspectEpisodesToRadix(technique: selection.technique, factors: positionFactors,
                                                         radixFactors: radixFactors, aspects: aspects,
                                                         startJD: startJD, endJD: endJD, stepSize: step,
                                                         provider: provider, maxOrb: aspectOrb)
             }
             if toggles.parallelsToRadix, provider.supportsDeclination {
-                episodes += findParallelEpisodesToRadix(technique: selection.technique, factors: selection.factors,
+                episodes += findParallelEpisodesToRadix(technique: selection.technique, factors: positionFactors,
                                                           radixFactors: radixFactors,
                                                           startJD: startJD, endJD: endJD, stepSize: step,
                                                           provider: provider, maxOrb: parallelOrb)
             }
             if toggles.aspectsProgToProg {
-                episodes += findAspectEpisodesProgToProg(technique: selection.technique, factors: selection.factors,
+                episodes += findAspectEpisodesProgToProg(technique: selection.technique, factors: positionFactors,
                                                           aspects: aspects, startJD: startJD, endJD: endJD,
                                                           stepSize: step, provider: provider, maxOrb: aspectOrb)
             }
             if toggles.parallelsProgToProg, provider.supportsDeclination {
-                episodes += findParallelEpisodesProgToProg(technique: selection.technique, factors: selection.factors,
+                episodes += findParallelEpisodesProgToProg(technique: selection.technique, factors: positionFactors,
                                                             startJD: startJD, endJD: endJD, stepSize: step,
                                                             provider: provider, maxOrb: parallelOrb)
             }
@@ -161,6 +194,10 @@ nonisolated struct ProgressiveCalendarOrchestrator {
         let longitudeSpeed: (Factors, Double) -> Double
         let declination: (Factors, Double) -> Double
         let declinationSpeed: (Factors, Double) -> Double
+        /// Progressed angles (Ascendant, MC) this provider supports besides the selected factors.
+        /// They support longitude and declination only, so they are never used for stations or
+        /// declination events.
+        var angleFactors: [Factors] = []
     }
 
     private func techniqueProvider(for selection: Selection) -> TechniqueProvider {
@@ -168,11 +205,74 @@ nonisolated struct ProgressiveCalendarOrchestrator {
         case .transit:
             return ephemerisProvider(internalJD: { realJD in realJD })
         case .secondaryDirection:
-            return ephemerisProvider(internalJD: { realJD in
+            let provider = ephemerisProvider(internalJD: { realJD in
                 natalJD + (realJD - natalJD) / Self.TROPICAL_YEAR_IN_DAYS
             })
+            guard selection.cuspMethod != .none, let radixRequest else { return provider }
+            return withSecondaryAngles(provider, cuspMethod: selection.cuspMethod, radixRequest: radixRequest)
         case .symbolicDirection:
             return symbolicProvider(symbolicKey: selection.symbolicKey ?? .oneDegree)
+        }
+    }
+
+    /// Extends the secondary provider with the secondary Ascendant and MC, calculated with
+    /// `SecondaryCuspsCalculator` (same method, house system and zodiac as Secondary Directions).
+    private func withSecondaryAngles(_ base: TechniqueProvider, cuspMethod: SecondaryCuspMethods,
+                                     radixRequest: CalcRequest) -> TechniqueProvider {
+        let cache = SecondaryAnglesCache(method: cuspMethod, radixChart: radixChart, radixRequest: radixRequest,
+                                         natalJD: natalJD, seWrapper: seWrapper)
+        func angle(_ factor: Factors, _ realJD: Double) -> ProgressivePosition? {
+            guard let positions = cache.positions(at: realJD) else { return nil }
+            switch factor {
+            case .ascendant: return positions.ascendant
+            case .mc:        return positions.mc
+            default:         return nil
+            }
+        }
+        return TechniqueProvider(
+            supportsSpeed: base.supportsSpeed,
+            supportsDeclination: base.supportsDeclination,
+            longitude: { factor, realJD in
+                Self.secondaryAngles.contains(factor) ? (angle(factor, realJD)?.longitude ?? 0.0)
+                                                      : base.longitude(factor, realJD)
+            },
+            longitudeSpeed: base.longitudeSpeed,
+            declination: { factor, realJD in
+                Self.secondaryAngles.contains(factor) ? (angle(factor, realJD)?.declination ?? 0.0)
+                                                      : base.declination(factor, realJD)
+            },
+            declinationSpeed: base.declinationSpeed,
+            angleFactors: Self.secondaryAngles
+        )
+    }
+
+    /// Memoizes secondary cusp calculations per real-world Julian Day: the scans for different
+    /// radix factors and aspects evaluate the same grid of moments many times.
+    private final class SecondaryAnglesCache {
+        private let method: SecondaryCuspMethods
+        private let radixChart: FullChart
+        private let radixRequest: CalcRequest
+        private let natalJD: Double
+        private let seWrapper: SEWrapper
+        private var cache: [Double: SecondaryCuspPositions] = [:]
+
+        init(method: SecondaryCuspMethods, radixChart: FullChart, radixRequest: CalcRequest,
+             natalJD: Double, seWrapper: SEWrapper) {
+            self.method = method
+            self.radixChart = radixChart
+            self.radixRequest = radixRequest
+            self.natalJD = natalJD
+            self.seWrapper = seWrapper
+        }
+
+        func positions(at realJD: Double) -> SecondaryCuspPositions? {
+            if let cached = cache[realJD] { return cached }
+            guard let result = try? SecondaryCuspsCalculator.calculate(
+                method: method, radix: radixChart, radixRequest: radixRequest,
+                natalJD: natalJD, eventJD: realJD, seWrapper: seWrapper
+            ) else { return nil }
+            cache[realJD] = result
+            return result
         }
     }
 
@@ -418,6 +518,8 @@ nonisolated struct ProgressiveCalendarOrchestrator {
         for i in 0..<factors.count {
             for j in (i + 1)..<factors.count {
                 let f1 = factors[i], f2 = factors[j]
+                // Secondary Ascendant and MC are not compared with each other.
+                if Self.secondaryAngles.contains(f1) && Self.secondaryAngles.contains(f2) { continue }
                 for aspect in aspects {
                     let deviation: (Double) -> Double = { jd in
                         Self.signedAspectDeviation(provider.longitude(f1, jd), provider.longitude(f2, jd), aspectAngle: aspect.angle)
@@ -442,6 +544,8 @@ nonisolated struct ProgressiveCalendarOrchestrator {
         for i in 0..<factors.count {
             for j in (i + 1)..<factors.count {
                 let f1 = factors[i], f2 = factors[j]
+                // Secondary Ascendant and MC are not compared with each other.
+                if Self.secondaryAngles.contains(f1) && Self.secondaryAngles.contains(f2) { continue }
                 let deviation: (Double) -> Double = { jd in
                     abs(provider.declination(f1, jd)) - abs(provider.declination(f2, jd))
                 }
@@ -578,7 +682,12 @@ nonisolated struct ProgressiveCalendarOrchestrator {
     /// particular scan. These are initial heuristics — the Moon is fast even in transits, and
     /// secondary/symbolic directions compress a lifetime into roughly a hundred days, so their
     /// internal positions barely move per real-world day.
-    private static func stepSizeInDays(technique: ProgressiveCalendarTechnique, factors: [Factors]) -> Double {
+    ///
+    /// Quotidian secondary cusps move about one degree per real-world day (and the Ascendant
+    /// considerably faster at times), so they need a much smaller step.
+    private static func stepSizeInDays(technique: ProgressiveCalendarTechnique, factors: [Factors],
+                                       cuspMethod: SecondaryCuspMethods = .none) -> Double {
+        if technique == .secondaryDirection && cuspMethod == .quotidian { return 0.25 }
         switch technique {
         case .transit:
             if factors.contains(.moon) { return 0.1 }
@@ -595,12 +704,16 @@ nonisolated struct ProgressiveCalendarOrchestrator {
 
     // MARK: - Low-level ephemeris helpers
 
+    /// Longitude in the zodiac of the radix (tropical or sidereal).
     private func calcLongitude(_ factor: Factors, _ jd: Double) -> Double {
-        seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2)?.mainPos ?? 0.0
+        seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
+                                          flags: 2 + siderealFlag)?.mainPos ?? 0.0
     }
 
+    /// Speed in longitude in the zodiac of the radix (tropical or sidereal).
     private func calcLongitudeSpeed(_ factor: Factors, _ jd: Double) -> Double {
-        seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2 + 256)?.mainPosSpeed ?? 0.0
+        seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
+                                          flags: 2 + 256 + siderealFlag)?.mainPosSpeed ?? 0.0
     }
 
     private func calcDeclination(_ factor: Factors, _ jd: Double) -> Double {

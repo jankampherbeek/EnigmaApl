@@ -13,6 +13,7 @@ nonisolated struct ProgressiveCalendarKeys {
     static let useSecondaryDirections = "view.progressivecalendar.techniques.secondarydirections"
     static let useSymbolicDirections  = "view.progressivecalendar.techniques.symbolicdirections"
     static let symbolicKeyLabel       = "view.progressivecalendar.symbolickey"
+    static let secondaryCuspMethodLabel = "view.progressivecalendar.secondarycuspmethod"
     static let transitFactorsButton   = "view.progressivecalendar.button.transitfactors"
     static let secondaryFactorsButton = "view.progressivecalendar.button.secondaryfactors"
     static let symbolicFactorsButton  = "view.progressivecalendar.button.symbolicfactors"
