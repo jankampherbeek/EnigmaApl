@@ -103,7 +103,7 @@ struct CountingsScreen: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding()
             } else {
-                ScrollView(.vertical) {
+                AdaptiveScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         headerTitle
 
@@ -118,13 +118,11 @@ struct CountingsScreen: View {
                 }
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(CountingsKeys.help))

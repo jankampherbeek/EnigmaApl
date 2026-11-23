@@ -24,7 +24,7 @@ struct RadixOverviewScreen: View {
     private let julianDayWidth: CGFloat = 110
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(ro(RadixOverviewKeys.title))
                     .font(.title2.weight(.semibold))
@@ -44,13 +44,11 @@ struct RadixOverviewScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(ro(RadixOverviewKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: ro(RadixOverviewKeys.help))
@@ -71,7 +69,7 @@ struct RadixOverviewScreen: View {
     // MARK: - Action buttons
 
     private var actionButtons: some View {
-        HStack(spacing: 12) {
+        FlowLayout(spacing: 12) {
             Button(ro(RadixOverviewKeys.newChart)) {
                 radixNav.setInspector(.newChart)
             }

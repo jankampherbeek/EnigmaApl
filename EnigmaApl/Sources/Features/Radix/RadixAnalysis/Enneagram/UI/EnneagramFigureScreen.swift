@@ -59,28 +59,22 @@ struct EnneagramResultsScreen: View {
                 tabContent
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Picker("", selection: $activeTab) {
-                    Text(t(EnneagramKeys.tabOverview)).tag(ResultsTab.overview)
-                    Text(t(EnneagramKeys.tabDetails)).tag(ResultsTab.details)
-                }
-                .pickerStyle(.segmented)
-                .fixedSize()
+        .columnToolbar {
+            Picker("", selection: $activeTab) {
+                Text(t(EnneagramKeys.tabOverview)).tag(ResultsTab.overview)
+                Text(t(EnneagramKeys.tabDetails)).tag(ResultsTab.details)
             }
-            ToolbarItem(placement: .automatic) {
-                Button { activeSheet = .export } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .accessibilityLabel("Export")
-                .disabled(chartSession.selectedChart == nil)
+            .pickerStyle(.segmented)
+            .fixedSize()
+            Button { activeSheet = .export } label: {
+                Image(systemName: "square.and.arrow.up")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { activeSheet = .help } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+            .accessibilityLabel("Export")
+            .disabled(chartSession.selectedChart == nil)
+            Button { activeSheet = .help } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
@@ -115,7 +109,7 @@ struct EnneagramResultsScreen: View {
     // MARK: - Overview tab
 
     private var overviewContent: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
 
                 // Diagram

@@ -75,7 +75,7 @@ struct ResearchProjectsOverview: View {
         VStack(spacing: 24) {
             Text(t(ResearchProjectsKeys.title))
                 .font(.title)
-            HStack(spacing: 16) {
+            FlowLayout(spacing: 16) {
                 Button(t(ResearchProjectsKeys.buttonNew)) {
                     activeSubscreen = .newProject
                 }
@@ -90,13 +90,11 @@ struct ResearchProjectsOverview: View {
         }
         .padding()
         .navigationTitle(t(ResearchProjectsKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ResearchProjectsKeys.overviewHelp))
@@ -124,7 +122,7 @@ struct ResearchProjectInputScreen: View {
     private var canProceed: Bool { !nameIsEmpty && !pathIsEmpty }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(t(ResearchProjectsKeys.newTitle))
                     .font(.title2.weight(.semibold))
@@ -204,13 +202,11 @@ struct ResearchProjectInputScreen: View {
                 selectedPath = folder.path
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ResearchProjectsKeys.newHelp))
@@ -316,7 +312,7 @@ struct ResearchProjectConfigScreen: View {
     private var activeConfig: UserConfiguration? { activeConfigs.first }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(ResearchProjectsKeys.configTitle))
                     .font(.title2.weight(.semibold))
@@ -349,13 +345,11 @@ struct ResearchProjectConfigScreen: View {
         }
         .navigationTitle(t(ResearchProjectsKeys.configTitle))
         .onAppear { initializeFromConfig() }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ResearchProjectsKeys.configHelp))
@@ -912,7 +906,7 @@ struct ResearchProjectListScreen: View {
     }()
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(mode == .all ? ResearchProjectsKeys.listTitle : ResearchProjectsKeys.searchTitle))
                     .font(.title2.weight(.semibold))
@@ -958,13 +952,11 @@ struct ResearchProjectListScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(mode == .all ? ResearchProjectsKeys.listTitle : ResearchProjectsKeys.searchTitle))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(mode == .all
@@ -991,7 +983,7 @@ struct ResearchProjectListScreen: View {
     @ViewBuilder
     private func projectTable(_ items: [ResearchProjectModel]) -> some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 12) {
@@ -1268,7 +1260,7 @@ struct ResearchProjectDetailScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(ResearchProjectsKeys.detailTitle))
                     .font(.title2.weight(.semibold))
@@ -1374,13 +1366,11 @@ struct ResearchProjectDetailScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(ResearchProjectsKeys.detailTitle))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ResearchProjectsKeys.detailHelp))
@@ -1669,7 +1659,7 @@ private struct InlineResultView: View {
                     .foregroundStyle(exportIsError ? .red : .green)
             }
 
-            HStack(spacing: 12) {
+            FlowLayout(spacing: 12) {
                 if cgMultiplication > 1 {
                     Button(proportional
                            ? t(ResearchProjectsKeys.resultButtonValues)
@@ -1733,7 +1723,7 @@ struct ResearchResultScreen: View {
     private var divisor: Int { proportional ? project.cgMultiplication : 1 }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(ResearchProjectsKeys.resultTitle))
                     .font(.title2.weight(.semibold))

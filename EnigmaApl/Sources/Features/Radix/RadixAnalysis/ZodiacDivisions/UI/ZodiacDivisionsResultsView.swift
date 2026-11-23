@@ -46,7 +46,7 @@ struct ZodiacDivisionsResultsView: View {
     private let divW:   CGFloat  = 60
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(ZodiacDivisionsKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
@@ -70,15 +70,13 @@ struct ZodiacDivisionsResultsView: View {
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "zodiacal-divisions")
         }
-        .factsheetToolbarButton(baseName: "zodiacal-divisions")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ZodiacDivisionsKeys.resultsHelp))
         }
@@ -118,7 +116,7 @@ struct ZodiacDivisionsResultsView: View {
                     .font(.callout)
             } else {
                 GroupBox {
-                    ScrollView(.horizontal, showsIndicators: false) {
+                    ScrollView(.horizontal, showsIndicators: true) {
                         VStack(spacing: 0) {
                             positionsHeader
                             Divider()
@@ -203,7 +201,7 @@ struct ZodiacDivisionsResultsView: View {
     }
 
     private var wheelControls: some View {
-        HStack(spacing: 8) {
+        FlowLayout(spacing: 8) {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }

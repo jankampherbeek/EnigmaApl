@@ -27,7 +27,7 @@ struct EventsOverviewScreen: View {
     private let locationWidth: CGFloat = 130
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 Text(t(EventsOverviewKeys.title))
                     .font(.title2.weight(.semibold))
@@ -47,13 +47,11 @@ struct EventsOverviewScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(EventsOverviewKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(EventsOverviewKeys.help))
@@ -148,7 +146,7 @@ struct EventsOverviewScreen: View {
                 .font(.callout)
         } else {
             GroupBox(t(EventsOverviewKeys.eventsHeader)) {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     VStack(spacing: 0) {
                         columnHeaders
                         Divider()

@@ -69,7 +69,7 @@ struct FactsheetView: View {
 // MARK: - Factsheet button
 
 /// A button that presents the factsheet PDF for `baseName` in a sheet.
-/// Usable inline or wrapped in a `ToolbarItem`; `.buttonStyle(...)` applied
+/// Usable inline or in a `columnToolbar`; `.buttonStyle(...)` applied
 /// to this view propagates to the underlying button.
 struct FactsheetButton: View {
     let baseName: String
@@ -92,12 +92,10 @@ struct FactsheetButton: View {
 }
 
 extension View {
-    /// Adds a toolbar item with a `FactsheetButton` for `baseName`.
-    func factsheetToolbarButton(baseName: String, placement: ToolbarItemPlacement = .automatic) -> some View {
-        toolbar {
-            ToolbarItem(placement: placement) {
-                FactsheetButton(baseName: baseName)
-            }
+    /// Adds a `FactsheetButton` for `baseName` to the column toolbar of this view.
+    func factsheetToolbarButton(baseName: String) -> some View {
+        columnToolbar {
+            FactsheetButton(baseName: baseName)
         }
     }
 }

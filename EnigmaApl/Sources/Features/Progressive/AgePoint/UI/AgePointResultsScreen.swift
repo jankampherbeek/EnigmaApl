@@ -46,7 +46,7 @@ struct AgePointResultsScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(AgePointKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
@@ -73,15 +73,13 @@ struct AgePointResultsScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(AgePointKeys.resultsTitle))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "agepoint")
         }
-        .factsheetToolbarButton(baseName: "agepoint")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(AgePointKeys.helpResults))
         }
@@ -336,7 +334,7 @@ struct AgePointResultsScreen: View {
     }
 
     private var wheelControls: some View {
-        HStack(spacing: 8) {
+        FlowLayout(spacing: 8) {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }

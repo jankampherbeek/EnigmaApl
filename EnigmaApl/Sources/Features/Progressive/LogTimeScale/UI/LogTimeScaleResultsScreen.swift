@@ -47,7 +47,7 @@ struct LogTimeScaleResultsScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(LogTimeScaleKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
@@ -74,15 +74,13 @@ struct LogTimeScaleResultsScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(LogTimeScaleKeys.resultsTitle))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "logtimescale")
         }
-        .factsheetToolbarButton(baseName: "logtimescale")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(LogTimeScaleKeys.helpResults))
         }
@@ -344,7 +342,7 @@ struct LogTimeScaleResultsScreen: View {
     }
 
     private var wheelControls: some View {
-        HStack(spacing: 8) {
+        FlowLayout(spacing: 8) {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }

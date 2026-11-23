@@ -21,7 +21,7 @@ struct SynastryInputScreen: View {
     @State private var showHelp = false
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 HStack {
                     Text(t(SynastryKeys.title))
@@ -197,7 +197,7 @@ struct SynastryInputScreen: View {
     @ViewBuilder
     private var actionButtons: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
+            FlowLayout(spacing: 12) {
                 Button(t(SynastryKeys.buttonCompare)) { synastryNav.showResult(.compare) }
                     .buttonStyle(.borderedProminent)
                     .disabled(!synastryModel.canCompare)
@@ -208,7 +208,7 @@ struct SynastryInputScreen: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(!synastryModel.canCombine)
             }
-            HStack(spacing: 12) {
+            FlowLayout(spacing: 12) {
                 Button(t(SynastryKeys.buttonAspectComparison)) { synastryNav.showResult(.aspectComparison) }
                     .buttonStyle(.borderedProminent)
                     .disabled(!synastryModel.canCompare)

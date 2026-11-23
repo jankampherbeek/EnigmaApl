@@ -97,7 +97,7 @@ struct CalculationConfigEditor: View {
             }
         }
         .navigationTitle(sectionEditorTitle(.calculation))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
                               backTitle: t(ConfigEditKeys.backToOverview))
@@ -113,22 +113,15 @@ struct CalculationConfigEditor: View {
         .onChange(of: slowPercentage)         { markDirtyIfChanged() }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.calcHelpTooltip))
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.calcHelpTooltip))
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -187,7 +180,7 @@ struct CalculationConfigHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.calcHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -258,7 +251,7 @@ struct DisplayConfigEditor: View {
             }
         }
         .navigationTitle(sectionEditorTitle(.display))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
                               backTitle: t(ConfigEditKeys.backToOverview))
@@ -268,22 +261,15 @@ struct DisplayConfigEditor: View {
         .onChange(of: drawingType) { if drawingType != config.displayConfig.drawingType { isDirty = true } }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.displayHelpTooltip))
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.displayHelpTooltip))
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -331,7 +317,7 @@ struct DisplayConfigHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.displayHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -417,7 +403,7 @@ struct GlyphsConfigEditor: View {
         }
         .scrollIndicators(.visible)
         .navigationTitle(sectionEditorTitle(.glyphs))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
                               backTitle: t(ConfigEditKeys.backToOverview))
@@ -443,25 +429,16 @@ struct GlyphsConfigEditor: View {
         }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.glyphsHelpTooltip))
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button(t(ConfigEditKeys.glyphsRestoreDefaults)) { restoreDefaults() }
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.glyphsHelpTooltip))
+        Button(t(ConfigEditKeys.glyphsRestoreDefaults)) { restoreDefaults() }
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -502,7 +479,7 @@ struct GlyphsConfigHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.glyphsHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -584,7 +561,7 @@ struct FactorConfigEditor: View {
         }
         .scrollIndicators(.visible)
         .navigationTitle(sectionEditorTitle(.factors))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
                               backTitle: t(ConfigEditKeys.backToOverview))
@@ -623,25 +600,16 @@ struct FactorConfigEditor: View {
         }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.factorHelpTooltip))
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button(t(ConfigEditKeys.factorRestoreDefaults)) { restoreDefaults() }
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.factorHelpTooltip))
+        Button(t(ConfigEditKeys.factorRestoreDefaults)) { restoreDefaults() }
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -684,7 +652,7 @@ struct FactorConfigHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.factorHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -772,7 +740,7 @@ struct AspectConfigEditor: View {
         }
         .scrollIndicators(.visible)
         .navigationTitle(sectionEditorTitle(.aspects))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
                               backTitle: t(ConfigEditKeys.backToOverview))
@@ -817,25 +785,16 @@ struct AspectConfigEditor: View {
         }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.aspectHelpTooltip))
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button(t(ConfigEditKeys.aspectRestoreDefaults)) { restoreDefaults() }
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.aspectHelpTooltip))
+        Button(t(ConfigEditKeys.aspectRestoreDefaults)) { restoreDefaults() }
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -881,7 +840,7 @@ struct AspectConfigHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.aspectHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -957,7 +916,7 @@ struct OrbConfigEditor: View {
             }
         }
         .navigationTitle(sectionEditorTitle(.orbs))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
                               backTitle: t(ConfigEditKeys.backToOverview))
@@ -986,22 +945,15 @@ struct OrbConfigEditor: View {
         }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.orbHelpTooltip))
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.orbHelpTooltip))
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -1059,7 +1011,7 @@ struct OrbConfigHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.orbHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -1267,7 +1219,7 @@ struct PrimaryDirectionsEditor: View {
         }
         .scrollIndicators(.visible)
         .navigationTitle(t(ConfigEditKeys.progNavPrimary))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
@@ -1278,22 +1230,15 @@ struct PrimaryDirectionsEditor: View {
         .onChange(of: timeKey)  { markDirtyIfChanged() }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.progPrimaryHelpTooltip))
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.progPrimaryHelpTooltip))
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -1357,7 +1302,7 @@ struct PrimaryDirectionsHelpView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.progPrimaryHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -1426,7 +1371,7 @@ struct TransitsEditor: View {
         }
         .scrollIndicators(.visible)
         .navigationTitle(t(ConfigEditKeys.progNavTransits))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
@@ -1434,22 +1379,15 @@ struct TransitsEditor: View {
         .sheet(isPresented: $showHelp) { TransitsHelpView() }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.progTransitsHelpTooltip))
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.progTransitsHelpTooltip))
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -1502,7 +1440,7 @@ struct TransitsHelpView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.progTransitsHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -1570,7 +1508,7 @@ struct SecondaryDirectionsEditor: View {
         }
         .scrollIndicators(.visible)
         .navigationTitle(t(ConfigEditKeys.progNavSecondary))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
@@ -1578,22 +1516,15 @@ struct SecondaryDirectionsEditor: View {
         .sheet(isPresented: $showHelp) { SecondaryDirectionsHelpView() }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.progSecondaryHelpTooltip))
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.progSecondaryHelpTooltip))
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -1646,7 +1577,7 @@ struct SecondaryDirectionsHelpView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.progSecondaryHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -1721,7 +1652,7 @@ struct SymbolicDirectionsEditor: View {
         }
         .scrollIndicators(.visible)
         .navigationTitle(t(ConfigEditKeys.progNavSymbolic))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
@@ -1730,22 +1661,15 @@ struct SymbolicDirectionsEditor: View {
         .onChange(of: timeKey) { markDirtyIfChanged() }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.progSymbolicHelpTooltip))
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.progSymbolicHelpTooltip))
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -1800,7 +1724,7 @@ struct SymbolicDirectionsHelpView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.progSymbolicHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -1868,7 +1792,7 @@ struct SolarReturnEditor: View {
             }
         }
         .navigationTitle(t(ConfigEditKeys.progNavSolar))
-        .toolbar { saveToolbar }
+        .columnToolbar { saveToolbar }
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
@@ -1878,22 +1802,15 @@ struct SolarReturnEditor: View {
         .onChange(of: location) { markDirtyIfChanged() }
     }
 
-    private var saveToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.progSolarHelpTooltip))
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var saveToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.progSolarHelpTooltip))
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -1947,7 +1864,7 @@ struct SolarReturnHelpView: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.progSolarHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -2209,7 +2126,7 @@ struct FixStarConfigHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.fixstarHelpGroupBox)) {
                         VStack(alignment: .leading, spacing: 6) {

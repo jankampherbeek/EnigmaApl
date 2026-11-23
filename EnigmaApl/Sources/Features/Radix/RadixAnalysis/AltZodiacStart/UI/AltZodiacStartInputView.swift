@@ -21,7 +21,7 @@ struct AltZodiacStartInputView: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
 
                 Button {
@@ -55,13 +55,11 @@ struct AltZodiacStartInputView: View {
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(AltZodiacStartKeys.inputHelp))

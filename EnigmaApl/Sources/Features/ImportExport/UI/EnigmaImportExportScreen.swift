@@ -42,7 +42,7 @@ struct EnigmaImportExportScreen: View {
     @State private var showImporter = false
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(String(format: t(ImportExportKeys.detailTitle), ImportExportSection.enigma.rawValue))
                     .font(.title2.weight(.semibold))
@@ -51,7 +51,7 @@ struct EnigmaImportExportScreen: View {
 
                 Divider()
 
-                HStack(spacing: 12) {
+                FlowLayout(spacing: 12) {
                     Button(t(ImportExportKeys.enigmaExportButton)) {
                         if let data = model.export() {
                             exportDocument = EnigmaExportDocument(data: data)

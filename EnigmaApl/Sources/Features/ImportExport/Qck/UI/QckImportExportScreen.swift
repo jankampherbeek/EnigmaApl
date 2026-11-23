@@ -45,7 +45,7 @@ struct QckImportExportScreen: View {
     @State private var showImporter = false
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(String(format: t(ImportExportKeys.detailTitle), ImportExportSection.quickChart.rawValue))
                     .font(.title2.weight(.semibold))
@@ -54,7 +54,7 @@ struct QckImportExportScreen: View {
 
                 Divider()
 
-                HStack(spacing: 12) {
+                FlowLayout(spacing: 12) {
                     Button(t(ImportExportKeys.qckExportButton)) {
                         if let data = model.export() {
                             exportDocument = QckExportDocument(data: data)

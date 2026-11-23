@@ -19,7 +19,7 @@ struct EnneagramOverviewView: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(EnneagramKeys.overviewTitle))
                     .font(.title2.weight(.semibold))
@@ -35,13 +35,11 @@ struct EnneagramOverviewView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { activeSheet = .help } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { activeSheet = .help } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(item: $activeSheet) { sheet in
             switch sheet {

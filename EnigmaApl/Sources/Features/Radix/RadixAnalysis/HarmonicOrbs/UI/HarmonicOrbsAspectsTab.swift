@@ -39,7 +39,7 @@ private struct HarmonicOrbsAspectGridView: View {
     private let gridColor         = Color.secondary.opacity(0.35)
 
     var body: some View {
-        ScrollView([.horizontal, .vertical], showsIndicators: false) {
+        ScrollView([.horizontal, .vertical], showsIndicators: true) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(0..<factors.count, id: \.self) { i in
                     HStack(spacing: 0) {
@@ -139,7 +139,7 @@ struct HarmonicOrbsAspectsTab: View {
     // MARK: Body
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if chartSession.selectedChart == nil {
                     ContentUnavailableView(
@@ -179,7 +179,7 @@ struct HarmonicOrbsAspectsTab: View {
     @ViewBuilder
     private var aspectsTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 8) {

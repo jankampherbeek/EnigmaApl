@@ -69,7 +69,7 @@ struct NumericPickerField: View {
             .focusable(false)
             .popover(isPresented: $showPopover, arrowEdge: .bottom) {
                 ScrollViewReader { proxy in
-                    ScrollView {
+                    AdaptiveScrollView {
                         VStack(spacing: 0) {
                             ForEach(range, id: \.self) { value in
                                 Button {
@@ -176,7 +176,7 @@ struct RadixChartHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(ri("view.radixinputscreen.aboutchart")) {
                         VStack(alignment: .leading, spacing: 6) {
@@ -529,7 +529,7 @@ struct LocationSection: View {
 
     @ViewBuilder
     private func dropdownList<T>(_ items: [T], keyPath: KeyPath<T, String>, onSelect: @escaping (T) -> Void) -> some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                     Button { onSelect(item) } label: {

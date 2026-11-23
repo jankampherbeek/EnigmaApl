@@ -120,7 +120,7 @@ struct LongTimeEphemerisInputScreen: View {
     // MARK: - Body
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(lte(LongTimeEphemerisKeys.title))
                     .font(.title2.weight(.semibold))
@@ -229,7 +229,7 @@ struct LongTimeEphemerisInputScreen: View {
                 }
 
                 FieldBlock(lte(LongTimeEphemerisKeys.factors)) {
-                    ScrollView {
+                    AdaptiveScrollView {
                         LazyVGrid(
                             columns: [GridItem(.flexible()), GridItem(.flexible())],
                             spacing: 2
@@ -297,13 +297,11 @@ struct LongTimeEphemerisInputScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(lte(LongTimeEphemerisKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: lte(LongTimeEphemerisKeys.help))

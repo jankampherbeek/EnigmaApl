@@ -50,15 +50,13 @@ struct PrimDirInputScreen: View {
             }
         }
         .navigationTitle(t(PrimDirKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "primdir")
         }
-        .factsheetToolbarButton(baseName: "primdir")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(PrimDirKeys.help))
         }
@@ -77,7 +75,7 @@ struct PrimDirInputScreen: View {
     // MARK: - Form
 
     private var form: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(t(PrimDirKeys.title))
                     .font(.title2.weight(.semibold))

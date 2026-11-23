@@ -165,7 +165,7 @@ struct EclipsesInputScreen: View {
     // MARK: - Body
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(ec(EclipsesKeys.title))
                     .font(.title2.weight(.semibold))
@@ -252,11 +252,9 @@ struct EclipsesInputScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(ec(EclipsesKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label("Help", systemImage: "questionmark.circle")
-                }
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Label("Help", systemImage: "questionmark.circle")
             }
         }
         .sheet(isPresented: $showHelp) {

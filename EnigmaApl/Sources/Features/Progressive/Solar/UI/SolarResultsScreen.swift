@@ -44,7 +44,7 @@ struct SolarResultsScreen: View {
     private var theme: WheelTheme { blackWhite ? .blackWhite : .color }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(SolarReturnKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
@@ -77,15 +77,13 @@ struct SolarResultsScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(SolarReturnKeys.resultsTitle))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "solar")
         }
-        .factsheetToolbarButton(baseName: "solar")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SolarReturnKeys.helpResults))
         }
@@ -124,7 +122,7 @@ struct SolarResultsScreen: View {
     // MARK: - Wheel controls
 
     private var wheelControls: some View {
-        HStack(spacing: 8) {
+        FlowLayout(spacing: 8) {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }

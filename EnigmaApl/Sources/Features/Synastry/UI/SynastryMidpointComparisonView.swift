@@ -105,7 +105,7 @@ struct SynastryMidpointComparisonView: View {
     private func matchesTable(matches: [MidpointMatch], scrollable: Bool) -> some View {
         if scrollable {
             GroupBox {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     tableContent(matches: matches)
                 }
             }

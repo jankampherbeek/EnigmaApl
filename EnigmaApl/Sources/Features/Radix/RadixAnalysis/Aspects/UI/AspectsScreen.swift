@@ -39,7 +39,7 @@ private struct AspectGridView: View {
     private let gridColor         = Color.secondary.opacity(0.35)
 
     var body: some View {
-        ScrollView([.horizontal, .vertical], showsIndicators: false) {
+        ScrollView([.horizontal, .vertical], showsIndicators: true) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(0..<factors.count, id: \.self) { i in
                     HStack(spacing: 0) {
@@ -137,7 +137,7 @@ struct AspectsScreen: View {
     // MARK: Body
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Button {
                     radixNav.setInspector(.analysis)
@@ -183,13 +183,11 @@ struct AspectsScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: "De aspectentrap toont aspecten in een matrix. De aspectenlijst toont alle gevonden aspecten met factor, aspect, orb en nauwkeurigheid. De nauwkeurigheid is 100% bij een exacte conjunctie en daalt naarmate de orb groter wordt.")
@@ -201,7 +199,7 @@ struct AspectsScreen: View {
     @ViewBuilder
     private var aspectsTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 8) {

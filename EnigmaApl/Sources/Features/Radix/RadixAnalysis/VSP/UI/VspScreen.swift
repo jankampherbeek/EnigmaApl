@@ -28,15 +28,13 @@ struct VspScreen: View {
                 content
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "vsp")
         }
-        .factsheetToolbarButton(baseName: "vsp")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(VspKeys.help))
         }
@@ -49,7 +47,7 @@ struct VspScreen: View {
     // MARK: - Content
 
     private var content: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(t(VspKeys.title))
                     .font(.title2.weight(.semibold))

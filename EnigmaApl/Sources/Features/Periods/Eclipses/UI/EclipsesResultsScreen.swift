@@ -33,21 +33,17 @@ struct EclipsesResultsScreen: View {
             }
         }
         .navigationTitle(ec(EclipsesKeys.resultsTitle))
-        .toolbar {
+        .columnToolbar {
             if eclipsesModel.hasResults {
-                ToolbarItem(placement: .primaryAction) {
-                    Button(action: exportToPDF) {
-                        Label(ec(EclipsesKeys.exportPDF), systemImage: "square.and.arrow.up")
-                    }
+                Button(action: exportToPDF) {
+                    Label(ec(EclipsesKeys.exportPDF), systemImage: "square.and.arrow.up")
                 }
             }
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label("Help", systemImage: "questionmark.circle")
-                }
+            Button { showHelp = true } label: {
+                Label("Help", systemImage: "questionmark.circle")
             }
+            FactsheetButton(baseName: "eclipses")
         }
-        .factsheetToolbarButton(baseName: "eclipses", placement: .primaryAction)
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: ec(EclipsesKeys.helpResults))
         }

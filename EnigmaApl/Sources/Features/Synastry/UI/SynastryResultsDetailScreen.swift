@@ -27,7 +27,7 @@ struct SynastryResultsDetailScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     Text(title)

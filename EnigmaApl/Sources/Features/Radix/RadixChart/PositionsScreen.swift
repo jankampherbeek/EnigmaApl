@@ -14,10 +14,14 @@ struct PositionsScreen: View {
         activeConfigs.first?.calculationConfig ?? CalculationConfig()
     }
 
+    @Environment(\.horizontalSizeClass) private var hSizeClass
+
     @State private var selectedSystem: CoordinateSystems = .ecliptical
     @State private var showHelp = false
 
-    private static let compactWidthThreshold: CGFloat = 700
+    /// The compact layout (one coordinate system at a time) is only used on small screens (iPhone).
+    /// Elsewhere all columns are shown; when the column is too narrow the table scrolls horizontally.
+    private var isCompact: Bool { hSizeClass == .compact }
 
     private func orderedFactors(for chart: FullChart) -> [Factors] {
         Factors.allCases.filter { factor in
@@ -319,76 +323,71 @@ struct PositionsScreen: View {
     // MARK: - Body
 
     var body: some View {
-        GeometryReader { geometry in
-            let isCompact = geometry.size.width < Self.compactWidthThreshold
-            Group {
-                if let chart = chartSession.selectedChart {
-                    if isCompact {
-                        VStack(spacing: 0) {
-                            Picker("", selection: $selectedSystem) {
-                                ForEach(CoordinateSystems.allCases, id: \.self) { system in
-                                    Text(LocalizedStringKey(system.rbKey))
-                                        .tag(system)
-                                }
-                            }
-                            .pickerStyle(.segmented)
-                            .padding()
-
-                            ScrollView(.vertical) {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    planetsTableCompact(for: chart)
-                                    porphyryFallbackWarning(for: chart)
-                                    cuspsTableCompact(for: chart)
-                                }
-                                .padding()
+        Group {
+            if let chart = chartSession.selectedChart {
+                if isCompact {
+                    VStack(spacing: 0) {
+                        Picker("", selection: $selectedSystem) {
+                            ForEach(CoordinateSystems.allCases, id: \.self) { system in
+                                Text(LocalizedStringKey(system.rbKey))
+                                    .tag(system)
                             }
                         }
-                    } else {
-                        ScrollView([.horizontal, .vertical]) {
+                        .pickerStyle(.segmented)
+                        .padding()
+
+                        AdaptiveScrollView {
                             VStack(alignment: .leading, spacing: 12) {
-                                planetsTable(for: chart)
+                                planetsTableCompact(for: chart)
                                 porphyryFallbackWarning(for: chart)
-                                    .frame(width: cuspColumnWidths.reduce(0, +), alignment: .leading)
-                                cuspsTable(for: chart)
+                                cuspsTableCompact(for: chart)
                             }
-                            .frame(maxWidth: .infinity, alignment: .topLeading)
                             .padding()
                         }
                     }
                 } else {
-                    Text(t(PositionsKeys.empty))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    ScrollView([.horizontal, .vertical]) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            planetsTable(for: chart)
+                            porphyryFallbackWarning(for: chart)
+                                .frame(width: cuspColumnWidths.reduce(0, +), alignment: .leading)
+                            cuspsTable(for: chart)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .padding()
+                    }
+                }
+            } else {
+                Text(t(PositionsKeys.empty))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding()
+            }
+        }
+        .columnToolbar {
+            Button {
+                showHelp = true
+            } label: {
+                Image(systemName: "questionmark.circle")
+            }
+            .accessibilityLabel("Help")
+        }
+        .sheet(isPresented: $showHelp) {
+            NavigationStack {
+                AdaptiveScrollView {
+                    Text(t(PositionsKeys.help))
                         .padding()
                 }
-            }
-            .toolbar {
-                ToolbarItem(placement: .automatic) {
-                    Button {
-                        showHelp = true
-                    } label: {
-                        Image(systemName: "questionmark.circle")
-                    }
-                    .accessibilityLabel("Help")
-                }
-            }
-            .sheet(isPresented: $showHelp) {
-                NavigationStack {
-                    ScrollView {
-                        Text(t(PositionsKeys.help))
-                            .padding()
-                    }
-                    .navigationTitle("Help")
-                    #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("OK") { showHelp = false }
-                        }
+                .navigationTitle("Help")
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("OK") { showHelp = false }
                     }
                 }
-                .presentationDetents([.medium])
             }
+            .presentationDetents([.medium])
         }
     }
 }

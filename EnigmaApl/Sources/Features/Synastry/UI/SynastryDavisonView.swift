@@ -110,7 +110,7 @@ struct SynastryDavisonView: View {
                 .frame(maxWidth: 500, alignment: .leading)
             }
 
-            HStack(spacing: 12) {
+            FlowLayout(spacing: 12) {
                 Button(t(SynastryKeys.combineShowChart)) { calculate() }
                     .buttonStyle(.borderedProminent)
 
@@ -190,7 +190,7 @@ struct SynastryDavisonView: View {
     }
 
     private var wheelControls: some View {
-        HStack(spacing: 8) {
+        FlowLayout(spacing: 8) {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }

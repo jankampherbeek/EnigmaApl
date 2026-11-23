@@ -35,7 +35,7 @@ struct DeclinationParallelsView: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(DeclinationsKeys.parallelsTitle))
                     .font(.title2.weight(.semibold))
@@ -51,21 +51,17 @@ struct DeclinationParallelsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                tabPicker
+        .columnToolbar {
+            tabPicker
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
-            }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "declinations")
         }
-        .factsheetToolbarButton(baseName: "declinations")
         .sheet(isPresented: $showHelp) {
             NavigationStack {
-                ScrollView {
+                AdaptiveScrollView {
                     Text(t(DeclinationsKeys.parallelsHelp))
                         .padding()
                 }
@@ -88,7 +84,7 @@ struct DeclinationParallelsView: View {
     @ViewBuilder
     private var parallelsTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     HStack(spacing: 8) {
                         Text(t(DeclinationsKeys.parallelsColFactor1))

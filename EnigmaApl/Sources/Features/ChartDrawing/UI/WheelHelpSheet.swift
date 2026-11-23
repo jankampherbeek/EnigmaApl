@@ -11,7 +11,7 @@ struct WheelHelpSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            ScrollView {
+            AdaptiveScrollView {
                 Text(helpText)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)

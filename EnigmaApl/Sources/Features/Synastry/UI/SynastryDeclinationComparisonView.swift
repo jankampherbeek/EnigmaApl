@@ -108,7 +108,7 @@ struct SynastryDeclinationComparisonView: View {
     private func table(matches: [ParallelRow], scrollable: Bool) -> some View {
         if scrollable {
             GroupBox {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     tableContent(matches: matches)
                 }
             }

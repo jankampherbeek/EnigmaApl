@@ -43,7 +43,7 @@ struct AafImportExportScreen: View {
     @State private var showImporter = false
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(String(format: t(ImportExportKeys.detailTitle), ImportExportSection.aaf97.rawValue))
                     .font(.title2.weight(.semibold))
@@ -52,7 +52,7 @@ struct AafImportExportScreen: View {
 
                 Divider()
 
-                HStack(spacing: 12) {
+                FlowLayout(spacing: 12) {
                     Button(t(ImportExportKeys.aafExportButton)) {
                         if let data = model.export() {
                             exportDocument = AafExportDocument(data: data)

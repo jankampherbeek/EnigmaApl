@@ -16,7 +16,7 @@ struct LotsInputScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
 
                 Button {
@@ -44,15 +44,13 @@ struct LotsInputScreen: View {
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "lots")
         }
-        .factsheetToolbarButton(baseName: "lots")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(LotsKeys.helpInput))
         }

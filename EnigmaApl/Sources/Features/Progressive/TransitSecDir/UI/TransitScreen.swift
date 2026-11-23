@@ -25,7 +25,7 @@ struct TransitScreen: View {
     private let selectWidth: CGFloat   = 90
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(TransitKeys.title))
                     .font(.title2.weight(.semibold))
@@ -46,15 +46,13 @@ struct TransitScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(TransitKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "transits")
         }
-        .factsheetToolbarButton(baseName: "transits")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(TransitKeys.help))
         }
@@ -126,7 +124,7 @@ struct TransitScreen: View {
                 .font(.callout)
         } else if !transitModel.events.isEmpty {
             GroupBox(t(TransitKeys.eventsHeader)) {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     VStack(spacing: 0) {
                         columnHeaders
                         Divider()

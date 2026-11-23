@@ -22,7 +22,7 @@ struct PreNatalResultsScreen: View {
     private let prenatalW: CGFloat = 200   // prenatal date/time yyyy/mm/dd hh:mm:ss
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(PreNatalKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
@@ -48,13 +48,11 @@ struct PreNatalResultsScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(PreNatalKeys.resultsTitle))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: { Image(systemName: "questionmark.circle") }
-                    .accessibilityLabel("Help")
-            }
+        .columnToolbar {
+            Button { showHelp = true } label: { Image(systemName: "questionmark.circle") }
+                .accessibilityLabel("Help")
+            FactsheetButton(baseName: "prenatal")
         }
-        .factsheetToolbarButton(baseName: "prenatal")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(PreNatalKeys.helpResults))
         }

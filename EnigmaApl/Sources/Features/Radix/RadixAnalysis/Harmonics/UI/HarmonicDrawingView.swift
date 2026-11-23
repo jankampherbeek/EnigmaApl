@@ -54,7 +54,7 @@ struct HarmonicDrawingView: View {
     // MARK: - Body
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(RadixAnalysisKeys.drawingTitle))
                     .font(.title2.weight(.semibold))
@@ -68,42 +68,32 @@ struct HarmonicDrawingView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { blackWhite.toggle() } label: {
-                    Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
-                }
-                .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+        .columnToolbar {
+            Button { blackWhite.toggle() } label: {
+                Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { hideAspects.toggle() } label: {
-                    Image(systemName: "angle")
-                        .foregroundStyle(hideAspects ? .secondary : .primary)
-                }
-                .accessibilityLabel(hideAspects ? "Show aspects" : "Hide aspects")
+            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            Button { hideAspects.toggle() } label: {
+                Image(systemName: "angle")
+                    .foregroundStyle(hideAspects ? .secondary : .primary)
             }
-            ToolbarItem(placement: .automatic) {
-                Button { hideAscMc.toggle() } label: {
-                    Image(systemName: "clock")
-                        .foregroundStyle(hideAscMc ? .secondary : .primary)
-                }
-                .accessibilityLabel(hideAscMc ? t(RadixAnalysisKeys.drawingShowAscMc)
-                                              : t(RadixAnalysisKeys.drawingHideAscMc))
+            .accessibilityLabel(hideAspects ? "Show aspects" : "Hide aspects")
+            Button { hideAscMc.toggle() } label: {
+                Image(systemName: "clock")
+                    .foregroundStyle(hideAscMc ? .secondary : .primary)
             }
-            ToolbarItem(placement: .automatic) {
-                Button { showExport = true } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .accessibilityLabel("Export")
+            .accessibilityLabel(hideAscMc ? t(RadixAnalysisKeys.drawingShowAscMc)
+                                          : t(RadixAnalysisKeys.drawingHideAscMc))
+            Button { showExport = true } label: {
+                Image(systemName: "square.and.arrow.up")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+            .accessibilityLabel("Export")
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "harmonics")
         }
-        .factsheetToolbarButton(baseName: "harmonics")
         .sheet(isPresented: $showExport) {
             WheelExportSheet(
                 wheelView: HarmonicWheelCanvas(plotData: plotData, theme: currentTheme,
@@ -112,7 +102,7 @@ struct HarmonicDrawingView: View {
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
-                ScrollView {
+                AdaptiveScrollView {
                     Text(t(RadixAnalysisKeys.drawingHelp))
                         .padding()
                 }

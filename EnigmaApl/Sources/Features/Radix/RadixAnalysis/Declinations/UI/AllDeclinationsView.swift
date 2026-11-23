@@ -59,7 +59,7 @@ struct AllDeclinationsView: View {
                     }
                     .padding()
                 } else {
-                    ScrollView {
+                    AdaptiveScrollView {
                         VStack(alignment: .leading, spacing: 16) {
                             stripCanvas
                                 .frame(maxWidth: .infinity)
@@ -70,30 +70,22 @@ struct AllDeclinationsView: View {
                 }
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                tabPicker
+        .columnToolbar {
+            tabPicker
+            Button { blackWhite.toggle() } label: {
+                Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { blackWhite.toggle() } label: {
-                    Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
-                }
-                .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            Button { showExport = true } label: {
+                Image(systemName: "square.and.arrow.up")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { showExport = true } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .accessibilityLabel("Export")
+            .accessibilityLabel("Export")
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
-            }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "declinations")
         }
-        .factsheetToolbarButton(baseName: "declinations")
         .sheet(isPresented: $showExport) {
             WheelExportSheet(
                 wheelView: DeclStripCanvas(items: stripItems, obliquity: obliquity, blackWhite: blackWhite)
@@ -101,7 +93,7 @@ struct AllDeclinationsView: View {
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
-                ScrollView {
+                AdaptiveScrollView {
                     Text(t(DeclinationsKeys.allDeclinationsHelp))
                         .padding()
                 }

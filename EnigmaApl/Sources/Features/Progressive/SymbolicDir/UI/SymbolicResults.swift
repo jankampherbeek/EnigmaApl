@@ -44,7 +44,7 @@ struct SymbolicResults: View {
     private let exactW: CGFloat = 100
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(SymbolicDirKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
@@ -70,13 +70,11 @@ struct SymbolicResults: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(SymbolicDirKeys.resultsTitle))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SymbolicDirKeys.helpResults))
@@ -182,7 +180,7 @@ struct SymbolicResults: View {
                 .font(.callout)
         } else {
             GroupBox {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     VStack(spacing: 0) {
                         matchesHeader
                         Divider()
@@ -237,7 +235,7 @@ struct SymbolicResults: View {
     // MARK: - Dual Wheel tab
 
     private var dualWheelControls: some View {
-        HStack(spacing: 8) {
+        FlowLayout(spacing: 8) {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }

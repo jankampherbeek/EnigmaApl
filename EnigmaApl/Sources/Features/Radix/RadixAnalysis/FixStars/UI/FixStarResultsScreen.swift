@@ -27,15 +27,13 @@ struct FixStarResultsScreen: View {
                 }
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "fixstars")
         }
-        .factsheetToolbarButton(baseName: "fixstars")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(FixStarKeys.helpResults))
         }

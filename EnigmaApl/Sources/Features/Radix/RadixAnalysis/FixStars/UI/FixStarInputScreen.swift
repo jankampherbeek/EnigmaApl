@@ -25,7 +25,7 @@ struct FixStarInputScreen: View {
     private var canCalculate: Bool { chartSession.selected != nil && activeConfig != nil }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(FixStarKeys.title))
                     .font(.title2.weight(.semibold))
@@ -73,13 +73,11 @@ struct FixStarInputScreen: View {
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(FixStarKeys.helpInput))

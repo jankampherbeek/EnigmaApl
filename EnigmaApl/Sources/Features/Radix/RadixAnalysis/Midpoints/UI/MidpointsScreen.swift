@@ -38,25 +38,21 @@ struct MidpointsScreen: View {
                 tabContent
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Picker("", selection: $activeTab) {
-                    Text(t(MidpointsKeys.btnAllMidpoints)).tag(MidpointsTab.all)
-                    Text(t(MidpointsKeys.btnOccupiedMidpoints)).tag(MidpointsTab.occupied)
+        .columnToolbar {
+            Picker("", selection: $activeTab) {
+                Text(t(MidpointsKeys.btnAllMidpoints)).tag(MidpointsTab.all)
+                Text(t(MidpointsKeys.btnOccupiedMidpoints)).tag(MidpointsTab.occupied)
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            if activeTab == .occupied {
+                Picker("", selection: $dialType) {
+                    Text(t(MidpointsKeys.dial360)).tag(MidpointDialType.dial360)
+                    Text(t(MidpointsKeys.dial90)).tag(MidpointDialType.dial90)
+                    Text(t(MidpointsKeys.dial45)).tag(MidpointDialType.dial45)
                 }
                 .pickerStyle(.segmented)
                 .fixedSize()
-            }
-            if activeTab == .occupied {
-                ToolbarItem(placement: .automatic) {
-                    Picker("", selection: $dialType) {
-                        Text(t(MidpointsKeys.dial360)).tag(MidpointDialType.dial360)
-                        Text(t(MidpointsKeys.dial90)).tag(MidpointDialType.dial90)
-                        Text(t(MidpointsKeys.dial45)).tag(MidpointDialType.dial45)
-                    }
-                    .pickerStyle(.segmented)
-                    .fixedSize()
-                }
             }
         }
         .onAppear { dialType = defaultDial }

@@ -45,7 +45,7 @@ struct EnneagramTypeDescriptionSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Type \(type) — \(typeName)")
                 .font(.title2.weight(.semibold))
-            ScrollView {
+            AdaptiveScrollView {
                 Text(description)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)

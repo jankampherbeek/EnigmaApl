@@ -176,7 +176,7 @@ struct DeclinationLongEquivalentsView: View {
     // MARK: - Body
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(DeclinationsKeys.equivalentsTitle))
                     .font(.title2.weight(.semibold))
@@ -199,60 +199,46 @@ struct DeclinationLongEquivalentsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                tabPicker
+        .columnToolbar {
+            tabPicker
+            Button { blackWhite.toggle() } label: {
+                Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { blackWhite.toggle() } label: {
-                    Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
-                }
-                .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            Button { hideAspects.toggle() } label: {
+                Image(systemName: "angle")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { hideAspects.toggle() } label: {
-                    Image(systemName: "angle")
-                }
-                .foregroundStyle(hideAspects ? .secondary : .primary)
-                .accessibilityLabel(hideAspects ? "Show aspects" : "Hide aspects")
+            .foregroundStyle(hideAspects ? .secondary : .primary)
+            .accessibilityLabel(hideAspects ? "Show aspects" : "Hide aspects")
+            Button { hideTime.toggle() } label: {
+                Image(systemName: "clock")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { hideTime.toggle() } label: {
-                    Image(systemName: "clock")
-                }
-                .foregroundStyle(hideTime ? .secondary : .primary)
-                .accessibilityLabel(hideTime ? "Show time" : "Hide time")
-            }
+            .foregroundStyle(hideTime ? .secondary : .primary)
+            .accessibilityLabel(hideTime ? "Show time" : "Hide time")
             if isDial {
-                ToolbarItem(placement: .automatic) {
-                    Picker("", selection: dialTypeBinding) {
-                        Text(tw(ChartWheelKeys.dialType360)).tag(DrawingType.dial360)
-                        Text(tw(ChartWheelKeys.dialType90)).tag(DrawingType.dial90)
-                        Text(tw(ChartWheelKeys.dialType45)).tag(DrawingType.dial45)
-                    }
-                    .pickerStyle(.segmented)
+                Picker("", selection: dialTypeBinding) {
+                    Text(tw(ChartWheelKeys.dialType360)).tag(DrawingType.dial360)
+                    Text(tw(ChartWheelKeys.dialType90)).tag(DrawingType.dial90)
+                    Text(tw(ChartWheelKeys.dialType45)).tag(DrawingType.dial45)
                 }
+                .pickerStyle(.segmented)
             }
-            ToolbarItem(placement: .automatic) {
-                Button { showExport = true } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .accessibilityLabel("Export")
+            Button { showExport = true } label: {
+                Image(systemName: "square.and.arrow.up")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+            .accessibilityLabel("Export")
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "declinations")
         }
-        .factsheetToolbarButton(baseName: "declinations")
         .sheet(isPresented: $showExport) {
             WheelExportSheet(wheelView: exportCanvas)
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
-                ScrollView {
+                AdaptiveScrollView {
                     Text(t(DeclinationsKeys.equivalentsHelp))
                         .padding()
                 }

@@ -51,7 +51,7 @@ struct HarmonicExactAspectsScreen: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding()
             } else {
-                ScrollView {
+                AdaptiveScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(t(HarmonicExactAspectsKeys.title))
                             .font(.title2.weight(.semibold))
@@ -71,15 +71,13 @@ struct HarmonicExactAspectsScreen: View {
                 }
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "harmonicexactaspects")
         }
-        .factsheetToolbarButton(baseName: "harmonicexactaspects")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(HarmonicExactAspectsKeys.help))
         }
@@ -133,7 +131,7 @@ struct HarmonicExactAspectsScreen: View {
     @ViewBuilder
     private var resultsTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 8) {

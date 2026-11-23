@@ -110,7 +110,7 @@ struct WavesScreen: View {
     // MARK: - Body
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(w(WavesKeys.title))
                     .font(.title2.weight(.semibold))
@@ -185,15 +185,13 @@ struct WavesScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(w(WavesKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "waves")
         }
-        .factsheetToolbarButton(baseName: "waves")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: w(WavesKeys.help))
         }

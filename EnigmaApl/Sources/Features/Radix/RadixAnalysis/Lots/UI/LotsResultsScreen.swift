@@ -15,7 +15,7 @@ struct LotsResultsScreen: View {
         Group {
             if let chart = chartSession.selectedChart {
                 let results = LotsOrchestrator.calculate(chart: chart, useSect: lotsModel.useSect)
-                ScrollView {
+                AdaptiveScrollView {
                     VStack(spacing: 0) {
                         headerRow
                         Divider()

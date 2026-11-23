@@ -39,15 +39,13 @@ struct SolarInputScreen: View {
             }
         }
         .navigationTitle(t(SolarReturnKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "solar")
         }
-        .factsheetToolbarButton(baseName: "solar")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SolarReturnKeys.help))
         }
@@ -56,7 +54,7 @@ struct SolarInputScreen: View {
     // MARK: - Form
 
     private var form: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(t(SolarReturnKeys.title))
                     .font(.title2.weight(.semibold))

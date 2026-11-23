@@ -24,7 +24,7 @@ struct ProgressiveCalendarResultsScreen: View {
     private let posW: CGFloat = 110
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(t(ProgressiveCalendarKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
@@ -51,13 +51,11 @@ struct ProgressiveCalendarResultsScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(ProgressiveCalendarKeys.resultsTitle))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ProgressiveCalendarKeys.helpResults))
@@ -139,7 +137,7 @@ struct ProgressiveCalendarResultsScreen: View {
 
     private func episodesTable(_ episodes: [ProgressiveOrbEpisode]) -> some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     episodesHeader
                     Divider()
@@ -230,7 +228,7 @@ struct ProgressiveCalendarResultsScreen: View {
 
     private func eventsTable(_ events: [ProgressiveCalendarEvent]) -> some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     eventsHeader
                     Divider()

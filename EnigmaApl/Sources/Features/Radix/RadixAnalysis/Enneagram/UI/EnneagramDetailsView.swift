@@ -19,7 +19,7 @@ struct EnneagramDetailsView: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(EnneagramKeys.detailsTitle))
                     .font(.title2.weight(.semibold))
@@ -35,13 +35,11 @@ struct EnneagramDetailsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(EnneagramKeys.detailsHelp))
@@ -51,7 +49,7 @@ struct EnneagramDetailsView: View {
     @ViewBuilder
     private var detailsTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     columnHeaders
                     Divider()

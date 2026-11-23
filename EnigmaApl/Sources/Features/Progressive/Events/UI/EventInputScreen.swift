@@ -102,7 +102,7 @@ struct EventInputScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(t(EventInputKeys.title))
                     .font(.title2.weight(.semibold))

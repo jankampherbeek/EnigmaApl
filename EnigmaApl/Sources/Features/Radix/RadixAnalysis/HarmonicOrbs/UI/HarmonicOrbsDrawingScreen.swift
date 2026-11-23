@@ -107,21 +107,17 @@ struct HarmonicOrbsDrawingScreen: View {
                 HarmonicOrbsAspectsTab()
             }
         }
-        .toolbar {
+        .columnToolbar {
             if selectedTab == .chart {
-                ToolbarItem(placement: .automatic) {
-                    Button { app.ui.blackWhite.toggle() } label: {
-                        Image(systemName: app.ui.blackWhite ? "circle.lefthalf.filled" : "paintpalette")
-                    }
-                    .accessibilityLabel(app.ui.blackWhite ? "Switch to color" : "Switch to black and white")
+                Button { app.ui.blackWhite.toggle() } label: {
+                    Image(systemName: app.ui.blackWhite ? "circle.lefthalf.filled" : "paintpalette")
                 }
-                ToolbarItem(placement: .automatic) {
-                    Button { showExport = true } label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .accessibilityLabel("Export")
-                    .disabled(chartSession.selectedChart == nil)
+                .accessibilityLabel(app.ui.blackWhite ? "Switch to color" : "Switch to black and white")
+                Button { showExport = true } label: {
+                    Image(systemName: "square.and.arrow.up")
                 }
+                .accessibilityLabel("Export")
+                .disabled(chartSession.selectedChart == nil)
             }
         }
         .sheet(isPresented: $showExport) {

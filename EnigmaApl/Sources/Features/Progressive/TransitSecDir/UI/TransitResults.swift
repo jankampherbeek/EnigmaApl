@@ -45,7 +45,7 @@ struct TransitResults: View {
     private let exactW:  CGFloat = 100
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(TransitKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
@@ -71,13 +71,11 @@ struct TransitResults: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(TransitKeys.resultsTitle))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(TransitKeys.helpResults))
@@ -188,7 +186,7 @@ struct TransitResults: View {
                 .font(.callout)
         } else {
             GroupBox {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     VStack(spacing: 0) {
                         matchesHeader
                         Divider()
@@ -243,7 +241,7 @@ struct TransitResults: View {
     // MARK: - Dual Wheel tab
 
     private var dualWheelControls: some View {
-        HStack(spacing: 8) {
+        FlowLayout(spacing: 8) {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }

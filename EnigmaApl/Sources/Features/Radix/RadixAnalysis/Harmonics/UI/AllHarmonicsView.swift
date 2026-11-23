@@ -33,7 +33,7 @@ struct AllHarmonicsView: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(RadixAnalysisKeys.allHarmonicsTitle))
                     .font(.title2.weight(.semibold))
@@ -51,18 +51,16 @@ struct AllHarmonicsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "harmonics")
         }
-        .factsheetToolbarButton(baseName: "harmonics")
         .sheet(isPresented: $showHelp) {
             NavigationStack {
-                ScrollView {
+                AdaptiveScrollView {
                     Text(t(RadixAnalysisKeys.allHarmonicsHelp))
                         .padding()
                 }

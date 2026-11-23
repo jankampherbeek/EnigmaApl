@@ -67,7 +67,7 @@ struct DeclinationMidpointsView: View {
                     }
                     .padding()
                 } else {
-                    ScrollView {
+                    AdaptiveScrollView {
                         VStack(alignment: .leading, spacing: 16) {
                             arcCanvas
                                 .frame(maxWidth: .infinity)
@@ -78,27 +78,21 @@ struct DeclinationMidpointsView: View {
                 }
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                tabPicker
+        .columnToolbar {
+            tabPicker
+            Button { blackWhite.toggle() } label: {
+                Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { blackWhite.toggle() } label: {
-                    Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
-                }
-                .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
-            }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "declinations")
         }
-        .factsheetToolbarButton(baseName: "declinations")
         .sheet(isPresented: $showHelp) {
             NavigationStack {
-                ScrollView {
+                AdaptiveScrollView {
                     Text(t(DeclinationsKeys.decMidpointsHelp))
                         .padding()
                 }
@@ -144,11 +138,11 @@ struct DeclinationMidpointsView: View {
                 .font(.callout)
         } else {
             GroupBox {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     VStack(spacing: 0) {
                         tableHeader
                         Divider()
-                        ScrollView(.vertical) {
+                        AdaptiveScrollView {
                             VStack(spacing: 0) {
                                 ForEach(Array(midpoints.enumerated()), id: \.offset) { index, item in
                                     tableRow(item, index: index)

@@ -12,7 +12,7 @@ private func t(_ key: String) -> String {
 /// The actual per-format screen is shown in the detail column.
 struct ImportExportScreen: View {
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(t(ImportExportKeys.title))
                     .font(.title2.weight(.semibold))

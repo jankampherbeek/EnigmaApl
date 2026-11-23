@@ -25,7 +25,7 @@ struct SymbolicScreen: View {
     private let selectWidth: CGFloat   = 90
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(SymbolicDirKeys.title))
                     .font(.title2.weight(.semibold))
@@ -47,15 +47,13 @@ struct SymbolicScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(SymbolicDirKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "symbolic")
         }
-        .factsheetToolbarButton(baseName: "symbolic")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SymbolicDirKeys.help))
         }
@@ -143,7 +141,7 @@ struct SymbolicScreen: View {
                 .font(.callout)
         } else if !symbolicModel.events.isEmpty {
             GroupBox(t(SymbolicDirKeys.eventsHeader)) {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     VStack(spacing: 0) {
                         columnHeaders
                         Divider()

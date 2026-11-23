@@ -25,7 +25,7 @@ struct SecondaryScreen: View {
     private let selectWidth: CGFloat   = 90
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(SecondaryKeys.title))
                     .font(.title2.weight(.semibold))
@@ -47,15 +47,13 @@ struct SecondaryScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(SecondaryKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "secondary")
         }
-        .factsheetToolbarButton(baseName: "secondary")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SecondaryKeys.help))
         }
@@ -127,7 +125,7 @@ struct SecondaryScreen: View {
                 .font(.callout)
         } else if !secondaryModel.events.isEmpty {
             GroupBox(t(SecondaryKeys.eventsHeader)) {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     VStack(spacing: 0) {
                         columnHeaders
                         Divider()

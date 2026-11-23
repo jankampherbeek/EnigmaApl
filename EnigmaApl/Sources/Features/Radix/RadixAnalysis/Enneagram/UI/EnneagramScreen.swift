@@ -35,7 +35,7 @@ struct EnneagramOptionsView: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
 
                 Text(t(EnneagramKeys.optionsTitle))

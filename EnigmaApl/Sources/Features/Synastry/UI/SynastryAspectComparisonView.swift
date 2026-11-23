@@ -108,7 +108,7 @@ struct SynastryAspectComparisonView: View {
     private func table(matches: [AspectRow], scrollable: Bool) -> some View {
         if scrollable {
             GroupBox {
-                ScrollView(.horizontal, showsIndicators: false) {
+                ScrollView(.horizontal, showsIndicators: true) {
                     tableContent(matches: matches)
                 }
             }

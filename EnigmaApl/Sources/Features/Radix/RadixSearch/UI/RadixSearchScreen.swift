@@ -14,7 +14,7 @@ private struct RadixSearchHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 Text(rs("view.radixsearchscreen.help.text"))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
@@ -44,7 +44,7 @@ struct RadixSearchScreen: View {
     @State private var showDeleteError = false
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(rs("view.radixsearchscreen.title"))
                     .font(.title2.weight(.semibold))
@@ -89,13 +89,11 @@ struct RadixSearchScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(rs("view.radixsearchscreen.title"))
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button {
-                    showHelp = true
-                } label: {
-                    Label(rs("view.radixsearchscreen.help.title"), systemImage: "questionmark.circle")
-                }
+        .columnToolbar {
+            Button {
+                showHelp = true
+            } label: {
+                Label(rs("view.radixsearchscreen.help.title"), systemImage: "questionmark.circle")
             }
         }
         .sheet(isPresented: $showHelp) {
@@ -118,7 +116,7 @@ struct RadixSearchScreen: View {
     @ViewBuilder
     private func resultsTable(_ results: [HoroscopeModel]) -> some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     HStack(spacing: 12) {
                         Text(rs("view.radixsearchscreen.column.name")).frame(width: nameWidth, alignment: .leading)

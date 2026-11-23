@@ -26,7 +26,7 @@ struct AllMidpointsView: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(MidpointsKeys.allMidpointsTitle))
                     .font(.title2.weight(.semibold))
@@ -42,18 +42,16 @@ struct AllMidpointsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "midpoints")
         }
-        .factsheetToolbarButton(baseName: "midpoints")
         .sheet(isPresented: $showHelp) {
             NavigationStack {
-                ScrollView {
+                AdaptiveScrollView {
                     Text(t(MidpointsKeys.allHelp))
                         .padding()
                 }

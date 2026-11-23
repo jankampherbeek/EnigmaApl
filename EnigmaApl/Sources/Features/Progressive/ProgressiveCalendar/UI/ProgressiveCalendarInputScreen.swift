@@ -44,13 +44,11 @@ struct ProgressiveCalendarInputScreen: View {
             }
         }
         .navigationTitle(t(ProgressiveCalendarKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ProgressiveCalendarKeys.help))
@@ -70,7 +68,7 @@ struct ProgressiveCalendarInputScreen: View {
     // MARK: - Form
 
     private var form: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(t(ProgressiveCalendarKeys.title))
                     .font(.title2.weight(.semibold))

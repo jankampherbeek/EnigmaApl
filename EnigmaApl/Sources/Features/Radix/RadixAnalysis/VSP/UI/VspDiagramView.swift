@@ -102,39 +102,29 @@ struct VspDiagramView: View {
                 .aspectRatio(1, contentMode: .fit)
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { app.ui.blackWhite.toggle() } label: {
-                    Image(systemName: app.ui.blackWhite ? "circle.lefthalf.filled" : "paintpalette")
-                }
-                .accessibilityLabel(app.ui.blackWhite ? "Switch to color" : "Switch to black and white")
+        .columnToolbar {
+            Button { app.ui.blackWhite.toggle() } label: {
+                Image(systemName: app.ui.blackWhite ? "circle.lefthalf.filled" : "paintpalette")
+            }
+            .accessibilityLabel(app.ui.blackWhite ? "Switch to color" : "Switch to black and white")
+            .disabled(chartSession.selectedChart == nil)
+            Button { app.ui.hideTime.toggle() } label: {
+                Image(systemName: "clock")
+                    .foregroundStyle(app.ui.hideTime ? .secondary : .primary)
+            }
+            .accessibilityLabel(app.ui.hideTime ? "Show time" : "Hide time")
+            .disabled(chartSession.selectedChart == nil)
+            Button { showExport = true } label: {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .accessibilityLabel("Export")
+            .disabled(vspModel.positions.isEmpty)
+            FactsheetButton(baseName: "vsp")
                 .disabled(chartSession.selectedChart == nil)
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
-            ToolbarItem(placement: .automatic) {
-                Button { app.ui.hideTime.toggle() } label: {
-                    Image(systemName: "clock")
-                        .foregroundStyle(app.ui.hideTime ? .secondary : .primary)
-                }
-                .accessibilityLabel(app.ui.hideTime ? "Show time" : "Hide time")
-                .disabled(chartSession.selectedChart == nil)
-            }
-            ToolbarItem(placement: .automatic) {
-                Button { showExport = true } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .accessibilityLabel("Export")
-                .disabled(vspModel.positions.isEmpty)
-            }
-            ToolbarItem(placement: .automatic) {
-                FactsheetButton(baseName: "vsp")
-                    .disabled(chartSession.selectedChart == nil)
-            }
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
-            }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showExport) {
             WheelExportSheet(

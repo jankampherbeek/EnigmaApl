@@ -31,20 +31,14 @@ struct ConfigEditScreen: View {
         .navigationDestination(for: ConfigSection.self) { section in
             sectionEditor(for: section)
         }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.helpTooltip))
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
             }
+            .help(t(ConfigEditKeys.helpTooltip))
             if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { revert() }
-                }
+                Button(t(ConfigEditKeys.editSave)) { save() }
+                Button(t(ConfigEditKeys.cancel)) { revert() }
             }
         }
         .sheet(isPresented: $showHelp) { ConfigEditHelpView() }
@@ -173,7 +167,7 @@ struct ConfigEditHelpView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     GroupBox(t(ConfigEditKeys.listTitle)) {
                         VStack(alignment: .leading, spacing: 6) {

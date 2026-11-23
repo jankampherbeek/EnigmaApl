@@ -19,7 +19,7 @@ struct LogTimeScaleInputScreen: View {
     private var hasEvent: Bool { progressiveSession.selectedEvent != nil }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(LogTimeScaleKeys.title))
                     .font(.title2.weight(.semibold))
@@ -32,13 +32,11 @@ struct LogTimeScaleInputScreen: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .navigationTitle(t(LogTimeScaleKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(LogTimeScaleKeys.help))

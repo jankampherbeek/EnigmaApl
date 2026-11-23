@@ -28,11 +28,9 @@ struct ConfigListScreen: View {
         .navigationTitle(t(ConfigEditKeys.listTitle))
         .onAppear { autoSelectIfNeeded() }
         .onChange(of: configurations) { autoSelectIfNeeded() }
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showNewConfigSheet = true } label: {
-                    Label(t(ConfigEditKeys.listNew), systemImage: "plus")
-                }
+        .columnToolbar {
+            Button { showNewConfigSheet = true } label: {
+                Label(t(ConfigEditKeys.listNew), systemImage: "plus")
             }
         }
         .sheet(isPresented: $showNewConfigSheet) {

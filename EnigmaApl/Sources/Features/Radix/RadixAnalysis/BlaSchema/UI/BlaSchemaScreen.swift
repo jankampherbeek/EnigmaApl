@@ -72,7 +72,7 @@ struct BlaSchemaScreen: View {
                         VStack(spacing: 0) {
                             headerTitle
                             sectionPicker
-                            ScrollView(.vertical) {
+                            AdaptiveScrollView {
                                 sectionContent
                                     .padding()
                             }
@@ -83,7 +83,7 @@ struct BlaSchemaScreen: View {
                                 .padding(.top)
                             sectionPicker
                                 .padding(.top)
-                            ScrollView(.vertical) {
+                            AdaptiveScrollView {
                                 sectionContent
                                     .frame(maxWidth: .infinity, alignment: .topLeading)
                                     .padding()
@@ -96,18 +96,16 @@ struct BlaSchemaScreen: View {
                         .padding()
                 }
             }
-            .toolbar {
-                ToolbarItem(placement: .automatic) {
-                    Button { showHelp = true } label: {
-                        Image(systemName: "questionmark.circle")
-                    }
-                    .accessibilityLabel("Help")
+            .columnToolbar {
+                Button { showHelp = true } label: {
+                    Image(systemName: "questionmark.circle")
                 }
+                .accessibilityLabel("Help")
+                FactsheetButton(baseName: "bla")
             }
-            .factsheetToolbarButton(baseName: "bla")
             .sheet(isPresented: $showHelp) {
                 NavigationStack {
-                    ScrollView {
+                    AdaptiveScrollView {
                         Text(t(selectedSection.helpKey))
                             .padding()
                     }

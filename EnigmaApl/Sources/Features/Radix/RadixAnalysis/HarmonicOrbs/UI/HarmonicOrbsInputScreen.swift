@@ -16,7 +16,7 @@ struct HarmonicOrbsInputScreen: View {
     private var chartName: String { chartSession.selected?.name ?? "" }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Button {
                     radixNav.setInspector(.analysis)
@@ -64,15 +64,13 @@ struct HarmonicOrbsInputScreen: View {
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "harmonic-orbs")
         }
-        .factsheetToolbarButton(baseName: "harmonic-orbs")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(HarmonicOrbsKeys.helpInput))
         }

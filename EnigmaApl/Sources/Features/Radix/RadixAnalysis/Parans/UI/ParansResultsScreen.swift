@@ -49,15 +49,13 @@ struct ParansResultsScreen: View {
                 }
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "parans")
         }
-        .factsheetToolbarButton(baseName: "parans")
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ParansKeys.helpResults))
         }
@@ -81,7 +79,7 @@ private struct ParansPositionsTab: View {
             ContentUnavailableView(t(ParansKeys.noResults), systemImage: "star.slash")
                 .padding()
         } else {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(spacing: 0) {
                     headerRow
                     Divider()
@@ -179,7 +177,7 @@ private struct ParansMatchesTab: View {
             ContentUnavailableView(t(ParansKeys.noMatches), systemImage: "circle.slash")
                 .padding()
         } else {
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(spacing: 0) {
                     headerRow
                     Divider()

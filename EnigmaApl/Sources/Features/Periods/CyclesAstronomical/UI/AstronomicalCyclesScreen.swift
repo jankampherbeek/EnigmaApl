@@ -136,7 +136,7 @@ struct AstronomicalCyclesScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(ac(AstroCyclesKeys.title))
                     .font(.title2.weight(.semibold))
@@ -240,13 +240,11 @@ struct AstronomicalCyclesScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(ac(AstroCyclesKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: ac(AstroCyclesKeys.help))
@@ -443,7 +441,7 @@ private struct SingleFactorSelectorView: View {
             Text(countLabel)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            ScrollView {
+            AdaptiveScrollView {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 2) {
                     ForEach(factors, id: \.rawValue) { factor in
                         FactorCheckRow(
@@ -506,7 +504,7 @@ private struct FactorColumnView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.headline)
-            ScrollView {
+            AdaptiveScrollView {
                 VStack(spacing: 0) {
                     ForEach(factors, id: \.rawValue) { factor in
                         FactorColumnRow(factor: factor, isSelected: selectedFactor == factor) {

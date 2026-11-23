@@ -151,73 +151,57 @@ struct ContentColumn: View {
                 ImportExportScreen()
             }
         }
-        .fitsInputRows()
+        .fitsInputRows(measuresContent: true)
         .navigationTitle(le(app.nav.mode.rbKey))
-        .toolbar {
+        .columnToolbar {
             // Drill-down from the analysis overview: back to the grouped list
             if isRadix && app.nav.radix.inspector.isAnalysisItem {
-                ToolbarItem(placement: .navigation) {
-                    Button { app.nav.radix.inspector = .analysis } label: {
-                        Label(le(RadixInspector.analysis.rbKey), systemImage: "chevron.left")
-                            .labelStyle(.titleAndIcon)
-                    }
+                Button { app.nav.radix.inspector = .analysis } label: {
+                    Label(le(RadixInspector.analysis.rbKey), systemImage: "chevron.left")
+                        .labelStyle(.titleAndIcon)
                 }
             }
             if preferTwoColumns {
-                ToolbarItem(placement: .automatic) {
-                    Button { app.setInspectorSheet(true) } label: {
-                        Label(nv(NavigationKeys.details), systemImage: "sidebar.right")
-                    }
+                Button { app.setInspectorSheet(true) } label: {
+                    Label(nv(NavigationKeys.details), systemImage: "sidebar.right")
                 }
             }
             if isRadix && !isZodiacDivisions && !isAltZodiacStart && !isEnneagram && !isVsp && !isParans && !isHarmonicOrbs && !isLots && !isFixStars {
-                ToolbarItem(placement: .automatic) {
-                    Button { app.ui.blackWhite.toggle() } label: {
-                        Image(systemName: app.ui.blackWhite ? "circle.lefthalf.filled" : "paintpalette")
-                    }
-                    .accessibilityLabel(nv(app.ui.blackWhite ? NavigationKeys.menuSwitchToColor : NavigationKeys.menuSwitchToBlackWhite))
+                Button { app.ui.blackWhite.toggle() } label: {
+                    Image(systemName: app.ui.blackWhite ? "circle.lefthalf.filled" : "paintpalette")
                 }
+                .accessibilityLabel(nv(app.ui.blackWhite ? NavigationKeys.menuSwitchToColor : NavigationKeys.menuSwitchToBlackWhite))
                 if hasAspects {
-                    ToolbarItem(placement: .automatic) {
-                        Button { app.ui.hideAspects.toggle() } label: {
-                            Image(systemName: "angle")
-                                .foregroundStyle(app.ui.hideAspects ? .secondary : .primary)
-                        }
-                        .accessibilityLabel(nv(app.ui.hideAspects ? NavigationKeys.menuShowAspects : NavigationKeys.menuHideAspects))
+                    Button { app.ui.hideAspects.toggle() } label: {
+                        Image(systemName: "angle")
+                            .foregroundStyle(app.ui.hideAspects ? .secondary : .primary)
                     }
+                    .accessibilityLabel(nv(app.ui.hideAspects ? NavigationKeys.menuShowAspects : NavigationKeys.menuHideAspects))
                 }
-                ToolbarItem(placement: .automatic) {
-                    Button { app.ui.hideTime.toggle() } label: {
-                        Image(systemName: "clock")
-                            .foregroundStyle(app.ui.hideTime ? .secondary : .primary)
-                    }
-                    .accessibilityLabel(nv(app.ui.hideTime ? NavigationKeys.menuShowTime : NavigationKeys.menuHideTime))
+                Button { app.ui.hideTime.toggle() } label: {
+                    Image(systemName: "clock")
+                        .foregroundStyle(app.ui.hideTime ? .secondary : .primary)
                 }
+                .accessibilityLabel(nv(app.ui.hideTime ? NavigationKeys.menuShowTime : NavigationKeys.menuHideTime))
                 if isDial {
-                    ToolbarItem(placement: .automatic) {
-                        Picker("", selection: dialTypeBinding) {
-                            Text(tw(ChartWheelKeys.dialType360)).tag(DrawingType.dial360)
-                            Text(tw(ChartWheelKeys.dialType90)).tag(DrawingType.dial90)
-                            Text(tw(ChartWheelKeys.dialType45)).tag(DrawingType.dial45)
-                        }
-                        .pickerStyle(.segmented)
-                        .fixedSize()
+                    Picker("", selection: dialTypeBinding) {
+                        Text(tw(ChartWheelKeys.dialType360)).tag(DrawingType.dial360)
+                        Text(tw(ChartWheelKeys.dialType90)).tag(DrawingType.dial90)
+                        Text(tw(ChartWheelKeys.dialType45)).tag(DrawingType.dial45)
                     }
+                    .pickerStyle(.segmented)
+                    .fixedSize()
                 }
-                ToolbarItem(placement: .automatic) {
-                    Button { app.ui.showExport = true } label: {
-                        Image(systemName: "square.and.arrow.up")
-                    }
-                    .accessibilityLabel(nv(NavigationKeys.export))
+                Button { app.ui.showExport = true } label: {
+                    Image(systemName: "square.and.arrow.up")
                 }
+                .accessibilityLabel(nv(NavigationKeys.export))
             }
             if isRadix && !isZodiacDivisions && !isAltZodiacStart && !isEnneagram && !isVsp && !isParans && !isHarmonicOrbs && !isLots && !isFixStars {
-                ToolbarItem(placement: .automatic) {
-                    Button { showHelp = true } label: {
-                        Image(systemName: "questionmark.circle")
-                    }
-                    .accessibilityLabel(nv(NavigationKeys.help))
+                Button { showHelp = true } label: {
+                    Image(systemName: "questionmark.circle")
                 }
+                .accessibilityLabel(nv(NavigationKeys.help))
             }
         }
         .sheet(isPresented: $showHelp) {

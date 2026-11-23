@@ -159,7 +159,7 @@ struct EventEditScreen: View {
     // MARK: - Body
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(t(EventEditKeys.title))
                     .font(.title2.weight(.semibold))

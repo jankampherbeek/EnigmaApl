@@ -44,13 +44,11 @@ struct PreNatalInputScreen: View {
             }
         }
         .navigationTitle(t(PreNatalKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(PreNatalKeys.help))
@@ -82,7 +80,7 @@ struct PreNatalInputScreen: View {
     // MARK: - Form
 
     private var form: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 Text(t(PreNatalKeys.title))
                     .font(.title2.weight(.semibold))
@@ -266,7 +264,7 @@ struct PreNatalInputScreen: View {
                 if let err = combineError {
                     Text(err).font(.caption).foregroundStyle(.red)
                 }
-                HStack(spacing: 8) {
+                FlowLayout(spacing: 8) {
                     Button(t(PreNatalKeys.combineButton)) { performCombine() }
                         .buttonStyle(.borderedProminent)
                         .disabled(!model.isCombineEnabled || model.isCalculating || model.selectedMomentJD == nil)

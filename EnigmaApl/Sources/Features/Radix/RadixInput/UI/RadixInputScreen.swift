@@ -224,7 +224,7 @@ struct RadixInputScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(ri("view.radixinputscreen.title"))
                     .font(.title2.weight(.semibold))
@@ -312,14 +312,10 @@ struct RadixInputScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(ri("view.radixinputscreen.title"))
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(ri("view.radixinputscreen.help.close")) { radixNav.setInspector(.horoscope); app.setInspectorSheet(false) }
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: { Label(ri("view.radixinputscreen.help.title"), systemImage: "questionmark.circle") }
-                .help(ri("view.radixinputscreen.help.tooltip"))
-            }
+        .columnToolbar {
+            Button(ri("view.radixinputscreen.help.close")) { radixNav.setInspector(.horoscope); app.setInspectorSheet(false) }
+            Button { showHelp = true } label: { Label(ri("view.radixinputscreen.help.title"), systemImage: "questionmark.circle") }
+            .help(ri("view.radixinputscreen.help.tooltip"))
         }
         .sheet(isPresented: $showHelp) { RadixChartHelpView() }
         .alert(ri(RadixInputKeys.warningTitle), isPresented: $showOmittedWarning) {

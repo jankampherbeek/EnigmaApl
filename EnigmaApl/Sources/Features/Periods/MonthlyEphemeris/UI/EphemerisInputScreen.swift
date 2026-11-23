@@ -25,7 +25,7 @@ struct EphemerisInputScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(e(EphemerisKeys.title))
                     .font(.title2.weight(.semibold))
@@ -104,7 +104,7 @@ struct EphemerisInputScreen: View {
                 }
 
                 FieldBlock(e(EphemerisKeys.factors)) {
-                    ScrollView {
+                    AdaptiveScrollView {
                         LazyVGrid(
                             columns: [GridItem(.flexible()), GridItem(.flexible())],
                             spacing: 2
@@ -132,13 +132,11 @@ struct EphemerisInputScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(e(EphemerisKeys.title))
-        .toolbar {
-            ToolbarItem(placement: .automatic) {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel("Help")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
             }
+            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: e(EphemerisKeys.help))

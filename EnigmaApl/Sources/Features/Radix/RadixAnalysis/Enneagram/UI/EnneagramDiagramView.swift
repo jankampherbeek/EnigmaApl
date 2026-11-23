@@ -16,7 +16,7 @@ struct EnneagramDiagramView: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(EnneagramKeys.diagramTitle))
                     .font(.title2.weight(.semibold))

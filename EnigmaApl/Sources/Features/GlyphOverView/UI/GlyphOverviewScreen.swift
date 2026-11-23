@@ -36,7 +36,7 @@ struct GlyphOverviewScreen: View {
 
                 Divider()
 
-                ScrollView {
+                AdaptiveScrollView {
                     VStack(alignment: .leading, spacing: 24) {
                         section(title: go(GlyphOverviewKeys.sectionFactors), entries: model.factorEntries)
                         section(title: go(GlyphOverviewKeys.sectionAspects), entries: model.aspectEntries)

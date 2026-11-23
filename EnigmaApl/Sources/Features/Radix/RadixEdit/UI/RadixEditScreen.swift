@@ -219,7 +219,7 @@ struct RadixEditScreen: View {
     }
 
     var body: some View {
-        ScrollView {
+        AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(re("view.radixeditscreen.title"))
                     .font(.title2.weight(.semibold))
@@ -292,18 +292,14 @@ struct RadixEditScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(re("view.radixeditscreen.title"))
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(re("view.radixeditscreen.help.close")) {
-                    chartSession.editingHoroscope = nil
-                    chartSession.editingNamedChart = nil
-                    radixNav.setInspector(.overview)
-                }
+        .columnToolbar {
+            Button(re("view.radixeditscreen.help.close")) {
+                chartSession.editingHoroscope = nil
+                chartSession.editingNamedChart = nil
+                radixNav.setInspector(.overview)
             }
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(re("view.radixeditscreen.help.title"), systemImage: "questionmark.circle")
-                }
+            Button { showHelp = true } label: {
+                Label(re("view.radixeditscreen.help.title"), systemImage: "questionmark.circle")
             }
         }
         .sheet(isPresented: $showHelp) { RadixChartHelpView() }

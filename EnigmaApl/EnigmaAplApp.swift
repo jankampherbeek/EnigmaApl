@@ -24,6 +24,11 @@ struct EnigmaAplApp: App {
         if let fontURL = Bundle.main.url(forResource: "EnigmaAstrology3", withExtension: "ttf") {
             CTFontManagerRegisterFontsForURL(fontURL as CFURL, .process, nil)
         }
+#if os(macOS)
+        // Always show scrollers in this app, also when the system setting is "when scrolling", so it is clear
+        // when content does not fit and can be scrolled. Must be set before the first scroll view is created.
+        UserDefaults.standard.set("Always", forKey: "AppleShowScrollBars")
+#endif
         // Initialize logging
         Logger.configure()
         // Create SEWrapper in init to ensure it's initialized before body is accessed
@@ -37,6 +42,7 @@ struct EnigmaAplApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .scrollIndicators(.visible)
                 .environmentObject(composition)
                 .environmentObject(composition.app)
                 .modelContainer(PersistenceController.shared.container)

@@ -77,7 +77,7 @@ struct ProgressiveMidpointsTab: View {
     @ViewBuilder
     private func matchesTable(matches: [MidpointMatch]) -> some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: false) {
+            ScrollView(.horizontal, showsIndicators: true) {
                 VStack(spacing: 0) {
                     HStack(spacing: 8) {
                         Text(t(MidpointsKeys.colFactor1))
