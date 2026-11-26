@@ -25,11 +25,14 @@ struct AllHarmonicsView: View {
     private var harmonicPositions: [HarmonicPosition] {
         guard let chart = chartSession.selectedChart,
               let config = activeConfigs.first else { return [] }
-        return HarmonicsOrchestrator.harmonicPositions(
+        let positions = HarmonicsOrchestrator.harmonicPositions(
             chart: chart,
             factorConfig: config.factorConfig,
             harmonic: harmonicNumber
         )
+        // Show the factors in the order of the Factors enum (same as EnigmaWin).
+        let order = Dictionary(uniqueKeysWithValues: Factors.allCases.enumerated().map { ($1, $0) })
+        return positions.sorted { (order[$0.factor] ?? Int.max) < (order[$1.factor] ?? Int.max) }
     }
 
     var body: some View {

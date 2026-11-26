@@ -54,7 +54,7 @@
 "view.researchprojectdetailscreen.orb.fromconfig"           = "Uit configuratie";
 "view.researchprojectdetailscreen.label.housesystem"        = "Huizensysteem";
 "view.researchprojectdetailscreen.label.dial"               = "Wijzerplaten";
-"view.researchprojectdetailscreen.label.harmonicnr"         = "Harmonisch getal";
+"view.researchprojectdetailscreen.label.harmonicnr"         = "Harmonic getal";
 "view.researchprojectdetailscreen.label.observerposition"   = "Waarnemer positie";
 "view.researchprojectdetailscreen.label.ayanamsha"          = "Ayanamsha";
 "view.researchprojectdetailscreen.label.projectiontype"     = "Projectietype";
@@ -98,12 +98,12 @@
 "view.researchresultscreen.column.occupant"            = "Bezetter";
 "view.researchresultscreen.column.dial"                = "Wijzerplaat (°)";
 "view.researchresultscreen.column.type"                = "Type";
-"view.researchresultscreen.column.harmonic"            = "Harmonische factor";
+"view.researchresultscreen.column.harmonic"            = "Harmonic factor";
 "view.researchresultscreen.column.radix"               = "Radix factor";
 "view.researchresultscreen.type.parallel"              = "Parallel";
 "view.researchresultscreen.type.contraparallel"        = "Contraparallel";
 "view.researchresultscreen.obliquity"                  = "Obliquiteitsdrempel: %.4f°";
-"view.researchresultscreen.harmonicnumber"             = "Harmonisch getal: %d";
+"view.researchresultscreen.harmonicnumber"             = "Harmonic getal: %d";
 "view.researchresultscreen.row.total"                  = "Totaal";
 "view.researchresultscreen.skipped"                    = "Overgeslagen records: %d";
 "view.researchresultscreen.button.export"              = "Exporteren naar CSV…";
@@ -125,11 +125,11 @@
 "view.researchresultscreen.csv.dialsize"  = "Wijzerplaat";
 "view.researchresultscreen.csv.count"     = "Aantal";
 "view.researchresultscreen.csv.house"     = "Huis %d";
-"view.researchresultscreen.csv.harmonicfactor" = "Harmonische factor";
+"view.researchresultscreen.csv.harmonicfactor" = "Harmonic factor";
 "view.researchresultscreen.csv.radixfactor" = "Radixfactor";
 "view.researchresultscreen.csv.parallel"  = "Parallel";
 "view.researchresultscreen.csv.contraparallel" = "Contraparallel";
-"view.researchresultscreen.csv.harmonicnumber" = "Harmonisch getal";
+"view.researchresultscreen.csv.harmonicnumber" = "Harmonic getal";
 "view.researchresultscreen.csv.obliquity" = "Obliquiteitsdrempel";
 "view.researchresultscreen.csv.skipped"   = "Overgeslagen records";
 
@@ -137,8 +137,8 @@
 "view.researchprojectconfigscreen.section.factors"     = "Factoren";
 "view.researchprojectconfigscreen.section.aspects"     = "Aspecten";
 "view.researchprojectconfigscreen.section.orb"         = "Orb";
-"view.researchprojectconfigscreen.section.harmonics"   = "Harmonischen";
-"view.researchprojectconfigscreen.harmonic.number"     = "Harmonisch getal (2 of hoger)";
+"view.researchprojectconfigscreen.section.harmonics"   = "Harmonics";
+"view.researchprojectconfigscreen.harmonic.number"     = "Harmonic getal (2 of hoger)";
 "view.researchprojectconfigscreen.harmonic.numbererror" = "Voer een heel getal van 2 of hoger in.";
 "view.researchprojectconfigscreen.section.housesystem" ="Huizensysteem";
 "view.researchprojectconfigscreen.orb.fromconfig"      = "Gebruik orb uit configuratie";

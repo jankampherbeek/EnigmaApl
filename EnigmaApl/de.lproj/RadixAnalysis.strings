@@ -5,8 +5,8 @@
 "view.analysisscreen.title"                    = "Analyse";
 "view.analysisscreen.btn.aspects"              = "Aspekte";
 "view.analysisscreen.btn.midpoints"            = "Halbsummen";
-"view.analysisscreen.btn.harmonics"            = "Harmoniken";
-"view.analysisscreen.btn.harmonicexactaspects" = "Exakte Aspekte in Harmoniken";
+"view.analysisscreen.btn.harmonics"            = "Harmonics";
+"view.analysisscreen.btn.harmonicexactaspects" = "Exakte Aspekte in Harmonics";
 "view.analysisscreen.btn.declinations"         = "Deklinationen";
 "view.analysisscreen.btn.zodiacdivisions"      = "Zodiakale Einteilungen";
 "view.analysisscreen.btn.altzodiacstart"       = "Alternativer Tierkreisstart";
@@ -14,40 +14,40 @@
 "view.analysisscreen.btn.vsp"                  = "Venus-Sternpunkt";
 "view.analysisscreen.btn.fixstars"             = "Fixsterne";
 "view.analysisscreen.btn.parans"               = "Parans";
-"view.analysisscreen.btn.harmonicorbs"         = "Harmonische Orbis";
+"view.analysisscreen.btn.harmonicorbs"         = "Harmonic-Orbis";
 "view.analysisscreen.btn.lots"                 = "Hellenistische Lose";
 "view.analysisscreen.btn.blaschema"            = "BLA-Schema";
 "view.analysisscreen.btn.countings"            = "Zählungen";
-"view.analysisscreen.help"                     = "Der Analyse-Bildschirm bietet Zugang zu analytischen Werkzeugen. Aspekte zeigt Aspektbeziehungen zwischen Faktoren. Halbsummen zeigt Halbsummenstrukturen und besetzte Halbsummen. Harmoniken zeigt harmonische Positionen und Resonanzen.";
+"view.analysisscreen.help"                     = "Der Analyse-Bildschirm bietet Zugang zu analytischen Werkzeugen. Aspekte zeigt Aspektbeziehungen zwischen Faktoren. Halbsummen zeigt Halbsummenstrukturen und besetzte Halbsummen. Harmonics zeigt Positionen in Harmonics und Resonanzen.";
 "view.analysisscreen.group.general"            = "Allgemein";
-"view.analysisscreen.group.harmonics"          = "Harmoniken";
+"view.analysisscreen.group.harmonics"          = "Harmonics";
 "view.analysisscreen.group.zodiac"             = "Tierkreis";
 "view.analysisscreen.group.schemas"            = "Schemata";
 "view.analysisscreen.group.stars"              = "Sterne";
 
 // HarmonicsScreen — shared
-"view.harmonicsscreen.nochart"                 = "Berechnen oder wählen Sie ein Horoskop, um Harmoniken anzuzeigen.";
-"view.harmonicsscreen.inputlabel"              = "Harmonikzahl";
-"view.harmonicsscreen.btn.allharmonics"        = "Alle Harmoniken";
+"view.harmonicsscreen.nochart"                 = "Berechnen oder wählen Sie ein Horoskop, um Harmonics anzuzeigen.";
+"view.harmonicsscreen.inputlabel"              = "Harmonic-Zahl";
+"view.harmonicsscreen.btn.allharmonics"        = "Alle Harmonics";
 "view.harmonicsscreen.btn.matches"             = "Treffer";
-"view.harmonicsscreen.btn.drawing"             = "Harmonikzeichnung";
+"view.harmonicsscreen.btn.drawing"             = "Harmonic-Zeichnung";
 "view.harmonicsscreen.btn.aspects"             = "Aspekte";
 
 // AllHarmonicsView
-"view.allharmonicsview.title"                  = "Alle Harmoniken";
-"view.allharmonicsview.nodata"                 = "Keine harmonischen Positionen für die aktuelle Konfiguration gefunden.";
+"view.allharmonicsview.title"                  = "Alle Harmonics";
+"view.allharmonicsview.nodata"                 = "Keine Positionen in der Harmonic für die aktuelle Konfiguration gefunden.";
 "view.allharmonicsview.col.factor"             = "Faktor";
 "view.allharmonicsview.col.position"           = "Position";
 
 // HarmonicMatchesView
-"view.harmonicmatchesview.title"               = "Harmonische Treffer";
+"view.harmonicmatchesview.title"               = "Treffer in Harmonics";
 "view.harmonicmatchesview.nodata"              = "Keine Treffer für die aktuelle Konfiguration gefunden.";
-"view.harmonicmatchesview.col.harmonicfactor"  = "Harmonik";
+"view.harmonicmatchesview.col.harmonicfactor"  = "Harmonic";
 "view.harmonicmatchesview.col.radixfactor"     = "Radix";
 "view.harmonicmatchesview.col.orb"             = "Orb";
 "view.harmonicmatchesview.col.exactness"       = "Exaktheit";
-"view.harmonicaspectsview.title"               = "Harmonische Aspekte";
-"view.harmonicaspectsview.nodata"              = "Keine Aspekte im harmonischen Horoskop für die aktuelle Konfiguration gefunden.";
+"view.harmonicaspectsview.title"               = "Aspekte in der Harmonic";
+"view.harmonicaspectsview.nodata"              = "Keine Aspekte in der Harmonic für die aktuelle Konfiguration gefunden.";
 "view.harmonicaspectsview.col.factor1"         = "Faktor 1";
 "view.harmonicaspectsview.col.aspect"          = "Aspekt";
 "view.harmonicaspectsview.col.factor2"         = "Faktor 2";
@@ -55,13 +55,13 @@
 "view.harmonicaspectsview.col.exactness"       = "Exaktheit";
 
 // HarmonicDrawingView
-"view.harmonicdrawingview.title"               = "Harmonikzeichnung";
+"view.harmonicdrawingview.title"               = "Harmonic-Zeichnung";
 "view.harmonicdrawingview.placeholder"         = "Die grafische Darstellung wird in einer zukünftigen Version verfügbar sein.";
 "view.harmonicdrawingview.showascmc"           = "Aszendent und MC anzeigen";
 "view.harmonicdrawingview.hideascmc"           = "Aszendent und MC ausblenden";
 
 // Help texts
-"view.allharmonicsview.help"      = "In diesem Bildschirm sehen Sie die harmonischen Positionen für alle Faktoren, die Sie in der Konfiguration ausgewählt haben.\nOben im Bildschirm können Sie die Harmonikzahl eingeben. Diese Zahl muss größer als 1 und nicht größer als 100.000 sein.\nNeben ganzen Zahlen können Sie auch Dezimalzahlen eingeben.\nWenn Sie nichts eingegeben haben, sehen Sie die Positionen in der zweiten Harmonik. Sobald Sie die Zahl ändern, berechnet Enigma die Positionen neu; das gilt auch für die anderen Bildschirme mit Harmonikdaten.\nDiese anderen Bildschirme erreichen Sie über die Schaltflächen in der Symbolleiste.";
-"view.harmonicmatchesview.help"   = "In diesem Bildschirm sehen Sie die Treffer zwischen den harmonischen Positionen und den Positionen im Radix. Enigma sucht dabei nach Konjunktionen und verwendet den Orb, den Sie in der Konfiguration angegeben haben.\nOben im Bildschirm können Sie die Harmonikzahl eingeben. Diese Zahl muss größer als 1 und nicht größer als 100.000 sein.\nNeben ganzen Zahlen können Sie auch Dezimalzahlen eingeben.\nWenn Sie nichts eingegeben haben, sehen Sie die Positionen in der zweiten Harmonik. Sobald Sie die Zahl ändern, berechnet Enigma die Positionen neu; das gilt auch für die anderen Bildschirmen mit Harmonikdaten.\nDiese anderen Bildschirme erreichen Sie über die Schaltflächen in der Symbolleiste.";
-"view.harmonicaspectsview.help"    = "Dieser Bildschirm zeigt alle Aspekte zwischen den harmonischen Positionen für die Zahl, die Sie im oberen Feld eingegeben haben. Die Aspekte und Orben stammen aus Ihrer Konfiguration, genau wie bei den Aspektlinien in der Harmonikzeichnung.\nFür jeden Aspekt sehen Sie die beiden Faktoren, den Aspekt, den Orb und die Exaktheit. Die Exaktheit beträgt 100% bei einem exakten Aspekt und sinkt bis 0% beim maximalen Orb.";
-"view.harmonicdrawingview.help"   = "Hier sehen Sie eine Horoskopfigur, die mit den harmonischen Positionen für die Zahl gezeichnet wurde, die Sie im oberen Feld eingegeben haben (anfänglich ist das 2). Sie können diese Zahl ändern; sie muss größer als 1 und nicht größer als 100.000 sein.\nSobald Sie die Zahl ändern, berechnet Enigma die Positionen neu; das gilt auch für die anderen Bildschirme mit Harmonikdaten.\nDiese anderen Bildschirme erreichen Sie über die Schaltflächen in der Symbolleiste.\nDie Aspektlinien verbinden die harmonischen Positionen, mit den Aspekten und Orben aus Ihrer Konfiguration. Sie können sie mit der Aspekt-Schaltfläche in der Symbolleiste ein- oder ausblenden. Mit der Uhr-Schaltfläche können Sie Aszendent und MC ein- oder ausschließen; wenn sie ausgeschlossen sind, werden sie auch bei den Aspekten nicht berücksichtigt.\nDer harmonische Aszendent steht links, wie in den anderen Horoskopen. Die Häuser sind gleiche Häuser ab dem harmonischen Aszendenten: Jede Spitze liegt ein Vielfaches von 30 Grad vom Aszendenten entfernt. Der harmonische MC kann dadurch überall in der Figur liegen. Wenn Sie Aszendent und MC mit der Uhr-Schaltfläche ausschließen oder der Aszendent nicht in Ihrer Konfiguration enthalten ist, steht 0 Grad Widder links und es werden keine Häuser gezeichnet.";
+"view.allharmonicsview.help"      = "In diesem Bildschirm sehen Sie die Positionen in der Harmonic für alle Faktoren, die Sie in der Konfiguration ausgewählt haben.\nOben im Bildschirm können Sie die Harmonic-Zahl eingeben. Diese Zahl muss größer als 1 und nicht größer als 100.000 sein.\nNeben ganzen Zahlen können Sie auch Dezimalzahlen eingeben.\nWenn Sie nichts eingegeben haben, sehen Sie die Positionen in der zweiten Harmonic. Sobald Sie die Zahl ändern, berechnet Enigma die Positionen neu; das gilt auch für die anderen Bildschirme mit Harmonic-Daten.\nDiese anderen Bildschirme erreichen Sie über die Schaltflächen oben.";
+"view.harmonicmatchesview.help"   = "In diesem Bildschirm sehen Sie die Treffer zwischen den Positionen in der Harmonic und den Positionen im Radix. Enigma sucht dabei nach Konjunktionen und verwendet den Orb, den Sie in der Konfiguration angegeben haben.\nOben im Bildschirm können Sie die Harmonic-Zahl eingeben. Diese Zahl muss größer als 1 und nicht größer als 100.000 sein.\nNeben ganzen Zahlen können Sie auch Dezimalzahlen eingeben.\nWenn Sie nichts eingegeben haben, sehen Sie die Positionen in der zweiten Harmonic. Sobald Sie die Zahl ändern, berechnet Enigma die Positionen neu; das gilt auch für die anderen Bildschirmen mit Harmonic-Daten.\nDiese anderen Bildschirme erreichen Sie über die Schaltflächen oben.";
+"view.harmonicaspectsview.help"    = "Dieser Bildschirm zeigt alle Aspekte zwischen den Positionen in der Harmonic für die Zahl, die Sie im oberen Feld eingegeben haben. Die Aspekte und Orben stammen aus Ihrer Konfiguration, genau wie bei den Aspektlinien in der Harmonic-Zeichnung.\nFür jeden Aspekt sehen Sie die beiden Faktoren, den Aspekt, den Orb und die Exaktheit. Die Exaktheit beträgt 100% bei einem exakten Aspekt und sinkt bis 0% beim maximalen Orb.";
+"view.harmonicdrawingview.help"   = "Hier sehen Sie eine Horoskopfigur, die mit den Positionen in der Harmonic für die Zahl gezeichnet wurde, die Sie im oberen Feld eingegeben haben (anfänglich ist das 2). Sie können diese Zahl ändern; sie muss größer als 1 und nicht größer als 100.000 sein.\nSobald Sie die Zahl ändern, berechnet Enigma die Positionen neu; das gilt auch für die anderen Bildschirme mit Harmonic-Daten.\nDiese anderen Bildschirme erreichen Sie über die Schaltflächen oben.\nDie Aspektlinien verbinden die Positionen in der Harmonic, mit den Aspekten und Orben aus Ihrer Konfiguration. Sie können sie mit der Aspekt-Schaltfläche in der Symbolleiste ein- oder ausblenden. Mit der Uhr-Schaltfläche können Sie Aszendent und MC ein- oder ausschließen; wenn sie ausgeschlossen sind, werden sie auch bei den Aspekten nicht berücksichtigt.\nDer Aszendent der Harmonic steht links, wie in den anderen Horoskopen. Die Häuser sind gleiche Häuser ab dem Aszendenten der Harmonic: Jede Spitze liegt ein Vielfaches von 30 Grad vom Aszendenten entfernt. Der MC der Harmonic kann dadurch überall in der Figur liegen. Wenn Sie Aszendent und MC mit der Uhr-Schaltfläche ausschließen oder der Aszendent nicht in Ihrer Konfiguration enthalten ist, steht 0 Grad Widder links und es werden keine Häuser gezeichnet.";

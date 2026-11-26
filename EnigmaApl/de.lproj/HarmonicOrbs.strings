@@ -2,17 +2,17 @@
 // EnigmaApl
 
 // Navigation
-"view.harmonicorbs.navtitle"        = "Harmonische Orbis";
+"view.harmonicorbs.navtitle"        = "Harmonic-Orbis";
 "view.harmonicorbs.back"            = "Analyse";
 
 // Input view
-"view.harmonicorbs.title"           = "Harmonische Orbis für %@";
+"view.harmonicorbs.title"           = "Harmonic-Orbis für %@";
 "view.harmonicorbs.orb.section"     = "Maximaler Orbis";
 "view.harmonicorbs.orb.label"       = "Orbis (Grad / Minuten)";
 "view.harmonicorbs.aspects.section" = "Aspekte";
 "view.harmonicorbs.col.aspect"       = "Aspekt";
 "view.harmonicorbs.col.effectiveorb" = "Effektiver Orbis";
-"view.harmonicorbs.nochart"         = "Berechnen oder wählen Sie ein Horoskop, um harmonische Orbis anzuzeigen.";
+"view.harmonicorbs.nochart"         = "Berechnen oder wählen Sie ein Horoskop, um Harmonic-Orbis anzuzeigen.";
 
 // Drawing view
 "view.harmonicorbs.drawing.nochart" = "Kein Horoskop ausgewählt.";
@@ -29,4 +29,4 @@
 "view.harmonicorbs.noaspectsfound"   = "Keine Aspekte gefunden für den aktuellen Orbis und die aktuelle Auswahl.";
 
 // Help
-"view.harmonicorbs.help.input"      = "Geben Sie einen maximalen Orbis ein. Enigma berechnet automatisch den tatsächlichen harmonischen Orbis; das Ergebnis sehen Sie in der Aspektliste.\n\nSie können Aspekte (ab)wählen.\n\nWenn Sie den Orbis oder die Auswahl der Aspekte ändern, berechnet Enigma die Ergebnisse automatisch neu.\n\nIm rechten Bildschirm können Sie über die Tabs 'Horoskop' und 'Aspekte' wählen, ob das Ergebnis als Horoskopzeichnung oder als Aspektraster und Aspektliste angezeigt wird.\n\nWeitere Informationen zu harmonischen Orbis finden Sie im Factsheet.";
+"view.harmonicorbs.help.input"      = "Geben Sie einen maximalen Orbis ein. Enigma berechnet automatisch den tatsächlichen Orbis für die Harmonic; das Ergebnis sehen Sie in der Aspektliste.\n\nSie können Aspekte (ab)wählen.\n\nWenn Sie den Orbis oder die Auswahl der Aspekte ändern, berechnet Enigma die Ergebnisse automatisch neu.\n\nIm rechten Bildschirm können Sie über die Tabs 'Horoskop' und 'Aspekte' wählen, ob das Ergebnis als Horoskopzeichnung oder als Aspektraster und Aspektliste angezeigt wird.\n\nWeitere Informationen zu Harmonic-Orbis finden Sie im Factsheet.";

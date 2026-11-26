@@ -54,7 +54,7 @@
 "view.researchprojectdetailscreen.orb.fromconfig"           = "Aus Konfiguration";
 "view.researchprojectdetailscreen.label.housesystem"        = "Häusersystem";
 "view.researchprojectdetailscreen.label.dial"               = "Zifferblätter";
-"view.researchprojectdetailscreen.label.harmonicnr"         = "Harmonische Zahl";
+"view.researchprojectdetailscreen.label.harmonicnr"         = "Harmonic-Zahl";
 "view.researchprojectdetailscreen.label.observerposition"   = "Beobachterposition";
 "view.researchprojectdetailscreen.label.ayanamsha"          = "Ayanamsha";
 "view.researchprojectdetailscreen.label.projectiontype"     = "Projektionstyp";
@@ -98,12 +98,12 @@
 "view.researchresultscreen.column.occupant"            = "Belegter Faktor";
 "view.researchresultscreen.column.dial"                = "Zifferblatt (°)";
 "view.researchresultscreen.column.type"                = "Typ";
-"view.researchresultscreen.column.harmonic"            = "Harmonischer Faktor";
+"view.researchresultscreen.column.harmonic"            = "Harmonic-Faktor";
 "view.researchresultscreen.column.radix"               = "Radix-Faktor";
 "view.researchresultscreen.type.parallel"              = "Parallel";
 "view.researchresultscreen.type.contraparallel"        = "Gegenparallel";
 "view.researchresultscreen.obliquity"                  = "Obliquitätsschwelle: %.4f°";
-"view.researchresultscreen.harmonicnumber"             = "Harmonische Zahl: %d";
+"view.researchresultscreen.harmonicnumber"             = "Harmonic-Zahl: %d";
 "view.researchresultscreen.row.total"                  = "Gesamt";
 "view.researchresultscreen.skipped"                    = "Übersprungene Datensätze: %d";
 "view.researchresultscreen.button.export"              = "Als CSV exportieren…";
@@ -125,11 +125,11 @@
 "view.researchresultscreen.csv.dialsize"  = "Zifferblatt";
 "view.researchresultscreen.csv.count"     = "Anzahl";
 "view.researchresultscreen.csv.house"     = "Haus %d";
-"view.researchresultscreen.csv.harmonicfactor" = "Harmonischer Faktor";
+"view.researchresultscreen.csv.harmonicfactor" = "Harmonic-Faktor";
 "view.researchresultscreen.csv.radixfactor" = "Radix-Faktor";
 "view.researchresultscreen.csv.parallel"  = "Parallel";
 "view.researchresultscreen.csv.contraparallel" = "Gegenparallel";
-"view.researchresultscreen.csv.harmonicnumber" = "Harmonische Zahl";
+"view.researchresultscreen.csv.harmonicnumber" = "Harmonic-Zahl";
 "view.researchresultscreen.csv.obliquity" = "Obliquitätsschwelle";
 "view.researchresultscreen.csv.skipped"   = "Übersprungene Datensätze";
 
@@ -137,8 +137,8 @@
 "view.researchprojectconfigscreen.section.factors"     = "Faktoren";
 "view.researchprojectconfigscreen.section.aspects"     = "Aspekte";
 "view.researchprojectconfigscreen.section.orb"         = "Orb";
-"view.researchprojectconfigscreen.section.harmonics"   = "Harmonische";
-"view.researchprojectconfigscreen.harmonic.number"     = "Harmonische Zahl (2 oder höher)";
+"view.researchprojectconfigscreen.section.harmonics"   = "Harmonics";
+"view.researchprojectconfigscreen.harmonic.number"     = "Harmonic-Zahl (2 oder höher)";
 "view.researchprojectconfigscreen.harmonic.numbererror" = "Bitte eine ganze Zahl von 2 oder höher eingeben.";
 "view.researchprojectconfigscreen.section.housesystem" ="Häusersystem";
 "view.researchprojectconfigscreen.orb.fromconfig"      = "Orb aus Konfiguration verwenden";

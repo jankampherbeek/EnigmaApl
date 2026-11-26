@@ -2,17 +2,17 @@
 // EnigmaApl
 
 // Navigation
-"view.harmonicorbs.navtitle"        = "Harmonische orbs";
+"view.harmonicorbs.navtitle"        = "Harmonic orbs";
 "view.harmonicorbs.back"            = "Analyse";
 
 // Input view
-"view.harmonicorbs.title"           = "Harmonische orbs voor %@";
+"view.harmonicorbs.title"           = "Harmonic orbs voor %@";
 "view.harmonicorbs.orb.section"     = "Maximale orb";
 "view.harmonicorbs.orb.label"       = "Orb (graden / minuten)";
 "view.harmonicorbs.aspects.section" = "Aspecten";
 "view.harmonicorbs.col.aspect"       = "Aspect";
 "view.harmonicorbs.col.effectiveorb" = "Effectieve orb";
-"view.harmonicorbs.nochart"         = "Bereken of selecteer een horoscoop om harmonische orbs te bekijken.";
+"view.harmonicorbs.nochart"         = "Bereken of selecteer een horoscoop om harmonic orbs te bekijken.";
 
 // Drawing view
 "view.harmonicorbs.drawing.nochart" = "Geen horoscoop geselecteerd.";
@@ -29,4 +29,4 @@
 "view.harmonicorbs.noaspectsfound"   = "Geen aspecten gevonden voor de huidige orb en selectie.";
 
 // Help
-"view.harmonicorbs.help.input"      = "Geef een maximale orb op. Enigma berekent automatisch de werkelijke harmonische orb; het resultaat zie je in de lijst met aspecten.\n\nJe kunt aspecten (de)selecteren.\n\nAls je de orb, of de keuze voor aspecten, aanpast, berekent Enigma de resultaten automatisch opnieuw.\n\nIn het rechterscherm kun je, via de tabs 'Horoscoop' en 'Aspecten', kiezen voor het resultaat in de vorm van een horoscooptekening of als aspectentrap en een lijst met aspecten.\n\nRaadpleeg de factsheet als je meer wilt weten over harmonische orbs.";
+"view.harmonicorbs.help.input"      = "Geef een maximale orb op. Enigma berekent automatisch de werkelijke orb voor de harmonic; het resultaat zie je in de lijst met aspecten.\n\nJe kunt aspecten (de)selecteren.\n\nAls je de orb, of de keuze voor aspecten, aanpast, berekent Enigma de resultaten automatisch opnieuw.\n\nIn het rechterscherm kun je, via de tabs 'Horoscoop' en 'Aspecten', kiezen voor het resultaat in de vorm van een horoscooptekening of als aspectentrap en een lijst met aspecten.\n\nRaadpleeg de factsheet als je meer wilt weten over harmonic orbs.";
