@@ -209,7 +209,7 @@ struct DeclinationMidpointsView: View {
                 .frame(width: 90, alignment: .trailing)
                 .foregroundStyle(.secondary)
 
-            Text("\(Int(item.exactness.rounded()))%")
+            Text(String(format: "%.2f%%", item.exactness))
                 .frame(width: 90, alignment: .trailing)
                 .foregroundStyle(.secondary)
         }

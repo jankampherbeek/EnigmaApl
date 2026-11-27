@@ -148,7 +148,7 @@ struct DeclinationParallelsView: View {
                 .frame(width: orbW, alignment: .trailing)
                 .foregroundStyle(.secondary)
 
-            Text("\(exactness(parallel))%")
+            Text(String(format: "%.2f%%", exactness(parallel)))
                 .frame(width: exactW, alignment: .trailing)
                 .foregroundStyle(.secondary)
         }
@@ -171,9 +171,9 @@ struct DeclinationParallelsView: View {
         return "\(deg)°\(String(format: "%02d", min))'\(String(format: "%02d", sec))\""
     }
 
-    private func exactness(_ parallel: DefinedParallel) -> Int {
+    private func exactness(_ parallel: DefinedParallel) -> Double {
         guard parallel.maxOrb > 0 else { return 100 }
-        return max(0, min(100, Int((1.0 - parallel.actualOrb / parallel.maxOrb) * 100)))
+        return max(0, min(100, (1.0 - parallel.actualOrb / parallel.maxOrb) * 100))
     }
 
     // MARK: - Tab picker
