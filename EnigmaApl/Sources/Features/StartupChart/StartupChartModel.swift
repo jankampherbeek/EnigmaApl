@@ -61,11 +61,12 @@ final class StartupChartModel {
         let current = await locationProvider.fetchCurrentLocation()
         guard session.charts.isEmpty else { return false }
 
-        let (latitude, longitude, source) = resolveLocation(current: current)
+        let (latitude, longitude, source, placeName) = resolveLocation(current: current)
 
         // Take the moment once, so the UT time and the local offset belong to the same instant.
         let moment = now()
-        let timeZoneOffsetHours = Double(timeZone().secondsFromGMT(for: moment)) / 3600.0
+        let offsetSeconds = timeZone().secondsFromGMT(for: moment)
+        let timeZoneOffsetHours = Double(offsetSeconds) / 3600.0
 
         var utcCalendar = Calendar(identifier: .gregorian)
         utcCalendar.timeZone = TimeZone(identifier: "UTC")!
@@ -96,20 +97,45 @@ final class StartupChartModel {
         )
         let chart = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper)
         let chartName = NSLocalizedString(StartupChartKeys.chartName, tableName: "StartupChart", bundle: .main, comment: "")
-        session.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: timeZoneOffsetHours)
+        // The startup chart is not stored; the user can store it later from the overview.
+        let saveData = HoroscopeSaveData(
+            name: chartName, notes: nil, source: nil, roddenRating: RoddenRating.none.rawValue,
+            placeName: placeName, latitude: latitude, longitude: longitude,
+            julianDate: request.JulianDay,
+            timeZoneIdentifier: Self.offsetIdentifier(offsetSeconds),
+            originalInput: Self.originalInput(moment: moment, offsetSeconds: offsetSeconds)
+        )
+        session.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: timeZoneOffsetHours, saveData: saveData)
         lastLocationSource = source
         return true
     }
 
-    private func resolveLocation(current: CLLocationCoordinate2D?) -> (Double, Double, StartupLocationSource) {
+    private func resolveLocation(current: CLLocationCoordinate2D?) -> (Double, Double, StartupLocationSource, String?) {
         if let current {
-            return (current.latitude, current.longitude, .currentLocation)
+            return (current.latitude, current.longitude, .currentLocation, nil)
         }
         if let fallback = defaultLocation() {
             Logger.log.info("Startup chart: no current location available, using the default location '\(fallback.name)'")
-            return (fallback.latitude, fallback.longitude, .defaultLocation)
+            return (fallback.latitude, fallback.longitude, .defaultLocation, fallback.name)
         }
         Logger.log.warning("Startup chart: no current location and no default location available, using 0° latitude / 0° longitude")
-        return (0.0, 0.0, .none)
+        return (0.0, 0.0, .none, nil)
+    }
+
+    /// UT offset as stored with a horoscope, e.g. "+01:00" (local time ahead of UT) or "-05:30".
+    static func offsetIdentifier(_ offsetSeconds: Int) -> String {
+        let sign = offsetSeconds >= 0 ? "+" : "-"
+        let totalMinutes = abs(offsetSeconds) / 60
+        return String(format: "\(sign)%02d:%02d", totalMinutes / 60, totalMinutes % 60)
+    }
+
+    /// Local date and time in the format of RadixInputScreen, so a stored startup chart can be edited.
+    /// Daylight saving time is included in the offset.
+    static func originalInput(moment: Date, offsetSeconds: Int) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: offsetSeconds) ?? TimeZone(identifier: "UTC")!
+        let c = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: moment)
+        return String(format: "%@ CE %02d-%02d %02d:%02d:%02d (UT%@) Greg.", String(c.year ?? 2000),
+                      c.month ?? 1, c.day ?? 1, c.hour ?? 0, c.minute ?? 0, c.second ?? 0, offsetIdentifier(offsetSeconds))
     }
 }

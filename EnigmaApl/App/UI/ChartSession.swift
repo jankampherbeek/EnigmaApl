@@ -6,6 +6,20 @@
 import SwiftUI
 import Combine
 
+/// The data needed to store a session chart in the database as a horoscope.
+struct HoroscopeSaveData {
+    let name: String
+    let notes: String?
+    let source: String?
+    let roddenRating: String
+    let placeName: String?
+    let latitude: Double
+    let longitude: Double
+    let julianDate: Double
+    let timeZoneIdentifier: String
+    let originalInput: String?
+}
+
 /// A chart with a display name, as stored in the session.
 struct NamedChart: Identifiable {
     let id: UUID       // stable identity (preserved on recalculation)
@@ -15,10 +29,12 @@ struct NamedChart: Identifiable {
     let baseRequest: CalcRequest
     /// UTC offset in decimal hours (e.g. 1.0 for +01:00, -5.5 for -05:30).
     let timeZoneOffsetHours: Double
-    /// Id of the stored HoroscopeModel this chart was calculated from, if known.
+    /// Id of the stored HoroscopeModel this chart was calculated from; nil when the chart is not stored.
     let horoscopeId: UUID?
+    /// Data to store the chart later on, for a chart that was calculated but not saved.
+    let saveData: HoroscopeSaveData?
 
-    init(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil) {
+    init(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil, saveData: HoroscopeSaveData? = nil) {
         self.id = UUID()
         self.version = UUID()
         self.name = name
@@ -26,10 +42,11 @@ struct NamedChart: Identifiable {
         self.baseRequest = baseRequest
         self.timeZoneOffsetHours = timeZoneOffsetHours
         self.horoscopeId = horoscopeId
+        self.saveData = saveData
     }
 
     /// Used internally to preserve identity while replacing chart content.
-    fileprivate init(preservingId id: UUID, name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double, horoscopeId: UUID?) {
+    fileprivate init(preservingId id: UUID, name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double, horoscopeId: UUID?, saveData: HoroscopeSaveData?) {
         self.id = id
         self.version = UUID()
         self.name = name
@@ -37,6 +54,7 @@ struct NamedChart: Identifiable {
         self.baseRequest = baseRequest
         self.timeZoneOffsetHours = timeZoneOffsetHours
         self.horoscopeId = horoscopeId
+        self.saveData = saveData
     }
 }
 
@@ -72,8 +90,8 @@ final class ChartSession: ObservableObject {
         return Array(raw[1...12])
     }
 
-    func add(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil) {
-        let named = NamedChart(name: name, chart: chart, baseRequest: baseRequest, timeZoneOffsetHours: timeZoneOffsetHours, horoscopeId: horoscopeId)
+    func add(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil, saveData: HoroscopeSaveData? = nil) {
+        let named = NamedChart(name: name, chart: chart, baseRequest: baseRequest, timeZoneOffsetHours: timeZoneOffsetHours, horoscopeId: horoscopeId, saveData: saveData)
         charts.append(named)
         selected = named
     }
@@ -121,9 +139,22 @@ final class ChartSession: ObservableObject {
         guard let index = charts.firstIndex(where: { $0.id == old.id }) else { return }
         let updated = NamedChart(preservingId: old.id, name: new.name, chart: new.chart, baseRequest: new.baseRequest,
                                  timeZoneOffsetHours: timeZoneOffsetHours ?? old.timeZoneOffsetHours,
-                                 horoscopeId: new.horoscopeId ?? old.horoscopeId)
+                                 horoscopeId: new.horoscopeId ?? old.horoscopeId,
+                                 saveData: new.saveData ?? old.saveData)
         charts[index] = updated
         if selected?.id == old.id {
+            selected = updated
+        }
+    }
+
+    /// Marks a session chart as stored in the database, keeping its identity.
+    func markStored(_ named: NamedChart, horoscopeId: UUID) {
+        guard let index = charts.firstIndex(where: { $0.id == named.id }) else { return }
+        let current = charts[index]
+        let updated = NamedChart(preservingId: current.id, name: current.name, chart: current.chart, baseRequest: current.baseRequest,
+                                 timeZoneOffsetHours: current.timeZoneOffsetHours, horoscopeId: horoscopeId, saveData: nil)
+        charts[index] = updated
+        if selected?.id == current.id {
             selected = updated
         }
     }
@@ -144,7 +175,7 @@ final class ChartSession: ObservableObject {
                 calculationConfig: calculationConfig
             )
             let newChart = AstronCalcOrchestrator.PerformCalculation(newRequest, seWrapper: seWrapper)
-            return NamedChart(preservingId: named.id, name: named.name, chart: newChart, baseRequest: newRequest, timeZoneOffsetHours: named.timeZoneOffsetHours, horoscopeId: named.horoscopeId)
+            return NamedChart(preservingId: named.id, name: named.name, chart: newChart, baseRequest: newRequest, timeZoneOffsetHours: named.timeZoneOffsetHours, horoscopeId: named.horoscopeId, saveData: named.saveData)
         }
         if let selectedId {
             selected = charts.first(where: { $0.id == selectedId })

@@ -99,7 +99,7 @@ struct RadixOverviewScreen: View {
                         Text(ro(RadixOverviewKeys.columnJulianDay))
                             .frame(width: julianDayWidth, alignment: .trailing)
                         // Invisible copy of the row buttons, so the header columns line up with the rows.
-                        rowButtons(for: nil).hidden()
+                        rowButtons(for: nil, isStored: true).hidden()
                     }
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
@@ -143,20 +143,25 @@ struct RadixOverviewScreen: View {
                 radixNav.setInspector(.positions)
             }
 
-            rowButtons(for: named)
+            rowButtons(for: named, isStored: model.isStored(named, context: modelContext))
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
     }
 
-    private func rowButtons(for named: NamedChart?) -> some View {
-        HStack(spacing: 6) {
-            Button(ro(RadixOverviewKeys.edit)) {
-                if let named { startEdit(named) }
-            }
-            Button(ro(RadixOverviewKeys.delete), role: .destructive) {
-                if let named { startDelete(named) }
+    /// Stored charts get 'Edit' and 'Delete'; a chart that is not stored gets 'Save'.
+    /// The space for 'Edit' and 'Delete' is always reserved, so the columns stay aligned.
+    private func rowButtons(for named: NamedChart?, isStored: Bool) -> some View {
+        ZStack(alignment: .trailing) {
+            storedButtons(for: named)
+                .opacity(isStored ? 1 : 0)
+                .disabled(!isStored)
+                .accessibilityHidden(!isStored)
+            if !isStored {
+                Button(ro(RadixOverviewKeys.save)) {
+                    if let named { save(named) }
+                }
             }
         }
         .buttonStyle(.bordered)
@@ -165,7 +170,28 @@ struct RadixOverviewScreen: View {
         .layoutPriority(1)
     }
 
+    private func storedButtons(for named: NamedChart?) -> some View {
+        HStack(spacing: 6) {
+            Button(ro(RadixOverviewKeys.edit)) {
+                if let named { startEdit(named) }
+            }
+            Button(ro(RadixOverviewKeys.delete), role: .destructive) {
+                if let named { startDelete(named) }
+            }
+        }
+    }
+
     // MARK: - Actions
+
+    private func save(_ named: NamedChart) {
+        errorMessage = nil
+        do {
+            let horoscopeId = try model.save(named, context: modelContext)
+            chartSession.markStored(named, horoscopeId: horoscopeId)
+        } catch {
+            errorMessage = ro(RadixOverviewKeys.saveFailed)
+        }
+    }
 
     private func startEdit(_ named: NamedChart) {
         errorMessage = nil

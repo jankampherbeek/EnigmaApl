@@ -69,6 +69,15 @@ final class HoroscopeRepository {
         return try context.fetch(descriptor).first
     }
 
+    /// Stores a horoscope together with its preferred date/time.
+    func add(_ data: HoroscopeSaveData) throws -> HoroscopeModel {
+        let horoscope = try add(name: data.name, notes: data.notes, source: data.source, roddenRating: data.roddenRating,
+                                placeName: data.placeName, latitude: data.latitude, longitude: data.longitude)
+        _ = try addDateTime(to: horoscope, julianDate: data.julianDate, timeZoneIdentifier: data.timeZoneIdentifier,
+                            originalInput: data.originalInput)
+        return horoscope
+    }
+
     // MARK: - HoroscopeDateTime
 
     /// Adds a date/time to a horoscope.

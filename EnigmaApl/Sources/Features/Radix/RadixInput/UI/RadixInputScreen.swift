@@ -50,6 +50,8 @@ struct RadixInputScreen: View {
     @State private var showOmittedWarning = false
     @State private var expandedSection: AccordionSection = .chartInfo
     @State private var chartInfoSubmitted = false
+    /// True when the chart being calculated must also be stored in the database.
+    @State private var saveAfterCalculation = false
     @FocusState private var focusedHeader: AccordionSection?
 
     private var astronomicalYearForValidation: Int? {
@@ -157,8 +159,9 @@ struct RadixInputScreen: View {
         return chartWarnings(for: chart).joined(separator: "\n\n")
     }
 
-    private func calculate() {
+    private func calculate(save: Bool) {
         guard let modelInput else { return }
+        saveAfterCalculation = save
         inputModel.calculate(from: modelInput)
         guard let chart = inputModel.lastChart else { return }
         if !chartWarnings(for: chart).isEmpty {
@@ -170,8 +173,11 @@ struct RadixInputScreen: View {
 
     private func navigateToResult() {
         guard let chart = inputModel.lastChart, let request = inputModel.lastRequest else { return }
-        let horoscopeId = saveHoroscope(julianDate: request.JulianDay)
-        chartSession.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: utOffsetDecimalHours(), horoscopeId: horoscopeId)
+        let data = saveData(julianDate: request.JulianDay)
+        let horoscopeId = saveAfterCalculation ? saveHoroscope(data) : nil
+        // A chart that is not stored keeps its data, so it can be stored later from the overview.
+        chartSession.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: utOffsetDecimalHours(),
+                         horoscopeId: horoscopeId, saveData: horoscopeId == nil ? data : nil)
         radixNav.setInspector(.positions)
     }
 
@@ -182,15 +188,29 @@ struct RadixInputScreen: View {
         return utOffsetDirection == .earlier ? hours : -hours
     }
 
-    /// Saves the horoscope and returns its id, or nil when saving failed.
-    @discardableResult
-    private func saveHoroscope(julianDate: Double) -> UUID? {
-        let repository = HoroscopeRepository(context: modelContext)
+    /// The data needed to store the horoscope, now or later from the overview.
+    private func saveData(julianDate: Double) -> HoroscopeSaveData {
         let lat = dmsToDecimal(deg: latitudeDegrees ?? 0, min: latitudeMinutes ?? 0, sec: latitudeSeconds ?? 0, negative: latHemi == .south)
         let lon = dmsToDecimal(deg: longitudeDegrees ?? 0, min: longitudeMinutes ?? 0, sec: longitudeSeconds ?? 0, negative: lonHemi == .west)
+        return HoroscopeSaveData(
+            name: chartName,
+            notes: chartDescription.isEmpty ? nil : chartDescription,
+            source: source.isEmpty ? nil : source,
+            roddenRating: roddenRating.rawValue,
+            placeName: locationName.isEmpty ? nil : locationName,
+            latitude: lat,
+            longitude: lon,
+            julianDate: julianDate,
+            timeZoneIdentifier: utOffsetIdentifier(),
+            originalInput: originalInputString()
+        )
+    }
+
+    /// Saves the horoscope and returns its id, or nil when saving failed.
+    private func saveHoroscope(_ data: HoroscopeSaveData) -> UUID? {
         do {
-            let horoscope = try repository.add(name: chartName, notes: chartDescription.isEmpty ? nil : chartDescription, source: source.isEmpty ? nil : source, roddenRating: roddenRating.rawValue, placeName: locationName.isEmpty ? nil : locationName, latitude: lat, longitude: lon)
-            _ = try repository.addDateTime(to: horoscope, julianDate: julianDate, timeZoneIdentifier: utOffsetIdentifier(), originalInput: originalInputString())
+            let horoscope = try HoroscopeRepository(context: modelContext).add(data)
+            showSaveWarning = false
             return horoscope.id
         } catch {
             showSaveWarning = true
@@ -269,8 +289,13 @@ struct RadixInputScreen: View {
                     DateTimeSection(yearText: $yearText, month: $month, day: $day, hour: $hour, minute: $minute, second: $second, offsetHour: $offsetHour, offsetMinute: $offsetMinute, offsetSecond: $offsetSecond, calendarStyle: $calendarStyle, yearCount: $yearCount, utOffsetDirection: $utOffsetDirection, dstOption: $dstOption, dateValidationResult: dateValidationResult).padding(.top, 4)
                 }
 
-                Button(ri("view.radixinputscreen.calculate")) { calculate() }
-                    .buttonStyle(.borderedProminent).controlSize(.regular).disabled(!canCreateRequest)
+                HStack(spacing: 12) {
+                    Button(ri("view.radixinputscreen.calculate")) { calculate(save: false) }
+                        .buttonStyle(.bordered)
+                    Button(ri(RadixInputKeys.calculateAndSave)) { calculate(save: true) }
+                        .buttonStyle(.borderedProminent)
+                }
+                .controlSize(.regular).disabled(!canCreateRequest)
 
                 if !locationIsComplete {
                     Text(ri("view.radixinputscreen.validation.locationmissing")).font(.caption).foregroundStyle(.secondary)
@@ -317,7 +342,7 @@ struct RadixInputScreen: View {
             Button { showHelp = true } label: { Label(ri("view.radixinputscreen.help.title"), systemImage: "questionmark.circle") }
             .help(ri("view.radixinputscreen.help.tooltip"))
         }
-        .sheet(isPresented: $showHelp) { RadixChartHelpView() }
+        .sheet(isPresented: $showHelp) { RadixChartHelpView(showCalculateHelp: true) }
         .alert(ri(RadixInputKeys.warningTitle), isPresented: $showOmittedWarning) {
             Button(ri(RadixInputKeys.warningConfirm)) { navigateToResult() }
             Button(ri(RadixInputKeys.warningCancel), role: .cancel) { }

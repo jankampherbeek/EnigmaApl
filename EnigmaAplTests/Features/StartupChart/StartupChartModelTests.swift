@@ -136,6 +136,47 @@ struct StartupChartModelTests {
         #expect(provider.requestCount == 1)
     }
 
+    // MARK: - Saving
+
+    @Test func startupChartIsNotStoredButCanBeStoredLater() async throws {
+        let (model, _) = makeModel(location: nil, defaultLocation: paris)
+        let session = ChartSession()
+
+        await model.addIfNeeded(to: session, config: nil)
+
+        let chart = try #require(session.selected)
+        #expect(chart.horoscopeId == nil)
+        let data = try #require(chart.saveData)
+        #expect(data.name == chart.name)
+        #expect(data.placeName == "Paris")
+        #expect(abs(data.latitude - paris.latitude) < tolerance)
+        #expect(abs(data.longitude - paris.longitude) < tolerance)
+        #expect(abs(data.julianDate - winterJulianDay) < 1e-6)
+        #expect(data.timeZoneIdentifier == "+01:00")
+        #expect(data.originalInput == "2026 CE 01-29 09:37:30 (UT+01:00) Greg.")
+    }
+
+    @Test func offsetIdentifierForNegativeOffset() {
+        #expect(StartupChartModel.offsetIdentifier(-5 * 3600 - 30 * 60) == "-05:30")
+        #expect(StartupChartModel.offsetIdentifier(0) == "+00:00")
+    }
+
+    @Test func markStoredKeepsIdentityAndClearsSaveData() async throws {
+        let (model, _) = makeModel(location: enschede)
+        let session = ChartSession()
+        await model.addIfNeeded(to: session, config: nil)
+        let chart = try #require(session.selected)
+        let horoscopeId = UUID()
+
+        session.markStored(chart, horoscopeId: horoscopeId)
+
+        let stored = try #require(session.selected)
+        #expect(stored.id == chart.id)
+        #expect(stored.horoscopeId == horoscopeId)
+        #expect(stored.saveData == nil)
+        #expect(session.charts.count == 1)
+    }
+
     // MARK: - Calculation
 
     @Test func calculatesTheDefaultFactorsWithoutConfiguration() async throws {

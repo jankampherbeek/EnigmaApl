@@ -173,6 +173,8 @@ struct FieldBlock<Content: View>: View {
 
 struct RadixChartHelpView: View {
     @Environment(\.dismiss) private var dismiss
+    /// Shows the explanation of 'Calculate' and 'Calculate and save' (only on the input screen for a new chart).
+    var showCalculateHelp: Bool = false
 
     var body: some View {
         NavigationStack {
@@ -201,6 +203,16 @@ struct RadixChartHelpView: View {
                             Text(ri("view.radixinputscreen.help.datetime.line3"))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    if showCalculateHelp {
+                        GroupBox(ri(RadixInputKeys.helpCalculateTitle)) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(ri(RadixInputKeys.helpCalculateLine1))
+                                Text(ri(RadixInputKeys.helpCalculateLine2))
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        }
                     }
                 }
                 .padding()

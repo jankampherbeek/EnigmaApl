@@ -23,4 +23,6 @@ nonisolated struct RadixOverviewKeys {
     static let deleteCancel   = "view.radixoverviewscreen.delete.cancel"
     static let deleteFailed   = "view.radixoverviewscreen.delete.failed"
     static let notFound       = "view.radixoverviewscreen.notfound"
+    static let save           = "view.radixoverviewscreen.save"
+    static let saveFailed     = "view.radixoverviewscreen.save.failed"
 }

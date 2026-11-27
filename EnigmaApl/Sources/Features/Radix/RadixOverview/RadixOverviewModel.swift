@@ -29,6 +29,18 @@ final class RadixOverviewModel: ObservableObject {
         }
     }
 
+    /// True when the session chart is stored in the database.
+    func isStored(_ named: NamedChart, context: ModelContext) -> Bool {
+        guard let id = named.horoscopeId else { return false }
+        return (try? HoroscopeRepository(context: context).fetch(by: id)) != nil
+    }
+
+    /// Stores a session chart that was not saved yet and returns the id of the new horoscope.
+    func save(_ named: NamedChart, context: ModelContext) throws -> UUID {
+        guard let data = named.saveData else { throw HoroscopeRepositoryError.notFound }
+        return try HoroscopeRepository(context: context).add(data).id
+    }
+
     /// Deletes the stored horoscope from the database.
     func delete(_ horoscope: HoroscopeModel, context: ModelContext) throws {
         try HoroscopeRepository(context: context).delete(horoscope)
