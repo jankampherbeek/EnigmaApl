@@ -25,11 +25,7 @@ struct PrimDirResultsScreen: View {
                 Text(t(PrimDirKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
 
-                if let name = chartSession.selected?.name {
-                    Text(name)
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                }
+                ChartNameHeader()
 
                 if !primDirModel.methodDescription.isEmpty {
                     Text(primDirModel.methodDescription)

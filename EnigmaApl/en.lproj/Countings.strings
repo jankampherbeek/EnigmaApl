@@ -2,7 +2,6 @@
 
 "view.countingsscreen.title" = "Countings";
 "view.countingsscreen.nochart" = "No chart selected.";
-"view.countingsscreen.headertitle.format" = "Countings for %@";
 "view.countingsscreen.help" = "Here you see totals, and pie charts, for elements and modalities, for the factors you have activated in the current configuration. The count gives, for each element resp. modality, the number of celestial points located in a sign of that element resp. modality.";
 
 "view.countingsscreen.elements.title" = "Elements";

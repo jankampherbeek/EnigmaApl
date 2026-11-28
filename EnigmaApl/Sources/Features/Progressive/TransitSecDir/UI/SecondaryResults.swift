@@ -49,6 +49,7 @@ struct SecondaryResults: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(SecondaryKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if secondaryModel.results.isEmpty {
                     Text(t(SecondaryKeys.noResults))

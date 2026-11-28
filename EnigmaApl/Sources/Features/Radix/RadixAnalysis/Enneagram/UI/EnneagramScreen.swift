@@ -40,6 +40,7 @@ struct EnneagramOptionsView: View {
 
                 Text(t(EnneagramKeys.optionsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 // Planet selection
                 GroupBox(label: Text(t(EnneagramKeys.optionsPlanets)).font(.headline)) {

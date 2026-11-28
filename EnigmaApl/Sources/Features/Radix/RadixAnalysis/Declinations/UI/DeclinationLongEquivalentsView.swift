@@ -180,6 +180,7 @@ struct DeclinationLongEquivalentsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(DeclinationsKeys.equivalentsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if equivalents.isEmpty {
                     Text(t(DeclinationsKeys.equivalentsNoData))

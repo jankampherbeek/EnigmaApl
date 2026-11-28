@@ -3,7 +3,7 @@
 
 // LotsInputScreen
 "view.lots.navtitle"           = "Hellenistische Lose";
-"view.lots.title.withname"     = "Hermetische Lose für %@";
+"view.lots.title"              = "Hermetische Lose";
 "view.lots.back"               = "Analyse";
 "view.lots.usesect"            = "Sect verwenden";
 "view.lots.nochart"            = "Berechnen oder wählen Sie ein Horoskop, um die Lose anzuzeigen.";

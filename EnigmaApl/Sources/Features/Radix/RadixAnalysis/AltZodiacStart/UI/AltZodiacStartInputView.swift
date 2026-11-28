@@ -34,6 +34,7 @@ struct AltZodiacStartInputView: View {
 
                 Text(t(AltZodiacStartKeys.inputTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 GroupBox(label: Text(t(AltZodiacStartKeys.factorHeader)).font(.headline)) {
                     if selectableFactors.isEmpty {

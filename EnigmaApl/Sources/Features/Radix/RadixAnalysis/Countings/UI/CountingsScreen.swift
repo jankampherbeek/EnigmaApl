@@ -130,7 +130,10 @@ struct CountingsScreen: View {
     }
 
     private var headerTitle: some View {
-        Text(String(format: t(CountingsKeys.headerTitleFormat), chartSession.selected?.name ?? ""))
-            .font(.headline)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(t(CountingsKeys.title))
+                .font(.title2.weight(.semibold))
+            ChartNameHeader()
+        }
     }
 }

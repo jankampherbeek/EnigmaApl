@@ -59,11 +59,7 @@ struct SolarInputScreen: View {
                 Text(t(SolarReturnKeys.title))
                     .font(.title2.weight(.semibold))
 
-                if let name = chartSession.selected?.name {
-                    Text(name)
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                }
+                ChartNameHeader()
 
                 ageSection
                 siderealSection

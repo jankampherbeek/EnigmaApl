@@ -3,7 +3,7 @@
 
 // LotsInputScreen
 "view.lots.navtitle"           = "Hellenistische loten";
-"view.lots.title.withname"     = "Hermetische loten voor %@";
+"view.lots.title"              = "Hermetische loten";
 "view.lots.back"               = "Analyse";
 "view.lots.usesect"            = "Gebruik sect";
 "view.lots.nochart"            = "Bereken of selecteer een horoscoop om de loten te bekijken.";

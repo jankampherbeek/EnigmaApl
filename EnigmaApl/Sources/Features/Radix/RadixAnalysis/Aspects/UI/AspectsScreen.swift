@@ -149,6 +149,7 @@ struct AspectsScreen: View {
 
                 Text("Aspecten")
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if chartSession.selectedChart == nil {
                     ContentUnavailableView(

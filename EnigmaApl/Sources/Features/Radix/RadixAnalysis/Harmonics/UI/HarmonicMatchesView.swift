@@ -39,6 +39,7 @@ struct HarmonicMatchesView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(RadixAnalysisKeys.matchesTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 harmonicInput
 

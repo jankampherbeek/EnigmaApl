@@ -10,7 +10,7 @@ nonisolated struct BlaSchemaKeys {
     static let title = "view.blaschemascreen.title"
     static let noChart = "view.blaschemascreen.nochart"
     static let explanation = "view.blaschemascreen.explanation"
-    static let headerTitleFormat = "view.blaschemascreen.headertitle.format"
+    static let headerTitle = "view.blaschemascreen.headertitle"
 
     // Per-tab help texts
     static let helpConfigPositions = "view.blaschemascreen.help.configpositions"

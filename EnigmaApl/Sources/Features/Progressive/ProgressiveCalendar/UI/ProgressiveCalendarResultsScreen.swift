@@ -28,6 +28,7 @@ struct ProgressiveCalendarResultsScreen: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(t(ProgressiveCalendarKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if model.isCalculating {
                     HStack(spacing: 10) {

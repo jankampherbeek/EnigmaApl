@@ -113,11 +113,11 @@ struct DetailColumn: View {
                                 hideAspects: Binding(get: { app.ui.hideAspects }, set: { app.ui.hideAspects = $0 }),
                                 hideTime:    Binding(get: { app.ui.hideTime },    set: { app.ui.hideTime = $0 }),
                                 showExport:  Binding(get: { app.ui.showExport },  set: { app.ui.showExport = $0 })
-                            )
+                            ).withChartNameHeader()
                         case .newChart:
                             RadixInputScreen()
                         case .positions:
-                            PositionsScreen()
+                            PositionsScreen().withChartNameHeader()
                         case .analysisAspects:
                             AspectsScreen()
                         case .analysisMidpoints:
@@ -137,17 +137,17 @@ struct DetailColumn: View {
                         case .analysisVsp:
                             VspScreen()
                         case .analysisParans:
-                            ParansResultsScreen()
+                            ParansResultsScreen().withChartNameHeader()
                         case .analysisHarmonicOrbs:
-                            HarmonicOrbsDrawingScreen()
+                            HarmonicOrbsDrawingScreen().withChartNameHeader()
                         case .analysisLots:
-                            LotsResultsScreen()
+                            LotsResultsScreen().withChartNameHeader()
                         case .analysisBlaSchema:
                             BlaSchemaScreen()
                         case .analysisCountings:
                             CountingsScreen()
                         case .analysisFixStars:
-                            FixStarResultsScreen()
+                            FixStarResultsScreen().withChartNameHeader()
                         case .editChart:
                             if let horoscope = chartSession.editingHoroscope {
                                 RadixEditScreen(horoscope: horoscope)

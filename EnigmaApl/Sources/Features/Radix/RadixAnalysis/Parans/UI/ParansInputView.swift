@@ -33,6 +33,7 @@ struct ParansInputView: View {
 
                 Text(t(ParansKeys.title))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 GroupBox(label: Text(t(ParansKeys.orbSection)).font(.headline)) {
                     LabeledContent(t(ParansKeys.orbLabel)) {

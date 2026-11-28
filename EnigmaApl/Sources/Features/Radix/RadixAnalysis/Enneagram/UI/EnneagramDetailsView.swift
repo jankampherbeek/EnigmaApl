@@ -23,6 +23,7 @@ struct EnneagramDetailsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(EnneagramKeys.detailsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if detailLines.isEmpty {
                     Text(t(EnneagramKeys.noChart))

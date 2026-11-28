@@ -78,7 +78,7 @@ struct ContentColumn: View {
                 case .analysisEnneagram:
                     EnneagramOptionsView()
                 case .analysisVsp:
-                    VspDiagramView()
+                    VspDiagramView().withChartNameHeader()
                 case .analysisParans:
                     ParansInputView()
                 case .analysisHarmonicOrbs:
@@ -103,7 +103,7 @@ struct ContentColumn: View {
                         hideAspects: Binding(get: { app.ui.hideAspects }, set: { app.ui.hideAspects = $0 }),
                         hideTime:    Binding(get: { app.ui.hideTime },    set: { app.ui.hideTime = $0 }),
                         showExport:  Binding(get: { app.ui.showExport },  set: { app.ui.showExport = $0 })
-                    )
+                    ).withChartNameHeader()
                 }
             case .progressive:
                 switch app.nav.progressive.section {

@@ -132,9 +132,12 @@ struct BlaSchemaScreen: View {
     }
 
     private var headerTitle: some View {
-        Text(String(format: t(BlaSchemaKeys.headerTitleFormat), model.chartName))
-            .font(.headline)
-            .padding(.horizontal)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(t(BlaSchemaKeys.headerTitle))
+                .font(.title2.weight(.semibold))
+            ChartNameHeader(model.chartName)
+        }
+        .padding(.horizontal)
     }
 
     private var sectionPicker: some View {

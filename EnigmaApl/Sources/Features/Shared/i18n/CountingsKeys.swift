@@ -8,7 +8,6 @@ nonisolated struct CountingsKeys {
 
     static let title = "view.countingsscreen.title"
     static let noChart = "view.countingsscreen.nochart"
-    static let headerTitleFormat = "view.countingsscreen.headertitle.format"
     static let help = "view.countingsscreen.help"
 
     static let elementsTitle = "view.countingsscreen.elements.title"

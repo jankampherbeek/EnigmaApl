@@ -27,8 +27,9 @@ struct LotsInputScreen: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
 
-                Text(titleText)
+                Text(t(LotsKeys.title))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 Toggle(t(LotsKeys.useSect), isOn: $lotsModel.useSect)
                     .disabled(!isNightChart)
@@ -54,11 +55,6 @@ struct LotsInputScreen: View {
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(LotsKeys.helpInput))
         }
-    }
-
-    private var titleText: String {
-        let format = t(LotsKeys.titleWithName)
-        return String(format: format, chartSession.selected?.name ?? "")
     }
 
     private func t(_ key: String) -> String {

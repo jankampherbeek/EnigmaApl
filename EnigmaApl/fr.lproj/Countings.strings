@@ -2,7 +2,6 @@
 
 "view.countingsscreen.title" = "Comptages";
 "view.countingsscreen.nochart" = "Aucune horoscope sélectionnée.";
-"view.countingsscreen.headertitle.format" = "Comptages pour %@";
 "view.countingsscreen.help" = "Vous voyez ici les totaux, ainsi que des diagrammes circulaires, des éléments et des croix, pour les facteurs que vous avez activés dans la configuration actuelle. Le comptage indique, pour chaque élément resp. croix, le nombre de points célestes situés dans un signe de cet élément resp. de cette croix.";
 
 "view.countingsscreen.elements.title" = "Éléments";

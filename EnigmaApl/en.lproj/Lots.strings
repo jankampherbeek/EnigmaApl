@@ -3,7 +3,7 @@
 
 // LotsInputScreen
 "view.lots.navtitle"           = "Hellenistic lots";
-"view.lots.title.withname"     = "Hermetic lots for %@";
+"view.lots.title"              = "Hermetic lots";
 "view.lots.back"               = "Analysis";
 "view.lots.usesect"            = "Use sect";
 "view.lots.nochart"            = "Calculate or select a horoscope to view the lots.";

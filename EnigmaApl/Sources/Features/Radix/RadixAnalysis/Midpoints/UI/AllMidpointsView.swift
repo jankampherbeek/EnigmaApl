@@ -30,6 +30,7 @@ struct AllMidpointsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(MidpointsKeys.allMidpointsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if midpoints.isEmpty {
                     Text(t(MidpointsKeys.noMidpoints))

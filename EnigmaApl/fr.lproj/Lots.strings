@@ -3,7 +3,7 @@
 
 // LotsInputScreen
 "view.lots.navtitle"           = "Parts helléniques";
-"view.lots.title.withname"     = "Parts hermétiques pour %@";
+"view.lots.title"              = "Parts hermétiques";
 "view.lots.back"               = "Analyse";
 "view.lots.usesect"            = "Utiliser la secte";
 "view.lots.nochart"            = "Calculez ou sélectionnez un horoscope pour voir les parts.";

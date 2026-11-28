@@ -50,6 +50,7 @@ struct AgePointResultsScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(AgePointKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if !hasResults {
                     Text(t(AgePointKeys.noResults))

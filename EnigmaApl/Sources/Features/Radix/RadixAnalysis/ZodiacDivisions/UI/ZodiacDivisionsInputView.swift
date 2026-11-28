@@ -23,6 +23,7 @@ struct ZodiacDivisionsInputView: View {
 
                 Text(t(ZodiacDivisionsKeys.inputTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 // Decans
                 GroupBox(label: Text(t(ZodiacDivisionsKeys.decansHeader)).font(.headline)) {

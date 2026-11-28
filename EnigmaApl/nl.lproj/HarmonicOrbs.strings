@@ -6,7 +6,7 @@
 "view.harmonicorbs.back"            = "Analyse";
 
 // Input view
-"view.harmonicorbs.title"           = "Harmonic orbs voor %@";
+"view.harmonicorbs.title"           = "Harmonic orbs";
 "view.harmonicorbs.orb.section"     = "Maximale orb";
 "view.harmonicorbs.orb.label"       = "Orb (graden / minuten)";
 "view.harmonicorbs.aspects.section" = "Aspecten";

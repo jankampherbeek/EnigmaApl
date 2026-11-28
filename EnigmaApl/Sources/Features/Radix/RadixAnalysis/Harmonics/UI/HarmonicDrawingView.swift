@@ -58,6 +58,7 @@ struct HarmonicDrawingView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(RadixAnalysisKeys.drawingTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 harmonicInput
 

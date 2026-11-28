@@ -32,15 +32,15 @@ struct DeclinationsScreen: View {
     private var tabContent: some View {
         switch activeTab {
         case .all:
-            AllDeclinationsView(activeTab: $activeTab)
+            AllDeclinationsView(activeTab: $activeTab).withChartNameHeader()
         case .parallels:
             DeclinationParallelsView(activeTab: $activeTab)
         case .equivalents:
             DeclinationLongEquivalentsView(activeTab: $activeTab)
         case .diagram:
-            DeclinationDiagramView(activeTab: $activeTab)
+            DeclinationDiagramView(activeTab: $activeTab).withChartNameHeader()
         case .midpoints:
-            DeclinationMidpointsView(activeTab: $activeTab)
+            DeclinationMidpointsView(activeTab: $activeTab).withChartNameHeader()
         }
     }
 }

@@ -73,11 +73,7 @@ struct ProgressiveCalendarInputScreen: View {
                 Text(t(ProgressiveCalendarKeys.title))
                     .font(.title2.weight(.semibold))
 
-                if let name = chartSession.selected?.name {
-                    Text(name)
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                }
+                ChartNameHeader()
 
                 techniquesSection
                 radixFactorsSection

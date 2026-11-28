@@ -48,6 +48,7 @@ struct SymbolicResults: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(SymbolicDirKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if symbolicModel.results.isEmpty {
                     Text(t(SymbolicDirKeys.noResults))

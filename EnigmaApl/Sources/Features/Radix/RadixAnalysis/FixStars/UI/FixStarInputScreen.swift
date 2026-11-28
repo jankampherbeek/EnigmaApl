@@ -29,6 +29,7 @@ struct FixStarInputScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(FixStarKeys.title))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 GroupBox(t(FixStarKeys.orbSection)) {
                     LabeledContent(t(FixStarKeys.orbLabel)) {

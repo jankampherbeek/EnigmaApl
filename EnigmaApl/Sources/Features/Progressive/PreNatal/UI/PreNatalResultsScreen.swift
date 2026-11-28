@@ -27,9 +27,7 @@ struct PreNatalResultsScreen: View {
                 Text(t(PreNatalKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
 
-                if let name = chartSession.selected?.name {
-                    Text(name).font(.headline).foregroundStyle(.secondary)
-                }
+                ChartNameHeader()
 
                 if model.isCalculating {
                     HStack(spacing: 10) {

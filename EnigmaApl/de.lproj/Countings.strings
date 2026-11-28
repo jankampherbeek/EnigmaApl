@@ -2,7 +2,6 @@
 
 "view.countingsscreen.title" = "Zählungen";
 "view.countingsscreen.nochart" = "Kein Horoskop ausgewählt.";
-"view.countingsscreen.headertitle.format" = "Zählungen für %@";
 "view.countingsscreen.help" = "Hier sehen Sie Summen sowie Tortendiagramme für Elemente und Kreuze, für die Faktoren, die Sie in der aktuellen Konfiguration aktiviert haben. Die Zählung gibt für jedes Element bzw. Kreuz die Anzahl der Himmelspunkte an, die in einem Zeichen dieses Elements bzw. Kreuzes stehen.";
 
 "view.countingsscreen.elements.title" = "Elemente";

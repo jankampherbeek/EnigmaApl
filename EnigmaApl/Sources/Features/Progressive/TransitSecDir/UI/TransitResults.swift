@@ -49,6 +49,7 @@ struct TransitResults: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(TransitKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if transitModel.results.isEmpty {
                     Text(t(TransitKeys.noResults))

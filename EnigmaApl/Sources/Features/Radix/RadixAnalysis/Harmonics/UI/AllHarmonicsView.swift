@@ -40,6 +40,7 @@ struct AllHarmonicsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(RadixAnalysisKeys.allHarmonicsTitle))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 harmonicInput
 

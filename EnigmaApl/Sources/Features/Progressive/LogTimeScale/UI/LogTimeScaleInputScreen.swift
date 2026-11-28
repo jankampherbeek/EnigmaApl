@@ -23,6 +23,7 @@ struct LogTimeScaleInputScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(LogTimeScaleKeys.title))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 modePicker
                 calculateButton

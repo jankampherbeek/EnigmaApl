@@ -80,11 +80,7 @@ struct PrimDirInputScreen: View {
                 Text(t(PrimDirKeys.title))
                     .font(.title2.weight(.semibold))
 
-                if let name = chartSession.selected?.name {
-                    Text(name)
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
-                }
+                ChartNameHeader()
 
                 modePicker
                 if inputMode == .dateRange {

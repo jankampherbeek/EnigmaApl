@@ -13,7 +13,6 @@ struct HarmonicOrbsInputScreen: View {
     @EnvironmentObject private var radixNav: RadixNavigator
     @State private var showHelp = false
 
-    private var chartName: String { chartSession.selected?.name ?? "" }
 
     var body: some View {
         AdaptiveScrollView {
@@ -26,8 +25,9 @@ struct HarmonicOrbsInputScreen: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
 
-                Text(String(format: t(HarmonicOrbsKeys.title), chartName))
+                Text(t(HarmonicOrbsKeys.title))
                     .font(.title2.weight(.semibold))
+                ChartNameHeader()
 
                 if chartSession.selected == nil {
                     Text(t(HarmonicOrbsKeys.noChart))

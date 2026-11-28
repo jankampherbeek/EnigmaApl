@@ -7,7 +7,7 @@ nonisolated struct LotsKeys {
     private init() {}
 
     static let navTitle       = "view.lots.navtitle"
-    static let titleWithName  = "view.lots.title.withname"
+    static let title          = "view.lots.title"
     static let back           = "view.lots.back"
     static let useSect        = "view.lots.usesect"
     static let noChart        = "view.lots.nochart"
