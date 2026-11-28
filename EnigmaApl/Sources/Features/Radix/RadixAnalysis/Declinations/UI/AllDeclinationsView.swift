@@ -73,7 +73,7 @@ struct AllDeclinationsView: View {
         .columnToolbar {
             tabPicker
             Button { blackWhite.toggle() } label: {
-                Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
+                Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
             .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
             Button { showExport = true } label: {

@@ -271,7 +271,7 @@ struct SecondaryResults: View {
     private var dualWheelControls: some View {
         FlowLayout(spacing: 8) {
             Button { blackWhite.toggle() } label: {
-                Image(systemName: blackWhite ? "circle.lefthalf.filled" : "paintpalette")
+                Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
             .buttonStyle(.bordered)
             .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")

@@ -168,7 +168,7 @@ struct ContentColumn: View {
             }
             if isRadix && !isZodiacDivisions && !isAltZodiacStart && !isEnneagram && !isVsp && !isParans && !isHarmonicOrbs && !isLots && !isFixStars {
                 Button { app.ui.blackWhite.toggle() } label: {
-                    Image(systemName: app.ui.blackWhite ? "circle.lefthalf.filled" : "paintpalette")
+                    Image(systemName: app.ui.blackWhite ? "paintpalette" : "circle.lefthalf.filled")
                 }
                 .accessibilityLabel(nv(app.ui.blackWhite ? NavigationKeys.menuSwitchToColor : NavigationKeys.menuSwitchToBlackWhite))
                 if hasAspects {

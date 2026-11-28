@@ -104,7 +104,7 @@ struct VspDiagramView: View {
         }
         .columnToolbar {
             Button { app.ui.blackWhite.toggle() } label: {
-                Image(systemName: app.ui.blackWhite ? "circle.lefthalf.filled" : "paintpalette")
+                Image(systemName: app.ui.blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
             .accessibilityLabel(app.ui.blackWhite ? "Switch to color" : "Switch to black and white")
             .disabled(chartSession.selectedChart == nil)
