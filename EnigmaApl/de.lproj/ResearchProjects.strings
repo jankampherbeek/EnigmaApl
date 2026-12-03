@@ -102,7 +102,7 @@
 "view.researchresultscreen.column.radix"               = "Radix-Faktor";
 "view.researchresultscreen.type.parallel"              = "Parallel";
 "view.researchresultscreen.type.contraparallel"        = "Gegenparallel";
-"view.researchresultscreen.obliquity"                  = "Obliquitätsschwelle: %.4f°";
+"view.researchresultscreen.obliquity"                  = "Obliquitätsschwelle: %@°";
 "view.researchresultscreen.harmonicnumber"             = "Harmonic-Zahl: %d";
 "view.researchresultscreen.row.total"                  = "Gesamt";
 "view.researchresultscreen.skipped"                    = "Übersprungene Datensätze: %d";

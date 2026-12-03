@@ -260,9 +260,9 @@ struct AltZodiacStartResultsView: View {
                 factor:        factor,
                 factorGlyph:   GlyphSelector.getGlyphForFactor(factor),
                 isStartFactor: factor == model.startFactor,
-                originalDms:   originalValid ? originalDms : String(format: "%.4f°", longitude),
+                originalDms:   originalValid ? originalDms : DecimalFormat.fixed(longitude, 4) + "°",
                 originalSign:  originalValid ? originalSign : nil,
-                shiftedDms:    shiftedValid ? shiftedDms : String(format: "%.4f°", shifted),
+                shiftedDms:    shiftedValid ? shiftedDms : DecimalFormat.fixed(shifted, 4) + "°",
                 shiftedSign:   shiftedValid ? shiftedSign : nil,
                 mundaneAngle:  WheelGeometry.mundaneAngle(longitude: longitude, ascendantLongitude: asc)
             )

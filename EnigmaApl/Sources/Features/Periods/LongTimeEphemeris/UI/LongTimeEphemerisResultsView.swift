@@ -253,7 +253,7 @@ private struct LteNSTable: NSViewRepresentable {
             let text: String
             switch displayFormat {
             case .decimal:
-                text = String(format: "%.4f", value)
+                text = DecimalFormat.fixed(value, 4)
             case .dms:
                 return dmsAttr(value)
             }
@@ -272,7 +272,7 @@ private struct LteNSTable: NSViewRepresentable {
                     text = dms
                 }
             case .distance:
-                text = String(format: "%.5f", value)
+                text = DecimalFormat.fixed(value, 5)
             default:
                 text = PositionInDegreesConversion.DoubleToDms(value)
             }
@@ -348,7 +348,7 @@ private struct LteCsvExporter {
     ) -> String {
         switch displayFormat {
         case .decimal:
-            return String(format: "%.4f", value)
+            return DecimalFormat.fixed(value, 4)
         case .dms:
             switch coordinate {
             case .longitude:
@@ -356,7 +356,7 @@ private struct LteCsvExporter {
                 if let sign { return dms + " " + signAbbreviation(sign) }
                 return dms
             case .distance:
-                return String(format: "%.5f", value)
+                return DecimalFormat.fixed(value, 5)
             default:
                 return PositionInDegreesConversion.DoubleToDms(value)
             }
@@ -490,7 +490,7 @@ private struct LteScrollTable: View {
         if let value = row.values[factor] {
             switch model.displayFormat {
             case .decimal:
-                Text(String(format: "%.4f", value))
+                Text(DecimalFormat.fixed(value, 4))
             case .dms:
                 dmsCell(value: value)
             }
@@ -511,7 +511,7 @@ private struct LteScrollTable: View {
                 Text(dms)
             }
         case .distance:
-            Text(String(format: "%.5f", value))
+            Text(DecimalFormat.fixed(value, 5))
         default:
             Text(PositionInDegreesConversion.DoubleToDms(value))
         }

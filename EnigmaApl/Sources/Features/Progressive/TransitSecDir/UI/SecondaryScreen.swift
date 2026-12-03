@@ -168,7 +168,7 @@ struct SecondaryScreen: View {
             }
             .frame(width: titleWidth, alignment: .leading)
 
-            Text(event.originalInput ?? String(format: "%.4f", event.julianDate))
+            Text(event.originalInput ?? DecimalFormat.fixed(event.julianDate, 4))
                 .frame(width: dateTimeWidth, alignment: .leading)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

@@ -56,7 +56,7 @@ struct FrenchTypeWheel: View {
             cuspLongitudes:     [],
             planetItems:        d.planetItems,
             hasTime:            false,
-            aspectItems:        d.aspectItems
+            aspectItems:        d.aspectItems.filter { !$0.involvesAngle }
         )
     }
 }

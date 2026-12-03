@@ -166,7 +166,7 @@ struct LogTimeScaleResultsScreen: View {
                     Text(GlyphSelector.getGlyphForSign(sign))
                         .font(.custom("EnigmaAstrology3", size: 14))
                 } else {
-                    Text(String(format: "%.4f°", longitude))
+                    Text(DecimalFormat.fixed(longitude, 4) + "°")
                 }
             }
             .frame(width: positionWidth, alignment: .trailing)
@@ -221,7 +221,7 @@ struct LogTimeScaleResultsScreen: View {
                     Text(GlyphSelector.getGlyphForSign(sign))
                         .font(.custom("EnigmaAstrology3", size: 14))
                 } else {
-                    Text(String(format: "%.4f°", entry.longitude))
+                    Text(DecimalFormat.fixed(entry.longitude, 4) + "°")
                 }
             }
             .frame(width: positionWidth, alignment: .trailing)

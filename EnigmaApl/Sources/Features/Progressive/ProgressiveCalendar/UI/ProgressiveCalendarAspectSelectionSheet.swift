@@ -37,7 +37,7 @@ struct ProgressiveCalendarAspectSelectionSheet: View {
                             .frame(width: 28)
                         Text(NSLocalizedString(aspect.rbKey, comment: ""))
                         Spacer()
-                        Text(String(format: "%.2f°", aspect.angle))
+                        Text(DecimalFormat.fixed(aspect.angle, 2) + "°")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

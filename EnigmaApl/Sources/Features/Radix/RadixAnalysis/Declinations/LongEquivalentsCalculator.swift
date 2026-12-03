@@ -15,6 +15,9 @@ struct LongEquivalentResult {
     let longitudeEquivalent: Double
     /// `true` when the factor's declination exceeds the obliquity (out of bounds).
     let isOutOfBounds: Bool
+    /// Co-declination: the declination reflected with respect to the maximum declination of the Sun.
+    /// Only set for out-of-bounds factors; `nil` otherwise.
+    let coDeclination: Double?
 }
 
 /// Calculates the longitude equivalent for every active factor in a chart.
@@ -82,7 +85,8 @@ struct LongEquivalentsCalculator {
                 return LongEquivalentResult(
                     factor:              settings.factor,
                     longitudeEquivalent: equivalent,
-                    isOutOfBounds:       oob
+                    isOutOfBounds:       oob,
+                    coDeclination:       oob ? declination : nil
                 )
             }
     }

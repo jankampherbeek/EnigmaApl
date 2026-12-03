@@ -12,6 +12,7 @@ struct WheelAspectItem {
     let color: Color       // from AspectSettings
     let exactness: Double  // 1.0 = exact, 0.0 = at orb edge — drives line width
     let aspect: Aspects    // aspect type, used by ring wheel for major/minor distinction
+    var involvesAngle: Bool = false  // true when Ascendant or MC is one of the factors (hidden without birth time)
 }
 
 /// A single planet/factor ready to be drawn on the wheel.

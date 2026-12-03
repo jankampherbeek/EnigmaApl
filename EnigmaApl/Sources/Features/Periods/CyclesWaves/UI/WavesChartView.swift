@@ -139,10 +139,10 @@ struct WavesChartView: View {
         }
         .chartYAxisLabel(w(WavesKeys.chartYWaveValue))
         .chartYAxis {
-            AxisMarks(values: .stride(by: yAxisStride)) { _ in
+            AxisMarks(values: .stride(by: yAxisStride)) { value in
                 AxisGridLine()
                 AxisTick()
-                AxisValueLabel()
+                AxisValueLabel { if let v = value.as(Double.self) { Text(DecimalFormat.trimmed(v, maxDecimals: 4)) } }
             }
         }
         .chartLegend(.visible)
@@ -229,7 +229,7 @@ struct WavesChartView: View {
                             HStack(spacing: 0) {
                                 Text(jdToDateString(row.julianDay))
                                     .frame(width: dateColWidth, alignment: .leading)
-                                Text(String(format: "%.4f", row.julianDay))
+                                Text(DecimalFormat.fixed(row.julianDay, 4))
                                     .frame(width: jdColWidth, alignment: .leading)
                                 ForEach(model.selectedFactors, id: \.self) { factor in
                                     if let v = row.values[factor] {
@@ -260,7 +260,7 @@ struct WavesChartView: View {
             .map { csvEscape($0) }.joined(separator: ",")
         let rows = mergedRows
         let dataLines = rows.map { row in
-            var cols = [jdToDateString(row.julianDay), String(format: "%.4f", row.julianDay)]
+            var cols = [jdToDateString(row.julianDay), DecimalFormat.fixed(row.julianDay, 4)]
             for factor in model.selectedFactors {
                 if let v = row.values[factor] { cols.append(formatValue(v)) }
                 else { cols.append("") }
@@ -276,7 +276,7 @@ struct WavesChartView: View {
     }
 
     private func formatValue(_ value: Double) -> String {
-        showDms ? PositionInDegreesConversion.DoubleToDms(value) : String(format: "%.4f", value)
+        showDms ? PositionInDegreesConversion.DoubleToDms(value) : DecimalFormat.fixed(value, 4)
     }
 
     private static let tableDateFormatter: DateFormatter = {

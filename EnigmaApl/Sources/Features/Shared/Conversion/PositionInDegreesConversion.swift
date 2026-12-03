@@ -69,14 +69,13 @@ nonisolated struct PositionInDegreesConversion {
     }
     
     /// Converts a double to a formatted string with decimal degrees.
-    /// Format: "degrees.decimal°" with variable precision.
+    /// Format: "degrees.decimal°" (decimal separator follows the UI language) with variable precision.
     /// - Parameters:
     ///   - value: The double value in degrees
     ///   - decimalPlaces: Number of digits after the decimal point (default: 2)
     /// - Returns: Formatted string (e.g., "45.50°")
     static func DoubleToDegrees(_ value: Double, decimalPlaces: Int = 2) -> String {
-        let format = String(format: "%%.%df", decimalPlaces)
-        let formattedValue = String(format: format, abs(value))
+        let formattedValue = DecimalFormat.fixed(abs(value), decimalPlaces)
         let sign = value < 0 ? "-" : ""
         return "\(sign)\(formattedValue)°"
     }

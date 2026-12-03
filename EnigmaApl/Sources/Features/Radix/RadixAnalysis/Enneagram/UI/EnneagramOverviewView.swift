@@ -88,7 +88,7 @@ struct EnneagramOverviewView: View {
             Text(typeNames[result.type] ?? "")
                 .frame(width: nameW, alignment: .leading)
                 .lineLimit(1)
-            Text(String(format: "%.4f", result.strength))
+            Text(DecimalFormat.fixed(result.strength, 4))
                 .frame(width: strengthW, alignment: .trailing)
                 .foregroundStyle(.secondary)
                 .font(.system(.body, design: .monospaced))

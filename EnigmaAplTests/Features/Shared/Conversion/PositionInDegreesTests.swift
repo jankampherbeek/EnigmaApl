@@ -237,55 +237,55 @@ struct PositionInDegreesTests {
     @Test("DoubleToDegrees: positive value with default precision")
     func testDoubleToDegreesPositiveDefault() {
         let result = PositionInDegreesConversion.DoubleToDegrees(45.5125)
-        #expect(result == "45.51°")
+        #expect(result == DecimalFormat.localize("45.51") + "°")
     }
     
     @Test("DoubleToDegrees: negative value with default precision")
     func testDoubleToDegreesNegativeDefault() {
         let result = PositionInDegreesConversion.DoubleToDegrees(-45.5125)
-        #expect(result == "-45.51°")
+        #expect(result == DecimalFormat.localize("-45.51") + "°")
     }
     
     @Test("DoubleToDegrees: zero value")
     func testDoubleToDegreesZero() {
         let result = PositionInDegreesConversion.DoubleToDegrees(0.0)
-        #expect(result == "0.00°")
+        #expect(result == DecimalFormat.localize("0.00") + "°")
     }
     
     @Test("DoubleToDegrees: custom precision - 0 decimal places")
     func testDoubleToDegreesZeroDecimals() {
         let result = PositionInDegreesConversion.DoubleToDegrees(45.5125, decimalPlaces: 0)
-        #expect(result == "46°")
+        #expect(result == DecimalFormat.localize("46") + "°")
     }
     
     @Test("DoubleToDegrees: custom precision - 1 decimal place")
     func testDoubleToDegreesOneDecimal() {
         let result = PositionInDegreesConversion.DoubleToDegrees(45.5125, decimalPlaces: 1)
-        #expect(result == "45.5°")
+        #expect(result == DecimalFormat.localize("45.5") + "°")
     }
     
     @Test("DoubleToDegrees: custom precision - 3 decimal places")
     func testDoubleToDegreesThreeDecimals() {
         let result = PositionInDegreesConversion.DoubleToDegrees(45.5125, decimalPlaces: 3)
-        #expect(result == "45.513°")
+        #expect(result == DecimalFormat.localize("45.513") + "°")
     }
     
     @Test("DoubleToDegrees: custom precision - 5 decimal places")
     func testDoubleToDegreesFiveDecimals() {
         let result = PositionInDegreesConversion.DoubleToDegrees(45.5125, decimalPlaces: 5)
-        #expect(result == "45.51250°")
+        #expect(result == DecimalFormat.localize("45.51250") + "°")
     }
     
     @Test("DoubleToDegrees: rounding behavior")
     func testDoubleToDegreesRounding() {
         let result = PositionInDegreesConversion.DoubleToDegrees(45.9999, decimalPlaces: 2)
-        #expect(result == "46.00°")
+        #expect(result == DecimalFormat.localize("46.00") + "°")
     }
     
     @Test("DoubleToDegrees: large value")
     func testDoubleToDegreesLargeValue() {
         let result = PositionInDegreesConversion.DoubleToDegrees(359.999, decimalPlaces: 2)
-        #expect(result == "360.00°")
+        #expect(result == DecimalFormat.localize("360.00") + "°")
     }
 }
 

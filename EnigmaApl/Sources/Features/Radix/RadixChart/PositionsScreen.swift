@@ -57,7 +57,7 @@ struct PositionsScreen: View {
     }
 
     private func decimal(_ number: Double) -> String {
-        String(format: "%.4f", number)
+        DecimalFormat.fixed(number, 4)
     }
 
     @ViewBuilder

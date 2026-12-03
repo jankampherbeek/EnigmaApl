@@ -102,7 +102,7 @@
 "view.researchresultscreen.column.radix"               = "Facteur radix";
 "view.researchresultscreen.type.parallel"              = "Parallèle";
 "view.researchresultscreen.type.contraparallel"        = "Contre-parallèle";
-"view.researchresultscreen.obliquity"                  = "Seuil d'obliquité: %.4f°";
+"view.researchresultscreen.obliquity"                  = "Seuil d'obliquité: %@°";
 "view.researchresultscreen.harmonicnumber"             = "Nombre harmonique: %d";
 "view.researchresultscreen.row.total"                  = "Total";
 "view.researchresultscreen.skipped"                    = "Enregistrements ignorés: %d";

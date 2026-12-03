@@ -379,10 +379,10 @@
 
 // ProgressiveSection
 "enum.progressivesection.events" = "Ereignisse";
-"enum.progressivesection.primary" = "Primär";
-"enum.progressivesection.secondary" = "Sekundär";
+"enum.progressivesection.primary" = "Primäre Direktionen";
+"enum.progressivesection.secondary" = "Sekundäre Direktionen";
 "enum.progressivesection.transit" = "Transit";
-"enum.progressivesection.symbolic" = "Symbolisch";
+"enum.progressivesection.symbolic" = "Symbolische Direktionen";
 "enum.progressivesection.solar" = "Solar";
 "enum.progressivesection.prenatal" = "Pränatal";
 "enum.progressivesection.logarithmictimescale" = "Logarithmische Zeitskala";

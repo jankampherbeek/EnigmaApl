@@ -41,7 +41,7 @@ struct HarmonicsScreen: View {
             .fixedSize()
         }
         .onChange(of: harmonicText) { _, newText in
-            if let value = Double(newText), value > 1, value <= 100_000 {
+            if let value = DecimalFormat.parse(newText), value > 1, value <= 100_000 {
                 harmonicNumber = value
             }
         }

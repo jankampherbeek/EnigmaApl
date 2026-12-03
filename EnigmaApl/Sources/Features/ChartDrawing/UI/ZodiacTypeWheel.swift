@@ -70,13 +70,14 @@ struct ZodiacTypeWheel: View {
         }
         remappedPlanets = GlyphOverlapResolver.resolve(remappedPlanets)
 
-        let remappedAspects = data.aspectItems.map { item in
+        let remappedAspects = data.aspectItems.filter { !$0.involvesAngle }.map { item in
             WheelAspectItem(
                 angle1:    WheelGeometry.normalise(item.angle1 + ascLong),
                 angle2:    WheelGeometry.normalise(item.angle2 + ascLong),
                 color:     item.color,
                 exactness: item.exactness,
-                aspect:    item.aspect
+                aspect:    item.aspect,
+                involvesAngle: item.involvesAngle
             )
         }
 

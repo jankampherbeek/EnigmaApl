@@ -149,7 +149,7 @@ struct DeclinationParallelsView: View {
                 .frame(width: orbW, alignment: .trailing)
                 .foregroundStyle(.secondary)
 
-            Text(String(format: "%.2f%%", exactness(parallel)))
+            Text(DecimalFormat.fixed(exactness(parallel), 2) + "%")
                 .frame(width: exactW, alignment: .trailing)
                 .foregroundStyle(.secondary)
         }

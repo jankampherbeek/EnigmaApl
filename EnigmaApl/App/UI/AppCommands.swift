@@ -29,14 +29,15 @@ struct AppCommands: Commands {
             Button(activate(.radix)) { unsavedChanges.perform { app.setMode(.radix) } }
                 .keyboardShortcut("1", modifiers: [.command, .shift])
             Divider()
+            Button(nv(NavigationKeys.menuNewChart))    { unsavedChanges.perform { app.setMode(.radix); radixNav.setInspector(.newChart) } }
+            Button(le(RadixInspector.search.rbKey))    { unsavedChanges.perform { app.setMode(.radix); radixNav.setInspector(.search) } }
+                .keyboardShortcut("4", modifiers: [.command, .option])
             Button(le(RadixInspector.overview.rbKey))  { unsavedChanges.perform { app.setMode(.radix); radixNav.setInspector(.overview) } }
                 .keyboardShortcut("1", modifiers: [.command, .option])
             Button(le(RadixInspector.positions.rbKey)) { unsavedChanges.perform { app.setMode(.radix); radixNav.setInspector(.positions) } }
                 .keyboardShortcut("2", modifiers: [.command, .option])
             Button(le(RadixInspector.analysis.rbKey))  { unsavedChanges.perform { app.setMode(.radix); radixNav.setInspector(.analysis) } }
                 .keyboardShortcut("3", modifiers: [.command, .option])
-            Button(le(RadixInspector.search.rbKey))    { unsavedChanges.perform { app.setMode(.radix); radixNav.setInspector(.search) } }
-                .keyboardShortcut("4", modifiers: [.command, .option])
         }
 
         // All analyses, grouped as defined in AnalysisGroup (same grouping as AnalysisScreen)
@@ -48,6 +49,10 @@ struct AppCommands: Commands {
                     }
                 }
             }
+        }
+
+        CommandMenu(le(AppMode.synastry.rbKey)) {
+            Button(activate(.synastry)) { unsavedChanges.perform { app.setMode(.synastry) } }
         }
 
         CommandMenu(le(AppMode.progressive.rbKey)) {

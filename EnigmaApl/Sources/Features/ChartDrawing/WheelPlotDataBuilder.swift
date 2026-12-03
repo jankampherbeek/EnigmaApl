@@ -44,7 +44,7 @@ struct WheelPlotDataBuilder {
 
         let resolved = GlyphOverlapResolver.resolve(items)
         let aspectItems = buildAspectItems(chart: chart, planetItems: resolved,
-                                           ascLong: ascLong, config: config)
+                                           ascLong: ascLong, mcLong: mcLong, config: config)
 
         return WheelPlotData(
             ascendantLongitude: ascLong,
@@ -62,6 +62,7 @@ struct WheelPlotDataBuilder {
         chart: FullChart,
         planetItems: [WheelPlotItem],
         ascLong: Double,
+        mcLong: Double,
         config: UserConfiguration?
     ) -> [WheelAspectItem] {
         guard let config else { return [] }
@@ -74,10 +75,14 @@ struct WheelPlotDataBuilder {
         )
         guard !foundAspects.isEmpty else { return [] }
 
-        // Map factor → mundane angle for drawn planets only
-        let angleMap: [Factors: Double] = Dictionary(
+        // Map factor → mundane angle for drawn planets, plus Ascendant and MC
+        // (these are drawn as cusp lines, not as planet items).
+        var angleMap: [Factors: Double] = Dictionary(
             uniqueKeysWithValues: planetItems.map { ($0.factor, $0.mundaneAngle) }
         )
+        angleMap[.ascendant] = WheelGeometry.mundaneAngle(longitude: ascLong, ascendantLongitude: ascLong)
+        angleMap[.mc]        = WheelGeometry.mundaneAngle(longitude: mcLong, ascendantLongitude: ascLong)
+        let angles: Set<Factors> = [.ascendant, .mc]
 
         // Build aspect color lookup from config
         let colorMap: [Aspects: Color] = Dictionary(
@@ -91,8 +96,10 @@ struct WheelPlotDataBuilder {
                   let angle2 = angleMap[found.factor2] else { return nil }
             let color     = colorMap[found.aspect] ?? .gray
             let exactness = found.maxOrb > 0 ? max(0, 1.0 - found.orb / found.maxOrb) : 1.0
+            let involvesAngle = angles.contains(found.factor1) || angles.contains(found.factor2)
             return WheelAspectItem(angle1: angle1, angle2: angle2,
-                                   color: color, exactness: exactness, aspect: found.aspect)
+                                   color: color, exactness: exactness, aspect: found.aspect,
+                                   involvesAngle: involvesAngle)
         }
     }
 

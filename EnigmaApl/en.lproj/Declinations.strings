@@ -33,10 +33,11 @@
 // DeclinationLongEquivalentsView
 "view.declinationlongequivalentsview.title"          = "Longitude equivalents";
 "view.declinationlongequivalentsview.nodata"         = "No longitude equivalents available.";
-"view.declinationlongequivalentsview.help"           = "Here you see the longitude equivalent for each factor. This is the position on the ecliptic that corresponds to the declination as if the factor had no latitude. The horoscope chart uses these positions and the table shows the exact values alongside the usual radix positions.";
+"view.declinationlongequivalentsview.help"           = "Here you see the longitude equivalent for each factor. This is the position on the ecliptic that corresponds to the declination as if the factor had no latitude. The horoscope chart uses these positions and the table shows the exact values alongside the usual radix positions. For factors that are out of bounds (OOB), the declination is first reflected with respect to the maximum declination of the Sun; this co-declination is shown in a separate column and is the basis for the equivalent. The export buttons export the image (PNG or PDF) and the list (PDF) separately.";
 "view.declinationlongequivalentsview.col.factor"     = "Factor";
 "view.declinationlongequivalentsview.col.longitude"  = "Longitude";
 "view.declinationlongequivalentsview.col.equivalent" = "Equivalent";
+"view.declinationlongequivalentsview.col.codeclination" = "Co-declination";
 
 // DeclinationDiagramView
 "view.declinationdiagramview.title"                  = "Declination diagram";
@@ -51,7 +52,7 @@
 // DeclinationMidpointsView
 "view.declinationmidpointsview.title"                = "Declination midpoints";
 "view.declinationmidpointsview.nodata"               = "No occupied declination midpoints found.";
-"view.declinationmidpointsview.help"                 = "This screen shows the midpoints in declination, both in a graphical view and in a table. In the figure you can move the mouse over the symbol for a factor to see the midpoints it forms. Clicking locks the lines in place; clicking again makes them disappear.\n\nThe table shows two factors that form a midpoint, the position of the midpoint, the factor occupying the midpoint and its position, the orb, and finally the exactness of that orb.";
+"view.declinationmidpointsview.help"                 = "This screen shows the midpoints in declination, both in a graphical view and in a table. In the figure you can move the mouse over the symbol for a factor to see the midpoints it forms. Clicking locks the lines in place; clicking again makes them disappear.\n\nThe table shows two factors that form a midpoint, the position of the midpoint, the factor occupying the midpoint and its position, the orb, and finally the exactness of that orb. The export buttons export the image (PNG or PDF) and the list (PDF) separately.";
 "view.declinationmidpointsview.label.north"          = "N";
 "view.declinationmidpointsview.label.south"          = "S";
 "view.declinationmidpointsview.col.factor1"          = "F1";
@@ -63,3 +64,7 @@
 "view.declinationmidpointsview.col.occdecl"          = "Occ Decl";
 "view.declinationmidpointsview.col.orb"              = "Orb";
 "view.declinationmidpointsview.col.exactness"        = "Exactness";
+
+/* Export buttons (equivalents and midpoints) */
+"view.declinations.export.image" = "Export image";
+"view.declinations.export.list"  = "Export list";

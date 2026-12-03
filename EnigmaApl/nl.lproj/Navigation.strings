@@ -3,6 +3,7 @@
 "view.navigation.sidebar.title"            = "Navigatie";
 "view.navigation.sidebar.modes"            = "Werkmodi";
 "view.navigation.menu.activate"            = "Activeer %@";
+"view.navigation.menu.newchart"            = "Nieuw";
 "view.navigation.menu.display"             = "Weergave";
 "view.navigation.menu.switchtocolor"       = "Naar kleur";
 "view.navigation.menu.switchtoblackwhite"  = "Naar zwart-wit";

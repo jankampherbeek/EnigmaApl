@@ -567,15 +567,15 @@ struct ResearchProjectConfigScreen: View {
             VStack(alignment: .leading, spacing: 4) {
                 switch draft.inquiry {
                 case .harmonics:
-                    Text("\(orbConfig.harmonicOrb.formatted(.number.precision(.fractionLength(2))))°")
+                    Text("\(DecimalFormat.fixed(orbConfig.harmonicOrb, 2))°")
                 case .midpoints:
-                    Text(t(ResearchProjectsKeys.configDial360) + ": \(orbConfig.midpoint360DialOrb.formatted(.number.precision(.fractionLength(2))))°")
-                    Text(t(ResearchProjectsKeys.configDial90)  + ": \(orbConfig.midpoint90DialOrb.formatted(.number.precision(.fractionLength(2))))°")
-                    Text(t(ResearchProjectsKeys.configDial45)  + ": \(orbConfig.midpoint45DialOrb.formatted(.number.precision(.fractionLength(2))))°")
+                    Text(t(ResearchProjectsKeys.configDial360) + ": \(DecimalFormat.fixed(orbConfig.midpoint360DialOrb, 2))°")
+                    Text(t(ResearchProjectsKeys.configDial90)  + ": \(DecimalFormat.fixed(orbConfig.midpoint90DialOrb, 2))°")
+                    Text(t(ResearchProjectsKeys.configDial45)  + ": \(DecimalFormat.fixed(orbConfig.midpoint45DialOrb, 2))°")
                 case .declMidpoints:
-                    Text("\(orbConfig.declinationMidpointOrb.formatted(.number.precision(.fractionLength(2))))°")
+                    Text("\(DecimalFormat.fixed(orbConfig.declinationMidpointOrb, 2))°")
                 case .parallels:
-                    Text("\(orbConfig.parallelOrb.formatted(.number.precision(.fractionLength(2))))°")
+                    Text("\(DecimalFormat.fixed(orbConfig.parallelOrb, 2))°")
                 default:
                     EmptyView()
                 }
@@ -2382,7 +2382,7 @@ private struct OobResultView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(String(format: t(ResearchProjectsKeys.resultObliquity), locale: .current, result.obliquity))
+            Text(String(format: t(ResearchProjectsKeys.resultObliquity), DecimalFormat.fixed(result.obliquity, 5)))
                 .font(.caption)
                 .foregroundStyle(.secondary)
             oobTable(title: t(ResearchProjectsKeys.resultColumnData), isData: true)
@@ -2423,11 +2423,11 @@ private struct OobResultView: View {
 /// Formats a control-group count. When divisor > 1 the value is scaled down
 /// to match the size of the data group, and shown with one decimal place.
 private func controlText(_ count: Int, divisor: Int) -> String {
-    divisor > 1 ? (Double(count) / Double(divisor)).formatted(.number.precision(.fractionLength(1))) : "\(count)"
+    divisor > 1 ? DecimalFormat.fixed(Double(count) / Double(divisor), 1) : "\(count)"
 }
 
 private func formatAngle(_ angle: Double) -> String {
-    "\(angle.formatted(.number.precision(.significantDigits(1...5))))°"
+    "\(DecimalFormat.significant(angle, digits: 5))°"
 }
 
 @ViewBuilder

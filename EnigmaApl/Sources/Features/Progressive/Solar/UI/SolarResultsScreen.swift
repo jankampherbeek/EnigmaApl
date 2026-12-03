@@ -249,7 +249,7 @@ struct SolarResultsScreen: View {
                     Text(GlyphSelector.getGlyphForSign(sign))
                         .font(.custom("EnigmaAstrology3", size: 14))
                 } else {
-                    Text(String(format: "%.4f°", position.longitude))
+                    Text(DecimalFormat.fixed(position.longitude, 4) + "°")
                 }
             }
             .frame(width: longitudeW, alignment: .trailing)
@@ -351,7 +351,7 @@ struct SolarResultsScreen: View {
             LabeledContent(t(SolarReturnKeys.detailsSolarDate), value: solarReturnModel.solarDateText)
 
             if let jd = solarReturnModel.solarJd {
-                LabeledContent(t(SolarReturnKeys.detailsSolarJd), value: String(format: "%.6f", jd))
+                LabeledContent(t(SolarReturnKeys.detailsSolarJd), value: DecimalFormat.fixed(jd, 6))
             }
 
             let geoLong = solarReturnModel.geoLong

@@ -322,7 +322,7 @@ private struct EphemerisTableView: View {
                     Text(dms)
                 }
             } else if model.selectedCoordinate == .distance {
-                Text(String(format: "%.5f", value))
+                Text(DecimalFormat.fixed(value, 5))
             } else {
                 Text(PositionInDegreesConversion.DoubleToDms(value))
             }
@@ -572,10 +572,10 @@ private struct EphemerisGraphView: View {
             }
             .chartYScale(domain: chartYDomain)
             .chartYAxis {
-                AxisMarks(values: .stride(by: yAxisStride)) { _ in
+                AxisMarks(values: .stride(by: yAxisStride)) { value in
                     AxisGridLine()
                     AxisTick()
-                    AxisValueLabel()
+                    AxisValueLabel { if let v = value.as(Double.self) { Text(DecimalFormat.trimmed(v, maxDecimals: 4)) } }
                 }
             }
             .chartOverlay { proxy in
@@ -709,8 +709,9 @@ private struct EphemerisGraphView: View {
             }
             .chartYScale(domain: yDom)
             .chartYAxis {
-                AxisMarks(values: .stride(by: stride)) { _ in
-                    AxisGridLine(); AxisTick(); AxisValueLabel()
+                AxisMarks(values: .stride(by: stride)) { value in
+                    AxisGridLine(); AxisTick()
+                    AxisValueLabel { if let v = value.as(Double.self) { Text(DecimalFormat.trimmed(v, maxDecimals: 4)) } }
                 }
             }
             .chartOverlay { proxy in
@@ -824,7 +825,7 @@ private struct EphemerisTablePrintContent: View {
                     Text(dms)
                 }
             } else if coordinate == .distance {
-                Text(String(format: "%.5f", value))
+                Text(DecimalFormat.fixed(value, 5))
             } else {
                 Text(PositionInDegreesConversion.DoubleToDms(value))
             }

@@ -14,6 +14,7 @@ struct DeclinationMidpointsView: View {
 
     @State private var blackWhite    = false
     @State private var showHelp      = false
+    @State private var showExport    = false
 
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "Declinations", bundle: .main, comment: "")
@@ -84,11 +85,25 @@ struct DeclinationMidpointsView: View {
                 Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
             .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            Button { showExport = true } label: {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .help(t(DeclinationsKeys.exportImage))
+            .accessibilityLabel(t(DeclinationsKeys.exportImage))
+            Button { exportList() } label: {
+                Image(systemName: "list.bullet.rectangle")
+            }
+            .disabled(occupiedMidpoints.isEmpty)
+            .help(t(DeclinationsKeys.exportList))
+            .accessibilityLabel(t(DeclinationsKeys.exportList))
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
             .accessibilityLabel("Help")
             FactsheetButton(baseName: "declinations")
+        }
+        .sheet(isPresented: $showExport) {
+            WheelExportSheet(wheelView: exportArcCanvas)
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
@@ -125,6 +140,49 @@ struct DeclinationMidpointsView: View {
                 orbConfig: orbConfig
             )
         }
+    }
+
+    /// The arc diagram without the interactive overlay, for the image export.
+    private var exportArcCanvas: some View {
+        DeclMidpointsArcCanvas(
+            items:      arcItems,
+            northLabel: t(DeclinationsKeys.decMidpointsNorth),
+            southLabel: t(DeclinationsKeys.decMidpointsSouth),
+            theme:      blackWhite ? .blackWhite : .color
+        )
+    }
+
+    // MARK: - List export
+
+    @MainActor
+    private func exportList() {
+        let columns = [
+            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColF1),        width: 28, alignment: .center),
+            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColF2),        width: 28, alignment: .center),
+            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColMidpoint),  width: 90, alignment: .trailing),
+            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColOccupant),  width: 28, alignment: .center),
+            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColOccDecl),   width: 90, alignment: .trailing),
+            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColOrb),       width: 90, alignment: .trailing),
+            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColExactness), width: 90, alignment: .trailing)
+        ]
+        let rows: [[DeclListCell]] = occupiedMidpoints.map { item in
+            [
+                .glyph(GlyphSelector.getGlyphForFactor(item.midpoint.factor1)),
+                .glyph(GlyphSelector.getGlyphForFactor(item.midpoint.factor2)),
+                DeclListCell(PositionInDegreesConversion.DoubleToDms(item.midpoint.position)),
+                .glyph(GlyphSelector.getGlyphForFactor(item.occupyingFactor)),
+                DeclListCell(PositionInDegreesConversion.DoubleToDms(item.occupyingPosition)),
+                DeclListCell(orbText(item.actualOrb)),
+                DeclListCell(DecimalFormat.fixed(item.exactness, 2) + "%")
+            ]
+        }
+        DeclinationsListExport.exportPDF(
+            title:     t(DeclinationsKeys.decMidpointsTitle),
+            chartName: chartSession.selected?.name ?? "",
+            columns:   columns,
+            rows:      rows,
+            filename:  "Declination midpoints.pdf"
+        )
     }
 
     // MARK: - Midpoints table
@@ -209,7 +267,7 @@ struct DeclinationMidpointsView: View {
                 .frame(width: 90, alignment: .trailing)
                 .foregroundStyle(.secondary)
 
-            Text(String(format: "%.2f%%", item.exactness))
+            Text(DecimalFormat.fixed(item.exactness, 2) + "%")
                 .frame(width: 90, alignment: .trailing)
                 .foregroundStyle(.secondary)
         }

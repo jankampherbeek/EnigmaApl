@@ -33,10 +33,11 @@
 // DeclinationLongEquivalentsView
 "view.declinationlongequivalentsview.title"          = "Längengrad-Äquivalente";
 "view.declinationlongequivalentsview.nodata"         = "Keine Längengrad-Äquivalente verfügbar.";
-"view.declinationlongequivalentsview.help"           = "Hier sehen Sie das Längengrad-Äquivalent für jeden Faktor. Dies ist die Position auf der Ekliptik, die der Deklination entspricht, als hätte der Faktor keine Breite. Die Horoskopzeichnung verwendet diese Stellungen und die Tabelle zeigt die genauen Werte neben den üblichen Radix-Positionen.";
+"view.declinationlongequivalentsview.help"           = "Hier sehen Sie das Längengrad-Äquivalent für jeden Faktor. Dies ist die Position auf der Ekliptik, die der Deklination entspricht, als hätte der Faktor keine Breite. Die Horoskopzeichnung verwendet diese Stellungen und die Tabelle zeigt die genauen Werte neben den üblichen Radix-Positionen. Für Faktoren außerhalb der Grenzen (OOB) wird die Deklination zuerst an der maximalen Deklination der Sonne zurückgespiegelt; diese Ko-Deklination steht in einer eigenen Spalte und ist die Grundlage für das Äquivalent. Mit den Export-Schaltflächen exportieren Sie das Bild (PNG oder PDF) und die Liste (PDF) getrennt.";
 "view.declinationlongequivalentsview.col.factor"     = "Faktor";
 "view.declinationlongequivalentsview.col.longitude"  = "Längengrad";
 "view.declinationlongequivalentsview.col.equivalent" = "Äquivalent";
+"view.declinationlongequivalentsview.col.codeclination" = "Ko-Deklination";
 
 // DeclinationDiagramView
 "view.declinationdiagramview.title"                  = "Deklinationsdiagramm";
@@ -51,7 +52,7 @@
 // DeclinationMidpointsView
 "view.declinationmidpointsview.title"                = "Deklinations-Halbsummen";
 "view.declinationmidpointsview.nodata"               = "Keine besetzten Deklinations-Halbsummen gefunden.";
-"view.declinationmidpointsview.help"                 = "Dieser Bildschirm zeigt die Halbsummen in der Deklination, sowohl grafisch als auch in einer Tabelle. In der Abbildung können Sie die Maus über das Symbol eines Faktors bewegen, um die gebildeten Halbsummen zu sehen. Ein Klick fixiert die Linien; ein weiterer Klick lässt sie verschwinden.\n\nDie Tabelle zeigt zwei Faktoren, die eine Halbsumme bilden, die Stellung der Halbsumme, den Faktor auf der Halbsumme und seine Stellung, den Orb und schließlich die Exaktheit dieses Orbs.";
+"view.declinationmidpointsview.help"                 = "Dieser Bildschirm zeigt die Halbsummen in der Deklination, sowohl grafisch als auch in einer Tabelle. In der Abbildung können Sie die Maus über das Symbol eines Faktors bewegen, um die gebildeten Halbsummen zu sehen. Ein Klick fixiert die Linien; ein weiterer Klick lässt sie verschwinden.\n\nDie Tabelle zeigt zwei Faktoren, die eine Halbsumme bilden, die Stellung der Halbsumme, den Faktor auf der Halbsumme und seine Stellung, den Orb und schließlich die Exaktheit dieses Orbs. Mit den Export-Schaltflächen exportieren Sie das Bild (PNG oder PDF) und die Liste (PDF) getrennt.";
 "view.declinationmidpointsview.label.north"          = "N";
 "view.declinationmidpointsview.label.south"          = "S";
 "view.declinationmidpointsview.col.factor1"          = "F1";
@@ -63,3 +64,7 @@
 "view.declinationmidpointsview.col.occdecl"          = "Bes Dekl";
 "view.declinationmidpointsview.col.orb"              = "Orb";
 "view.declinationmidpointsview.col.exactness"        = "Exaktheit";
+
+/* Export buttons (equivalents and midpoints) */
+"view.declinations.export.image" = "Bild exportieren";
+"view.declinations.export.list"  = "Liste exportieren";

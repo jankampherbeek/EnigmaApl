@@ -33,10 +33,11 @@
 // DeclinationLongEquivalentsView
 "view.declinationlongequivalentsview.title"          = "Équivalents en longitude";
 "view.declinationlongequivalentsview.nodata"         = "Aucun équivalent en longitude disponible.";
-"view.declinationlongequivalentsview.help"           = "Ici vous voyez l'équivalent en longitude pour chaque facteur. C'est la position sur l'écliptique qui correspond à la déclinaison comme si le facteur n'avait pas de latitude. Le thème astrologique utilise ces positions et le tableau indique les valeurs exactes en regard des positions radix habituelles.";
+"view.declinationlongequivalentsview.help"           = "Ici vous voyez l'équivalent en longitude pour chaque facteur. C'est la position sur l'écliptique qui correspond à la déclinaison comme si le facteur n'avait pas de latitude. Le thème astrologique utilise ces positions et le tableau indique les valeurs exactes en regard des positions radix habituelles. Pour les facteurs hors limites (OOB), la déclinaison est d'abord réfléchie par rapport à la déclinaison maximale du Soleil ; cette co-déclinaison figure dans une colonne séparée et sert de base à l'équivalent. Les boutons d'exportation exportent séparément l'image (PNG ou PDF) et la liste (PDF).";
 "view.declinationlongequivalentsview.col.factor"     = "Facteur";
 "view.declinationlongequivalentsview.col.longitude"  = "Longitude";
 "view.declinationlongequivalentsview.col.equivalent" = "Équivalent";
+"view.declinationlongequivalentsview.col.codeclination" = "Co-déclinaison";
 
 // DeclinationDiagramView
 "view.declinationdiagramview.title"                  = "Diagramme des déclinaisons";
@@ -51,7 +52,7 @@
 // DeclinationMidpointsView
 "view.declinationmidpointsview.title"                = "Mi-points de déclinaison";
 "view.declinationmidpointsview.nodata"               = "Aucun mi-point de déclinaison occupé trouvé.";
-"view.declinationmidpointsview.help"                 = "Cet écran affiche les mi-points en déclinaison, à la fois sous forme graphique et dans un tableau. Dans la figure, vous pouvez déplacer la souris sur le symbole d'un facteur pour voir les mi-points qu'il forme. Un clic fixe les lignes en place ; un second clic les fait disparaître.\n\nLe tableau montre deux facteurs formant un mi-point, la position du mi-point, le facteur occupant ce mi-point et sa position, l'orbe et enfin l'exactitude de cet orbe.";
+"view.declinationmidpointsview.help"                 = "Cet écran affiche les mi-points en déclinaison, à la fois sous forme graphique et dans un tableau. Dans la figure, vous pouvez déplacer la souris sur le symbole d'un facteur pour voir les mi-points qu'il forme. Un clic fixe les lignes en place ; un second clic les fait disparaître.\n\nLe tableau montre deux facteurs formant un mi-point, la position du mi-point, le facteur occupant ce mi-point et sa position, l'orbe et enfin l'exactitude de cet orbe. Les boutons d'exportation exportent séparément l'image (PNG ou PDF) et la liste (PDF).";
 "view.declinationmidpointsview.label.north"          = "N";
 "view.declinationmidpointsview.label.south"          = "S";
 "view.declinationmidpointsview.col.factor1"          = "F1";
@@ -63,3 +64,7 @@
 "view.declinationmidpointsview.col.occdecl"          = "Décl occ";
 "view.declinationmidpointsview.col.orb"              = "Orbe";
 "view.declinationmidpointsview.col.exactness"        = "Exactitude";
+
+/* Export buttons (equivalents and midpoints) */
+"view.declinations.export.image" = "Exporter l'image";
+"view.declinations.export.list"  = "Exporter la liste";

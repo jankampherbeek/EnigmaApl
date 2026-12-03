@@ -241,7 +241,7 @@ struct CyclesChartView: View {
                             HStack(spacing: 0) {
                                 Text(jdToDateString(row.julianDay))
                                     .frame(width: dateColWidth, alignment: .leading)
-                                Text(String(format: "%.4f", row.julianDay))
+                                Text(DecimalFormat.fixed(row.julianDay, 4))
                                     .frame(width: jdColWidth, alignment: .leading)
                                 ForEach(row.values.indices, id: \.self) { i in
                                     Text(formatValue(row.values[i]))
@@ -263,7 +263,7 @@ struct CyclesChartView: View {
         let headers = ([ac(AstroCyclesKeys.chartDate), ac(AstroCyclesKeys.positionsJulianDay)] + columnHeaders)
             .map { csvEscape($0) }.joined(separator: ",")
         let dataLines = positionRows.map { row in
-            ([jdToDateString(row.julianDay), String(format: "%.4f", row.julianDay)]
+            ([jdToDateString(row.julianDay), DecimalFormat.fixed(row.julianDay, 4)]
                 + row.values.map { formatValue($0) })
                 .map { csvEscape($0) }.joined(separator: ",")
         }
@@ -276,7 +276,7 @@ struct CyclesChartView: View {
     }
 
     private func formatValue(_ value: Double) -> String {
-        showDms ? PositionInDegreesConversion.DoubleToDms(value) : String(format: "%.4f", value)
+        showDms ? PositionInDegreesConversion.DoubleToDms(value) : DecimalFormat.fixed(value, 4)
     }
 
     private static let tableDateFormatter: DateFormatter = {
@@ -532,6 +532,13 @@ struct CyclesChartView: View {
             }
         }
         .chartYAxisLabel(ac(AstroCyclesKeys.chartYDifference))
+        .chartYAxis {
+            AxisMarks { value in
+                AxisGridLine()
+                AxisTick()
+                AxisValueLabel { if let v = value.as(Double.self) { Text(DecimalFormat.trimmed(v, maxDecimals: 4)) } }
+            }
+        }
         .chartLegend(.visible)
         .chartXAxis { xAxisContent(stride: xAxisStrideDays) }
         .chartPlotStyle { $0.padding(.bottom, 80) })

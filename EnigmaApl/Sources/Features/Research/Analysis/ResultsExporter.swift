@@ -78,7 +78,7 @@ nonisolated struct ResultsExporter {
     /// Formats a control-group integer count.
     /// When divisor > 1, divides and shows one decimal place; otherwise plain integer.
     private func ctrl(_ count: Int, divisor: Int) -> String {
-        divisor > 1 ? (Double(count) / Double(divisor)).formatted(.number.precision(.fractionLength(1))) : "\(count)"
+        divisor > 1 ? DecimalFormat.fixed(Double(count) / Double(divisor), 1) : "\(count)"
     }
 
     // MARK: - Factors in Signs
@@ -219,7 +219,7 @@ nonisolated struct ResultsExporter {
                 .map { isData ? $0.dataCount : $0.controlCount } ?? 0
         }
 
-        let angleHeaders = angles.map { "\($0.formatted(.number.precision(.significantDigits(1...5))))°" }.joined(separator: ";")
+        let angleHeaders = angles.map { "\(DecimalFormat.significant($0, digits: 5))°" }.joined(separator: ";")
         let colHeader = "\(t(ResearchProjectsKeys.csvFactor1));\(t(ResearchProjectsKeys.csvFactor2));\(angleHeaders);\(lblTotal)"
 
         for (sectionLabel, isData) in [(lblData, true), (lblControl, false)] {
@@ -475,7 +475,7 @@ nonisolated struct ResultsExporter {
     /// ```
     private func buildOobCsv(_ result: OobResult, divisor: Int) -> String {
         var lines: [String] = []
-        lines.append("\(t(ResearchProjectsKeys.csvObliquity));\(result.obliquity.formatted(.number.precision(.fractionLength(4))))")
+        lines.append("\(t(ResearchProjectsKeys.csvObliquity));\(DecimalFormat.fixed(result.obliquity, 5))")
         lines.append("")
         let colHeader = "\(t(ResearchProjectsKeys.csvFactor));\(t(ResearchProjectsKeys.csvCount))"
 

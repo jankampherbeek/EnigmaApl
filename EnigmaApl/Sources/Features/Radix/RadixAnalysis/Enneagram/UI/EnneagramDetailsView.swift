@@ -93,7 +93,7 @@ struct EnneagramDetailsView: View {
                 .frame(width: inSignsW, alignment: .center)
                 .foregroundStyle(.secondary)
             ForEach(0..<min(9, line.typeValues.count), id: \.self) { i in
-                Text(String(format: "%.2f", line.typeValues[i]))
+                Text(DecimalFormat.fixed(line.typeValues[i], 2))
                     .frame(width: typeW, alignment: .trailing)
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(.secondary)

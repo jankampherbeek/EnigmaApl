@@ -21,6 +21,7 @@ struct DeclinationLongEquivalentsView: View {
     // Column widths
     private let glyphW: CGFloat = 28
     private let longW:  CGFloat = 130
+    private let declW:  CGFloat = 110
 
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "Declinations", bundle: .main, comment: "")
@@ -227,7 +228,14 @@ struct DeclinationLongEquivalentsView: View {
             Button { showExport = true } label: {
                 Image(systemName: "square.and.arrow.up")
             }
-            .accessibilityLabel("Export")
+            .help(t(DeclinationsKeys.exportImage))
+            .accessibilityLabel(t(DeclinationsKeys.exportImage))
+            Button { exportList() } label: {
+                Image(systemName: "list.bullet.rectangle")
+            }
+            .disabled(equivalents.isEmpty)
+            .help(t(DeclinationsKeys.exportList))
+            .accessibilityLabel(t(DeclinationsKeys.exportList))
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
@@ -312,6 +320,8 @@ struct DeclinationLongEquivalentsView: View {
                         .frame(width: longW, alignment: .trailing)
                     Text(t(DeclinationsKeys.equivalentsColEquiv))
                         .frame(width: longW, alignment: .trailing)
+                    Text(t(DeclinationsKeys.equivalentsColCoDecl))
+                        .frame(width: declW, alignment: .trailing)
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
@@ -341,10 +351,51 @@ struct DeclinationLongEquivalentsView: View {
 
             longitudeText(result.longitudeEquivalent)
                 .frame(width: longW, alignment: .trailing)
+
+            Text(result.coDeclination.map { PositionInDegreesConversion.DoubleToDms($0) } ?? "")
+                .frame(width: declW, alignment: .trailing)
+                .monospacedDigit()
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 4)
         .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
+    }
+
+    // MARK: - List export
+
+    @MainActor
+    private func exportList() {
+        let columns = [
+            DeclListColumn(header: t(DeclinationsKeys.equivalentsColFactor), width: glyphW, alignment: .center),
+            DeclListColumn(header: t(DeclinationsKeys.equivalentsColLong),   width: longW,  alignment: .trailing),
+            DeclListColumn(header: t(DeclinationsKeys.equivalentsColEquiv),  width: longW,  alignment: .trailing),
+            DeclListColumn(header: t(DeclinationsKeys.equivalentsColCoDecl), width: declW,  alignment: .trailing)
+        ]
+        let rows: [[DeclListCell]] = equivalents.map { result in
+            let originalLong = chartSession.selectedChart
+                .flatMap { DeclMidpointsCalculator.longAndDeclination(for: result.factor, in: $0)?.0 } ?? 0
+            return [
+                .glyph(GlyphSelector.getGlyphForFactor(result.factor)),
+                longitudeCell(originalLong),
+                longitudeCell(result.longitudeEquivalent),
+                DeclListCell(result.coDeclination.map { PositionInDegreesConversion.DoubleToDms($0) } ?? "")
+            ]
+        }
+        DeclinationsListExport.exportPDF(
+            title:     t(DeclinationsKeys.equivalentsTitle),
+            chartName: chartSession.selected?.name ?? "",
+            columns:   columns,
+            rows:      rows,
+            filename:  "Longitude equivalents.pdf"
+        )
+    }
+
+    private func longitudeCell(_ longitude: Double) -> DeclListCell {
+        let (dmsString, sign, success) = PositionInDegreesConversion.DoubleToDmsSign(longitude)
+        if success, let sign {
+            return DeclListCell(dmsString, glyph: GlyphSelector.getGlyphForSign(sign))
+        }
+        return DeclListCell(PositionInDegreesConversion.DoubleToDms(longitude))
     }
 
     // MARK: - Helpers

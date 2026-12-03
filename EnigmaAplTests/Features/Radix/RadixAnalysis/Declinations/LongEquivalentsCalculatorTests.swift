@@ -172,6 +172,35 @@ struct LongEquivalentsCalculatorTests {
         #expect(result[0].isOutOfBounds == true)
     }
 
+    @Test("LongEquivalentsCalculator: OOB north factor has reflected co-declination")
+    func testOobNorthCoDeclination() {
+        // Jupiter: decl=30°, co-declination = obliquity − (30 − obliquity) ≈ 16.8734°
+        let chart  = makeChart(factors: [(.jupiter, 60.0, 30.0)], obliquity: obliquity)
+        let config = makeConfig(factors: [.jupiter])
+        let result = LongEquivalentsCalculator.equivalents(chart: chart, factorConfig: config)
+        let expected = obliquity - (30.0 - obliquity)
+        #expect(result[0].coDeclination != nil)
+        #expect(abs((result[0].coDeclination ?? 0) - expected) < delta)
+    }
+
+    @Test("LongEquivalentsCalculator: OOB south factor has negative co-declination")
+    func testOobSouthCoDeclination() {
+        // Mercury: decl=−30°, co-declination = −(obliquity − (30 − obliquity)) ≈ −16.8734°
+        let chart  = makeChart(factors: [(.mercury, 300.0, -30.0)], obliquity: obliquity)
+        let config = makeConfig(factors: [.mercury])
+        let result = LongEquivalentsCalculator.equivalents(chart: chart, factorConfig: config)
+        let expected = -(obliquity - (30.0 - obliquity))
+        #expect(abs((result[0].coDeclination ?? 0) - expected) < delta)
+    }
+
+    @Test("LongEquivalentsCalculator: factor within bounds has no co-declination")
+    func testInBoundsHasNoCoDeclination() {
+        let chart  = makeChart(factors: [(.sun, 5.0, 10.0)], obliquity: obliquity)
+        let config = makeConfig(factors: [.sun])
+        let result = LongEquivalentsCalculator.equivalents(chart: chart, factorConfig: config)
+        #expect(result[0].coDeclination == nil)
+    }
+
     @Test("LongEquivalentsCalculator: declination exactly at obliquity is not OOB")
     func testExactlyAtObliquityIsNotOob() {
         let chart  = makeChart(factors: [(.sun, 90.0, obliquity)], obliquity: obliquity)

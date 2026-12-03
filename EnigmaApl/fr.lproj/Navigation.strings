@@ -3,6 +3,7 @@
 "view.navigation.sidebar.title"            = "Navigation";
 "view.navigation.sidebar.modes"            = "Modes de travail";
 "view.navigation.menu.activate"            = "Activer %@";
+"view.navigation.menu.newchart"            = "Nouveau";
 "view.navigation.menu.display"             = "Affichage";
 "view.navigation.menu.switchtocolor"       = "Passer en couleur";
 "view.navigation.menu.switchtoblackwhite"  = "Passer en noir et blanc";

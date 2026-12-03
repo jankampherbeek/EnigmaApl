@@ -191,7 +191,7 @@ struct SecondaryResults: View {
                     Text(GlyphSelector.getGlyphForSign(sign))
                         .font(.custom("EnigmaAstrology3", size: 14))
                 } else {
-                    Text(String(format: "%.4f°", position.longitude))
+                    Text(DecimalFormat.fixed(position.longitude, 4) + "°")
                 }
             }
             .frame(width: longitudeWidth, alignment: .trailing)

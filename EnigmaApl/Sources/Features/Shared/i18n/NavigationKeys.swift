@@ -9,6 +9,7 @@ nonisolated struct NavigationKeys {
     static let sidebarTitle           = "view.navigation.sidebar.title"
     static let sidebarModes           = "view.navigation.sidebar.modes"
     static let menuActivate           = "view.navigation.menu.activate"
+    static let menuNewChart           = "view.navigation.menu.newchart"
     static let menuDisplay            = "view.navigation.menu.display"
     static let menuSwitchToColor      = "view.navigation.menu.switchtocolor"
     static let menuSwitchToBlackWhite = "view.navigation.menu.switchtoblackwhite"

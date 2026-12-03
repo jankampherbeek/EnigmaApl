@@ -11,7 +11,7 @@ final class RadixOverviewModel: ObservableObject {
 
     /// Formats a Julian Day number for display.
     func formattedJulianDay(_ julianDay: Double) -> String {
-        String(format: "%.4f", julianDay)
+        DecimalFormat.fixed(julianDay, 4)
     }
 
     /// Finds the stored horoscope a session chart was calculated from.

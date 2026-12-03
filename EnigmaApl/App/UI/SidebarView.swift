@@ -33,7 +33,7 @@ struct SidebarView: View {
             case .radix:
                 Section(le(AppMode.radix.rbKey)) {
                     ForEach(Self.radixItems) { inspector in
-                        Text(le(inspector.rbKey)).tag(SidebarItem.radix(inspector))
+                        Text(radixItemLabel(inspector)).tag(SidebarItem.radix(inspector))
                     }
                 }
             case .progressive:
@@ -69,7 +69,12 @@ struct SidebarView: View {
         .navigationTitle(nv(NavigationKeys.sidebarTitle))
     }
 
-    private static let radixItems: [RadixInspector] = [.overview, .positions, .analysis, .search]
+    private static let radixItems: [RadixInspector] = [.newChart, .search, .overview, .positions, .analysis]
+
+    /// The menu uses the short label "New" for a new chart; the other items use their own name.
+    private func radixItemLabel(_ inspector: RadixInspector) -> String {
+        inspector == .newChart ? nv(NavigationKeys.menuNewChart) : le(inspector.rbKey)
+    }
 
     // The selected row shows the current location: the sub-item of the active mode,
     // or the mode itself when that mode has no sub-items.

@@ -33,10 +33,11 @@
 // DeclinationLongEquivalentsView
 "view.declinationlongequivalentsview.title"          = "Lengtegraad-equivalenten";
 "view.declinationlongequivalentsview.nodata"         = "Geen lengtegraad-equivalenten beschikbaar.";
-"view.declinationlongequivalentsview.help"           = "Hier zie je het lengtegraad-equivalent voor elke factor. Dat is de positie op de ecliptica die overeenkomt met de declinatie als de factor geen breedte zou hebben. De horoscooptekening gebruikt deze standen en de tabel geeft de exacte waarden, naast de gebruikelijke radix posities.";
+"view.declinationlongequivalentsview.help"           = "Hier zie je het lengtegraad-equivalent voor elke factor. Dat is de positie op de ecliptica die overeenkomt met de declinatie als de factor geen breedte zou hebben. De horoscooptekening gebruikt deze standen en de tabel geeft de exacte waarden, naast de gebruikelijke radix posities. Voor factoren die buiten de grenzen (OOB) staan wordt de declinatie eerst teruggespiegeld ten opzichte van de maximale declinatie van de Zon; deze co-declinatie staat in een aparte kolom en is de basis voor het equivalent. Met de exportknoppen exporteer je de afbeelding (PNG of PDF) en de lijst (PDF) afzonderlijk.";
 "view.declinationlongequivalentsview.col.factor"     = "Factor";
 "view.declinationlongequivalentsview.col.longitude"  = "Lengtegraad";
 "view.declinationlongequivalentsview.col.equivalent" = "Equivalent";
+"view.declinationlongequivalentsview.col.codeclination" = "Co-declinatie";
 
 // DeclinationDiagramView
 "view.declinationdiagramview.title"                  = "Declinatiediagram";
@@ -51,7 +52,7 @@
 // DeclinationMidpointsView
 "view.declinationmidpointsview.title"                = "Declinatie-middelpunten";
 "view.declinationmidpointsview.nodata"               = "Geen bezette declinatie-middelpunten gevonden.";
-"view.declinationmidpointsview.help"                 = "In dit scherm zie je de middelpunten in declinatie, zowel in een grafische weergave als in een tabel. In de figuur kun je met de muis over het symbool voor een factor bewegen om de gevormde middelpunten te zien. Door te klikken zet je de lijnen vast, nog een keer klikken en ze verdwijnen.\n\nDe tabel toont twee factoren die een middelpunt vormen, de lengte van het middelpunt, de factor die op het middelpunt staat en de lengte van die factor, de orb en ten slotte de exactheid van die orb.";
+"view.declinationmidpointsview.help"                 = "In dit scherm zie je de middelpunten in declinatie, zowel in een grafische weergave als in een tabel. In de figuur kun je met de muis over het symbool voor een factor bewegen om de gevormde middelpunten te zien. Door te klikken zet je de lijnen vast, nog een keer klikken en ze verdwijnen.\n\nDe tabel toont twee factoren die een middelpunt vormen, de lengte van het middelpunt, de factor die op het middelpunt staat en de lengte van die factor, de orb en ten slotte de exactheid van die orb. Met de exportknoppen exporteer je de afbeelding (PNG of PDF) en de lijst (PDF) afzonderlijk.";
 "view.declinationmidpointsview.label.north"          = "N";
 "view.declinationmidpointsview.label.south"          = "Z";
 "view.declinationmidpointsview.col.factor1"          = "F1";
@@ -63,3 +64,7 @@
 "view.declinationmidpointsview.col.occdecl"          = "Bez decl";
 "view.declinationmidpointsview.col.orb"              = "Orb";
 "view.declinationmidpointsview.col.exactness"        = "Exactheid";
+
+/* Export buttons (equivalents and midpoints) */
+"view.declinations.export.image" = "Afbeelding exporteren";
+"view.declinations.export.list"  = "Lijst exporteren";

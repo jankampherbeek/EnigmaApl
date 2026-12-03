@@ -248,7 +248,7 @@ struct ZodiacDivisionsResultsView: View {
 
             return ZodiacDivisionRow(
                 factorGlyph:   GlyphSelector.getGlyphForFactor(factor),
-                positionDms:   valid ? dms : String(format: "%.4f°", longitude),
+                positionDms:   valid ? dms : DecimalFormat.fixed(longitude, 4) + "°",
                 positionSign:  valid ? posSign : nil,
                 signGlyph:     model.signGlyph(for: signIdx),
                 decanGlyph:    model.decanGlyph(for: decanIdx),
