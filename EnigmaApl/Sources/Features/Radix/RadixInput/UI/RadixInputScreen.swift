@@ -260,7 +260,7 @@ struct RadixInputScreen: View {
                 .buttonStyle(.plain).focusable(true).focused($focusedHeader, equals: .chartInfo).accessibilityAddTraits(.isHeader)
 
                 if expandedSection == .chartInfo {
-                    ChartInfoSection(chartName: $chartName, chartDescription: $chartDescription, source: $source, roddenRating: $roddenRating, chartInfoSubmitted: $chartInfoSubmitted).padding(.top, 4)
+                    ChartInfoSection(chartName: $chartName, chartDescription: $chartDescription, source: $source, roddenRating: $roddenRating, chartInfoSubmitted: $chartInfoSubmitted, focusFirstField: true).padding(.top, 4)
                 }
 
                 Button(action: { chartInfoSubmitted = true; if !chartNameIsEmpty { expandedSection = .location } }) {
@@ -273,7 +273,7 @@ struct RadixInputScreen: View {
                 .buttonStyle(.plain).focusable(true).focused($focusedHeader, equals: .location).accessibilityAddTraits(.isHeader).accessibilityHint(chartNameIsEmpty ? ri("view.radixinputscreen.accessibility.requiresname") : "")
 
                 if expandedSection == .location {
-                    LocationSection(locationName: $locationName, latitudeDegrees: $latitudeDegrees, latitudeMinutes: $latitudeMinutes, latitudeSeconds: $latitudeSeconds, longitudeDegrees: $longitudeDegrees, longitudeMinutes: $longitudeMinutes, longitudeSeconds: $longitudeSeconds, latHemi: $latHemi, lonHemi: $lonHemi, offsetHour: $offsetHour, offsetMinute: $offsetMinute, utOffsetDirection: $utOffsetDirection, dstOption: $dstOption, selectedCity: $selectedCity).padding(.top, 4)
+                    LocationSection(locationName: $locationName, latitudeDegrees: $latitudeDegrees, latitudeMinutes: $latitudeMinutes, latitudeSeconds: $latitudeSeconds, longitudeDegrees: $longitudeDegrees, longitudeMinutes: $longitudeMinutes, longitudeSeconds: $longitudeSeconds, latHemi: $latHemi, lonHemi: $lonHemi, offsetHour: $offsetHour, offsetMinute: $offsetMinute, utOffsetDirection: $utOffsetDirection, dstOption: $dstOption, selectedCity: $selectedCity, focusFirstField: true).padding(.top, 4)
                 }
 
                 Button(action: { chartInfoSubmitted = true; if !chartNameIsEmpty { expandedSection = .dateTime } }) {
@@ -286,7 +286,7 @@ struct RadixInputScreen: View {
                 .buttonStyle(.plain).focusable(true).focused($focusedHeader, equals: .dateTime).accessibilityAddTraits(.isHeader).accessibilityHint(chartNameIsEmpty ? ri("view.radixinputscreen.accessibility.requiresname") : "")
 
                 if expandedSection == .dateTime {
-                    DateTimeSection(yearText: $yearText, month: $month, day: $day, hour: $hour, minute: $minute, second: $second, offsetHour: $offsetHour, offsetMinute: $offsetMinute, offsetSecond: $offsetSecond, calendarStyle: $calendarStyle, yearCount: $yearCount, utOffsetDirection: $utOffsetDirection, dstOption: $dstOption, dateValidationResult: dateValidationResult).padding(.top, 4)
+                    DateTimeSection(yearText: $yearText, month: $month, day: $day, hour: $hour, minute: $minute, second: $second, offsetHour: $offsetHour, offsetMinute: $offsetMinute, offsetSecond: $offsetSecond, calendarStyle: $calendarStyle, yearCount: $yearCount, utOffsetDirection: $utOffsetDirection, dstOption: $dstOption, dateValidationResult: dateValidationResult, focusFirstField: true).padding(.top, 4)
                 }
 
                 HStack(spacing: 12) {

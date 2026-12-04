@@ -241,6 +241,8 @@ struct ChartInfoSection: View {
     @Binding var source: String
     @Binding var roddenRating: RoddenRating
     @Binding var chartInfoSubmitted: Bool
+    /// Puts the cursor in the name field when the section appears.
+    var focusFirstField = false
     @FocusState private var nameFieldFocused: Bool
 
     private var nameIsEmpty: Bool {
@@ -258,6 +260,9 @@ struct ChartInfoSection: View {
                     .focused($nameFieldFocused)
                     .onChange(of: nameFieldFocused) { _, focused in
                         if !focused { chartInfoSubmitted = true }
+                    }
+                    .onAppear {
+                        if focusFirstField { DispatchQueue.main.async { nameFieldFocused = true } }
                     }
                 if chartInfoSubmitted && nameIsEmpty {
                     Text(ri("view.radixinputscreen.validation.nameempty"))
@@ -447,8 +452,11 @@ struct LocationSection: View {
     var initialCity: String? = nil
     var selectedCountryName: Binding<String>? = nil
     var onCitySelected: ((LocationCity) -> Void)? = nil
+    /// Puts the cursor in the country field when the section appears.
+    var focusFirstField = false
 
     @StateObject private var searchModel = LocationSearchModel()
+    @FocusState private var countryFieldFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -459,6 +467,7 @@ struct LocationSection: View {
                     .textFieldStyle(.roundedBorder)
                     .frame(maxWidth: .infinity)
                     .adaptiveBorder()
+                    .focused($countryFieldFocused)
                     .onChange(of: searchModel.countryQuery) { _, _ in searchModel.onCountryQueryChanged() }
                     .onAppear {
                         searchModel.setup()
@@ -466,6 +475,7 @@ struct LocationSection: View {
                             searchModel.prePopulate(country: c, city: initialCity)
                             selectedCountryName?.wrappedValue = c
                         }
+                        if focusFirstField { DispatchQueue.main.async { countryFieldFocused = true } }
                     }
             }
             if !searchModel.filteredCountries.isEmpty && !searchModel.countrySelected {
@@ -637,6 +647,9 @@ struct DateTimeSection: View {
     @Binding var dstOption: DSTOption
 
     let dateValidationResult: DateComponentsValidationResult
+    /// Puts the cursor in the year field when the section appears.
+    var focusFirstField = false
+    @FocusState private var yearFieldFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -645,10 +658,15 @@ struct DateTimeSection: View {
                         HStack(spacing: 8) {
                             Text(ri("view.radixinputscreen.year"))
                                 .foregroundStyle(.secondary)
+                            // Same width as the month and day fields (text field plus chevron).
                             TextField("", text: $yearText)
                                 .textFieldStyle(.roundedBorder)
-                                .frame(maxWidth: 100)
+                                .frame(width: 50)
                                 .adaptiveBorder()
+                                .focused($yearFieldFocused)
+                                .onAppear {
+                                    if focusFirstField { DispatchQueue.main.async { yearFieldFocused = true } }
+                                }
 
                             Text(ri("view.radixinputscreen.month"))
                                 .foregroundStyle(.secondary)
