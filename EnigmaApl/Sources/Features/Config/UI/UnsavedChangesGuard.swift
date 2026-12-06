@@ -76,7 +76,8 @@ final class UnsavedChangesGuard: ObservableObject {
 extension View {
     /// Registers the unsaved state of a configuration screen with the `UnsavedChangesGuard`.
     /// When `backTitle` is given, the standard back button is replaced by one that warns
-    /// about unsaved changes before leaving the screen.
+    /// about unsaved changes before leaving the screen. That button is shown in the screen's
+    /// `columnToolbar`, so apply this modifier outside (after) `columnToolbar`.
     func guardsUnsavedChanges(isDirty: Bool, save: @escaping () -> Void, discard: @escaping () -> Void,
                               backTitle: String? = nil) -> some View {
         modifier(UnsavedChangesModifier(isDirty: isDirty, save: save, discard: discard, backTitle: backTitle))
@@ -124,13 +125,9 @@ private struct UnsavedChangesModifier: ViewModifier {
             .onChange(of: isDirty) { register() }
             .onDisappear { unsavedChanges.remove(id) }
             .navigationBarBackButtonHidden(backTitle != nil)
-            .toolbar {
-                if let backTitle {
-                    ToolbarItem(placement: .navigation) {
-                        Button(backTitle) { unsavedChanges.perform(screen: id) { dismiss() } }
-                    }
-                }
-            }
+            .columnBackButton(backTitle.map { title in
+                ColumnBackButton(title: title) { unsavedChanges.perform(screen: id) { dismiss() } }
+            })
     }
 
     private func register() {

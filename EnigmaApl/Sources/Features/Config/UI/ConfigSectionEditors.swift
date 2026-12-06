@@ -96,6 +96,7 @@ struct CalculationConfigEditor: View {
                 Text(t(ConfigEditKeys.calcSlowFooter))
             }
         }
+        .formStyle(.grouped)
         .navigationTitle(sectionEditorTitle(.calculation))
         .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
@@ -187,7 +188,6 @@ struct CalculationConfigHelpView: View {
                             Text(t(ConfigEditKeys.calcHelpLine1))
                             Text(t(ConfigEditKeys.calcHelpLine2))
                             Text(t(ConfigEditKeys.calcHelpLine3))
-                            Text(t(ConfigEditKeys.calcHelpLine4))
                             Text(t(ConfigEditKeys.calcHelpLine5))
                             Text(t(ConfigEditKeys.calcHelpLine6))
                             Text(t(ConfigEditKeys.calcHelpLine7))
@@ -250,6 +250,7 @@ struct DisplayConfigEditor: View {
                 }
             }
         }
+        .formStyle(.grouped)
         .navigationTitle(sectionEditorTitle(.display))
         .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
@@ -402,6 +403,7 @@ struct GlyphsConfigEditor: View {
             }
         }
         .scrollIndicators(.visible)
+        .formStyle(.grouped)
         .navigationTitle(sectionEditorTitle(.glyphs))
         .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
@@ -915,6 +917,7 @@ struct OrbConfigEditor: View {
                        deg: $declinationMidpointDeg, min: $declinationMidpointMin, maxDeg: 10)
             }
         }
+        .formStyle(.grouped)
         .navigationTitle(sectionEditorTitle(.orbs))
         .columnToolbar { saveToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
@@ -951,10 +954,24 @@ struct OrbConfigEditor: View {
             Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
         }
         .help(t(ConfigEditKeys.orbHelpTooltip))
+        Button(t(ConfigEditKeys.orbRestoreDefaults)) { restoreDefaults() }
         if isDirty {
             Button(t(ConfigEditKeys.editSave)) { save() }
             Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
+    }
+
+    /// Puts the default values in the editor; they are stored only after saving.
+    private func restoreDefaults() {
+        let c = OrbConfig()
+        (aspectBaseDeg, aspectBaseMin) = sexagesimalFromDouble(c.aspectBaseOrb)
+        (midpoint360Deg, midpoint360Min) = sexagesimalFromDouble(c.midpoint360DialOrb)
+        (midpoint90Deg,  midpoint90Min)  = sexagesimalFromDouble(c.midpoint90DialOrb)
+        (midpoint45Deg,  midpoint45Min)  = sexagesimalFromDouble(c.midpoint45DialOrb)
+        (harmonicDeg,   harmonicMin)   = sexagesimalFromDouble(c.harmonicOrb)
+        (parallelDeg,   parallelMin)   = sexagesimalFromDouble(c.parallelOrb)
+        (declinationMidpointDeg, declinationMidpointMin) = sexagesimalFromDouble(c.declinationMidpointOrb)
+        markDirtyIfChanged()
     }
 
     private func loadFromConfig() {
@@ -1066,11 +1083,8 @@ struct ProgressionsConfigEditor: View {
             }
         }
         .navigationTitle(sectionEditorTitle(.progressions))
-        .toolbar {
-            ToolbarItem(placement: .navigation) {
-                Button(t(ConfigEditKeys.backToOverview)) { dismiss() }
-            }
-        }
+        .columnToolbar { EmptyView() }
+        .columnBackButton(ColumnBackButton(title: t(ConfigEditKeys.backToOverview)) { dismiss() })
     }
 }
 
@@ -1223,7 +1237,7 @@ struct PrimaryDirectionsEditor: View {
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
-                              backTitle: t(ConfigEditKeys.editBack))
+                              backTitle: t(ConfigEditKeys.progBackToOverview))
         .sheet(isPresented: $showHelp) { PrimaryDirectionsHelpView() }
         .onChange(of: method)   { markDirtyIfChanged() }
         .onChange(of: approach) { markDirtyIfChanged() }
@@ -1236,10 +1250,27 @@ struct PrimaryDirectionsEditor: View {
             Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
         }
         .help(t(ConfigEditKeys.progPrimaryHelpTooltip))
+        Button(t(ConfigEditKeys.progRestoreDefaults)) { restoreDefaults() }
         if isDirty {
             Button(t(ConfigEditKeys.editSave)) { save() }
             Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
+    }
+
+    /// Puts the default values in the editor; they are stored only after saving.
+    private func restoreDefaults() {
+        let c = PrimaryDirectionsConfig()
+        let selProm = Set(c.promissors)
+        let selSig  = Set(c.significators)
+        for f in Factors.selectableCases {
+            promissors[f]    = selProm.contains(f)
+            significators[f] = selSig.contains(f)
+        }
+        (orbDeg, orbMin) = sexagesimalFromDouble(c.orb)
+        method   = c.method
+        approach = c.approach
+        timeKey  = c.timeKey
+        markDirtyIfChanged()
     }
 
     private func loadFromConfig() {
@@ -1375,7 +1406,7 @@ struct TransitsEditor: View {
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
-                              backTitle: t(ConfigEditKeys.editBack))
+                              backTitle: t(ConfigEditKeys.progBackToOverview))
         .sheet(isPresented: $showHelp) { TransitsHelpView() }
     }
 
@@ -1385,10 +1416,20 @@ struct TransitsEditor: View {
             Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
         }
         .help(t(ConfigEditKeys.progTransitsHelpTooltip))
+        Button(t(ConfigEditKeys.progRestoreDefaults)) { restoreDefaults() }
         if isDirty {
             Button(t(ConfigEditKeys.editSave)) { save() }
             Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
+    }
+
+    /// Puts the default values in the editor; they are stored only after saving.
+    private func restoreDefaults() {
+        let c = TransitsConfig()
+        let selected = Set(c.factors)
+        for f in Factors.selectableCases { factors[f] = selected.contains(f) }
+        (orbDeg, orbMin) = sexagesimalFromDouble(c.orb)
+        markDirtyIfChanged()
     }
 
     private func loadFromConfig() {
@@ -1512,7 +1553,7 @@ struct SecondaryDirectionsEditor: View {
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
-                              backTitle: t(ConfigEditKeys.editBack))
+                              backTitle: t(ConfigEditKeys.progBackToOverview))
         .sheet(isPresented: $showHelp) { SecondaryDirectionsHelpView() }
     }
 
@@ -1522,10 +1563,20 @@ struct SecondaryDirectionsEditor: View {
             Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
         }
         .help(t(ConfigEditKeys.progSecondaryHelpTooltip))
+        Button(t(ConfigEditKeys.progRestoreDefaults)) { restoreDefaults() }
         if isDirty {
             Button(t(ConfigEditKeys.editSave)) { save() }
             Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
+    }
+
+    /// Puts the default values in the editor; they are stored only after saving.
+    private func restoreDefaults() {
+        let c = SecondaryDirectionsConfig()
+        let selected = Set(c.factors)
+        for f in Factors.selectableCases { factors[f] = selected.contains(f) }
+        (orbDeg, orbMin) = sexagesimalFromDouble(c.orb)
+        markDirtyIfChanged()
     }
 
     private func loadFromConfig() {
@@ -1656,7 +1707,7 @@ struct SymbolicDirectionsEditor: View {
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
-                              backTitle: t(ConfigEditKeys.editBack))
+                              backTitle: t(ConfigEditKeys.progBackToOverview))
         .sheet(isPresented: $showHelp) { SymbolicDirectionsHelpView() }
         .onChange(of: timeKey) { markDirtyIfChanged() }
     }
@@ -1667,10 +1718,21 @@ struct SymbolicDirectionsEditor: View {
             Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
         }
         .help(t(ConfigEditKeys.progSymbolicHelpTooltip))
+        Button(t(ConfigEditKeys.progRestoreDefaults)) { restoreDefaults() }
         if isDirty {
             Button(t(ConfigEditKeys.editSave)) { save() }
             Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
+    }
+
+    /// Puts the default values in the editor; they are stored only after saving.
+    private func restoreDefaults() {
+        let c = SymbolicDirectionsConfig()
+        let selected = Set(c.factors)
+        for f in Factors.selectableCases { factors[f] = selected.contains(f) }
+        (orbDeg, orbMin) = sexagesimalFromDouble(c.orb)
+        timeKey = c.timeKey
+        markDirtyIfChanged()
     }
 
     private func loadFromConfig() {
@@ -1791,12 +1853,13 @@ struct SolarReturnEditor: View {
                 ProgOrbRow(deg: $orbDeg, min: $orbMin, onChange: markDirtyIfChanged)
             }
         }
+        .formStyle(.grouped)
         .navigationTitle(t(ConfigEditKeys.progNavSolar))
         .columnToolbar { saveToolbar }
         .onAppear { savedSnapshot = snapshot() }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
-                              backTitle: t(ConfigEditKeys.editBack))
+                              backTitle: t(ConfigEditKeys.progBackToOverview))
         .sheet(isPresented: $showHelp) { SolarReturnHelpView() }
         .onChange(of: method)   { markDirtyIfChanged() }
         .onChange(of: location) { markDirtyIfChanged() }
@@ -1808,10 +1871,20 @@ struct SolarReturnEditor: View {
             Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
         }
         .help(t(ConfigEditKeys.progSolarHelpTooltip))
+        Button(t(ConfigEditKeys.progRestoreDefaults)) { restoreDefaults() }
         if isDirty {
             Button(t(ConfigEditKeys.editSave)) { save() }
             Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
+    }
+
+    /// Puts the default values in the editor; they are stored only after saving.
+    private func restoreDefaults() {
+        let c = SolarReturnConfig()
+        (orbDeg, orbMin) = sexagesimalFromDouble(c.orb)
+        method   = c.method
+        location = c.location
+        markDirtyIfChanged()
     }
 
     private func loadFromConfig() {
@@ -1910,13 +1983,13 @@ struct FixStarConfigEditor: View {
     var body: some View {
         List {
             Section {
+                fixStarOrbRow
+                paranTimeOrbRow
                 Toggle(t(ConfigEditKeys.fixstarIncludeGalCenter), isOn: $includeGalacticCenter)
                     .onChange(of: includeGalacticCenter) {
                         if !includeGalacticCenter { isUsed[.galCenter] = false }
                         isDirty = true
                     }
-                fixStarOrbRow
-                paranTimeOrbRow
             }
 
             Section(t(ConfigEditKeys.fixstarSetLabel)) {
@@ -1958,7 +2031,7 @@ struct FixStarConfigEditor: View {
             }
         }
         .navigationTitle(sectionEditorTitle(.fixstars))
-        .toolbar { fixStarToolbar }
+        .columnToolbar { fixStarToolbar }
         .guardsUnsavedChanges(isDirty: isDirty, save: save,
                               discard: { loadFromConfig(); isDirty = false },
                               backTitle: t(ConfigEditKeys.backToOverview))
@@ -2009,22 +2082,16 @@ struct FixStarConfigEditor: View {
 
     // MARK: - Toolbar
 
-    private var fixStarToolbar: some ToolbarContent {
-        Group {
-            ToolbarItem(placement: .primaryAction) {
-                Button { showHelp = true } label: {
-                    Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
-                }
-                .help(t(ConfigEditKeys.fixstarHelpTooltip))
-            }
-            if isDirty {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(t(ConfigEditKeys.editSave)) { save() }
-                }
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
-                }
-            }
+    @ViewBuilder
+    private var fixStarToolbar: some View {
+        Button { showHelp = true } label: {
+            Label(t(ConfigEditKeys.helpTitle), systemImage: "questionmark.circle")
+        }
+        .help(t(ConfigEditKeys.fixstarHelpTooltip))
+        Button(t(ConfigEditKeys.fixstarClearSelection)) { clearSelection() }
+        if isDirty {
+            Button(t(ConfigEditKeys.editSave)) { save() }
+            Button(t(ConfigEditKeys.cancel)) { loadFromConfig(); isDirty = false }
         }
     }
 
@@ -2053,6 +2120,13 @@ struct FixStarConfigEditor: View {
         if !includeGalacticCenter {
             isUsed[.galCenter] = false
         }
+    }
+
+    /// Deselects all stars and switches to a self-defined set; stored only after saving.
+    private func clearSelection() {
+        activeSelection = .selfDefined
+        for star in StarDefinitions.allCases { isUsed[star] = false }
+        markDirtyIfChanged()
     }
 
     private func loadFromConfig() {
@@ -2134,6 +2208,7 @@ struct FixStarConfigHelpView: View {
                             Text(t(ConfigEditKeys.fixstarHelpLine2))
                             Text(t(ConfigEditKeys.fixstarHelpLine3))
                             Text(t(ConfigEditKeys.fixstarHelpLine4))
+                            Text(t(ConfigEditKeys.fixstarHelpLine5))
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }

@@ -8,23 +8,47 @@ import SwiftUI
 // The window toolbar hides buttons that do not fit behind an overflow menu; this bar keeps all buttons visible
 // and continues on a next line when the column is too narrow. The bar stays in place when the content scrolls.
 
+/// A back button that a screen shows in its column bar instead of in the window toolbar,
+/// so it appears in the column of the screen it leaves.
+struct ColumnBackButton {
+    let title: String
+    let action: () -> Void
+}
+
+extension EnvironmentValues {
+    /// Back button for the nearest `columnToolbar`; set with `columnBackButton(_:)`.
+    @Entry var columnBackButton: ColumnBackButton? = nil
+}
+
 extension View {
     /// Shows `content` (buttons, menus, pickers) in a bar at the top of this view.
-    /// The bar is hidden when `content` is empty.
+    /// A back button set with `columnBackButton(_:)` comes first.
+    /// The bar is hidden when there is neither content nor a back button.
     func columnToolbar<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        safeAreaInset(edge: .top, spacing: 0) {
-            ColumnToolbarBar(content: content())
-        }
+        // The back button belongs to this bar only, not to bars further down in this view.
+        environment(\.columnBackButton, nil)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                ColumnToolbarBar(content: content())
+            }
+    }
+
+    /// Shows a back button at the start of the column bar of this view.
+    func columnBackButton(_ button: ColumnBackButton?) -> some View {
+        environment(\.columnBackButton, button)
     }
 }
 
 private struct ColumnToolbarBar<Content: View>: View {
     let content: Content
+    @Environment(\.columnBackButton) private var backButton
 
     var body: some View {
         Group(subviews: content) { items in
-            if !items.isEmpty {
+            if !items.isEmpty || backButton != nil {
                 FlowLayout(spacing: 8, lineSpacing: 6) {
+                    if let backButton {
+                        Button(backButton.title, action: backButton.action)
+                    }
                     ForEach(items) { item in item }
                 }
                 .labelStyle(.iconOnly)

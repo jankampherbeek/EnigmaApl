@@ -32,7 +32,6 @@
 "view.configedit.edit.alert.restoremessage" = "Tous les réglages de « %@ » seront remis à leurs valeurs par défaut. Le nom est conservé.";
 "view.configedit.edit.remove"              = "Supprimer la configuration";
 "view.configedit.edit.standardfooter"      = "La configuration standard ne peut pas être supprimée.";
-"view.configedit.edit.back"                = "Retour";
 "view.configedit.unsaved.title"            = "Modifications non enregistrées";
 "view.configedit.unsaved.message"          = "Vous avez modifié la configuration sans enregistrer. Voulez-vous enregistrer les modifications ?";
 "view.configedit.unsaved.discard"          = "Ignorer";
@@ -63,7 +62,6 @@
 "view.configedit.calc.ayanamsha"             = "Ayanamsha";
 "view.configedit.calc.observerposition"      = "Position de l'observateur";
 "view.configedit.calc.projectiontype"        = "Type de projection";
-"view.configedit.calc.blackmooncorrection"   = "Correction Lune noire";
 "view.configedit.calc.lunarnode"             = "Nœud lunaire";
 "view.configedit.calc.lotstype"              = "Sorts";
 "view.configedit.calc.stationarypercentage"  = "% stationnaire";
@@ -92,6 +90,8 @@
 "view.configedit.factor.restoredefaults" = "Restaurer les valeurs par défaut";
 
 // Navigation progressions
+"view.configedit.prog.backtooverview" = "Aperçu des progressions";
+"view.configedit.prog.restoredefaults" = "Restaurer les valeurs par défaut";
 "view.configedit.prog.nav.primary"   = "Directions primaires";
 "view.configedit.prog.nav.transits"  = "Transits";
 "view.configedit.prog.nav.secondary" = "Directions secondaires";
@@ -171,6 +171,7 @@
 "view.configedit.aspect.col.orb"         = "Orbe %";
 "view.configedit.aspect.col.color"       = "Couleur";
 "view.configedit.aspect.restoredefaults" = "Restaurer les valeurs par défaut";
+"view.configedit.orb.restoredefaults" = "Restaurer les valeurs par défaut";
 
 // Aide éditeur d'aspects
 "view.configedit.aspect.help.tooltip"  = "Aide pour les aspects";
@@ -214,7 +215,6 @@
 "view.configedit.calc.help.line1" = "Indiquez ce que vous souhaitez utiliser pour le calcul.";
 "view.configedit.calc.help.line2" = "Si vous souhaitez utiliser la parallaxe, choisissez Topocentrique pour 'Observateur'.";
 "view.configedit.calc.help.line3" = "Laissez le type de projection sur 'Par défaut : bidimensionnel'. Choisissez 'Longitude oblique' uniquement si vous travaillez avec la méthode de l'École du Bélier.";
-"view.configedit.calc.help.line4" = "La correction de la Lune noire n'est pertinente que si vous travaillez avec la méthode de l'Astrologie des Luminaires Invisibles.";
 "view.configedit.calc.help.line5" = "Choisissez 'Avec secte' si vous souhaitez faire la distinction entre le jour et la nuit pour la Part de Fortune et d'autres sorts. Sinon, choisissez 'Sans secte'.";
 "view.configedit.calc.help.line6" = "Avec 'Stationnaire' et 'Lent', vous indiquez à quel pourcentage de la vitesse quotidienne moyenne vous considérez une planète comme stationnaire ou lente.";
 "view.configedit.calc.help.line7" = "Cliquez sur le bouton 'Enregistrer' dans la barre d'outils pour valider vos modifications.";
@@ -234,3 +234,5 @@
 "view.configedit.fixstar.help.line2"          = "Vous pouvez choisir parmi des ensembles proposés par Bernadette Brady, Vivian Robson ou Claudius Ptolémée. Vous pouvez également indiquer que vous souhaitez inclure des étoiles à partir d'une certaine magnitude, ou que vous souhaitez définir les étoiles vous-même.";
 "view.configedit.fixstar.help.line3"          = "Si vous choisissez la magnitude, vous verrez une option pour spécifier la magnitude minimale. Gardez à l'esprit qu'une magnitude avec un nombre faible est plus brillante qu'une magnitude avec un nombre élevé.";
 "view.configedit.fixstar.help.line4"          = "Vous pouvez ajuster les orbes pour les étoiles fixes. Pour les parans, vous utilisez des orbes en temps : minutes et secondes.";
+"view.configedit.fixstar.help.line5"          = "'Effacer la sélection' désélectionne toutes les étoiles et l'ensemble devient 'Défini soi-même'. Vous pouvez ensuite sélectionner vous-même les étoiles que vous souhaitez utiliser.";
+"view.configedit.fixstar.clearselection"       = "Effacer la sélection";

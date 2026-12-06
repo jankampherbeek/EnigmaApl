@@ -32,7 +32,6 @@
 "view.configedit.edit.alert.restoremessage" = "Alle Einstellungen von '%@' werden auf die Standardwerte zurückgesetzt. Der Name bleibt erhalten.";
 "view.configedit.edit.remove"              = "Konfiguration löschen";
 "view.configedit.edit.standardfooter"      = "Die Standardkonfiguration kann nicht gelöscht werden.";
-"view.configedit.edit.back"                = "Zurück";
 "view.configedit.unsaved.title"            = "Nicht gespeicherte Änderungen";
 "view.configedit.unsaved.message"          = "Sie haben die Konfiguration geändert, ohne zu speichern. Möchten Sie die Änderungen speichern?";
 "view.configedit.unsaved.discard"          = "Verwerfen";
@@ -63,7 +62,6 @@
 "view.configedit.calc.ayanamsha"             = "Ayanamsha";
 "view.configedit.calc.observerposition"      = "Beobachterposition";
 "view.configedit.calc.projectiontype"        = "Projektionstyp";
-"view.configedit.calc.blackmooncorrection"   = "Schwarzmond-Korrektur";
 "view.configedit.calc.lunarnode"             = "Mondknoten";
 "view.configedit.calc.lotstype"              = "Lots";
 "view.configedit.calc.stationarypercentage"  = "Stationär %";
@@ -92,6 +90,8 @@
 "view.configedit.factor.restoredefaults" = "Standard wiederherstellen";
 
 // Progressionen Navigation
+"view.configedit.prog.backtooverview" = "Übersicht Progressionen";
+"view.configedit.prog.restoredefaults" = "Standard wiederherstellen";
 "view.configedit.prog.nav.primary"   = "Primäre Direktionen";
 "view.configedit.prog.nav.transits"  = "Transite";
 "view.configedit.prog.nav.secondary" = "Sekundäre Direktionen";
@@ -171,6 +171,7 @@
 "view.configedit.aspect.col.orb"         = "Orb %";
 "view.configedit.aspect.col.color"       = "Farbe";
 "view.configedit.aspect.restoredefaults" = "Standard wiederherstellen";
+"view.configedit.orb.restoredefaults" = "Standard wiederherstellen";
 
 // Hilfe Aspekte-Editor
 "view.configedit.aspect.help.tooltip"  = "Hilfe zu Aspekten";
@@ -214,7 +215,6 @@
 "view.configedit.calc.help.line1" = "Gib an, was du für die Berechnung verwenden möchtest.";
 "view.configedit.calc.help.line2" = "Wenn du Parallaxe verwenden möchtest, wähle bei 'Beobachter' Topozentrisch.";
 "view.configedit.calc.help.line3" = "Lasse den Projektionstyp auf 'Standard: zweidimensional'. Nur wenn du mit der Methode der Schule von Ram arbeitest, wähle 'Schiefe Länge'.";
-"view.configedit.calc.help.line4" = "Die Schwarzmond-Korrektur ist nur relevant, wenn du mit der Methode der Invisible Luminaries Astrology arbeitest.";
 "view.configedit.calc.help.line5" = "Wähle 'Mit Sekte', wenn du für Pars Fortunae und andere Lots zwischen Tag und Nacht unterscheiden möchtest. Andernfalls wähle 'Ohne Sekte'.";
 "view.configedit.calc.help.line6" = "Mit 'Stationär' und 'Langsam' gibst du an, bei welchem Prozentsatz der durchschnittlichen Tagesgeschwindigkeit du einen Planeten als stationär oder langsam betrachtest.";
 "view.configedit.calc.help.line7" = "Klicke auf die Schaltfläche 'Speichern' in der Symbolleiste, um deine Änderungen zu speichern.";
@@ -234,3 +234,5 @@
 "view.configedit.fixstar.help.line2"          = "Du kannst aus Sets wählen, wie sie von Bernadette Brady, Vivian Robson oder Claudius Ptolemaeus vorgeschlagen wurden. Du kannst auch angeben, dass du Sterne ab einer bestimmten Magnitude einbeziehen möchtest, oder dass du die Sterne selbst definieren möchtest.";
 "view.configedit.fixstar.help.line3"          = "Wenn du Magnitude wählst, erscheint eine Option zur Angabe der Mindestmagnitude. Beachte, dass eine Magnitude mit einem niedrigen Wert heller ist als eine Magnitude mit einem hohen Wert.";
 "view.configedit.fixstar.help.line4"          = "Du kannst die Orben für Fixsterne anpassen. Für Parans verwendest du Zeitorben: Minuten und Sekunden.";
+"view.configedit.fixstar.help.line5"          = "Mit 'Auswahl löschen' schaltest du alle Sterne aus und die Auswahl wird 'Selbst definiert'. Danach kannst du die Sterne, die du verwenden möchtest, selbst einschalten.";
+"view.configedit.fixstar.clearselection"       = "Auswahl löschen";

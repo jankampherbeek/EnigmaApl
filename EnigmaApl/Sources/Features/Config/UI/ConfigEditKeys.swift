@@ -38,7 +38,6 @@ struct ConfigEditKeys {
     static let editRestoreAlertMessage = "view.configedit.edit.alert.restoremessage"
     static let editRemove             = "view.configedit.edit.remove"
     static let editStandardFooter     = "view.configedit.edit.standardfooter"
-    static let editBack               = "view.configedit.edit.back"
     static let unsavedTitle           = "view.configedit.unsaved.title"
     static let unsavedMessage         = "view.configedit.unsaved.message"
     static let unsavedDiscard         = "view.configedit.unsaved.discard"
@@ -64,7 +63,6 @@ struct ConfigEditKeys {
     static let calcHelpLine1          = "view.configedit.calc.help.line1"
     static let calcHelpLine2          = "view.configedit.calc.help.line2"
     static let calcHelpLine3          = "view.configedit.calc.help.line3"
-    static let calcHelpLine4          = "view.configedit.calc.help.line4"
     static let calcHelpLine5          = "view.configedit.calc.help.line5"
     static let calcHelpLine6          = "view.configedit.calc.help.line6"
     static let calcHelpLine7          = "view.configedit.calc.help.line7"
@@ -79,7 +77,6 @@ struct ConfigEditKeys {
     static let calcAyanamsha          = "view.configedit.calc.ayanamsha"
     static let calcObserverPosition   = "view.configedit.calc.observerposition"
     static let calcProjectionType     = "view.configedit.calc.projectiontype"
-    static let calcBlackMoon          = "view.configedit.calc.blackmooncorrection"
     static let calcLunarNode          = "view.configedit.calc.lunarnode"
     static let calcLotsType           = "view.configedit.calc.lotstype"
     static let calcStationary         = "view.configedit.calc.stationarypercentage"
@@ -128,6 +125,8 @@ struct ConfigEditKeys {
 
     // MARK: - Progressions navigation
     static let progNavPrimary          = "view.configedit.prog.nav.primary"
+    static let progRestoreDefaults     = "view.configedit.prog.restoredefaults"
+    static let progBackToOverview      = "view.configedit.prog.backtooverview"
     static let progNavTransits         = "view.configedit.prog.nav.transits"
     static let progNavSecondary        = "view.configedit.prog.nav.secondary"
     static let progNavSymbolic         = "view.configedit.prog.nav.symbolic"
@@ -200,6 +199,7 @@ struct ConfigEditKeys {
     static let aspectColOrb            = "view.configedit.aspect.col.orb"
     static let aspectColColor          = "view.configedit.aspect.col.color"
     static let aspectRestoreDefaults   = "view.configedit.aspect.restoredefaults"
+    static let orbRestoreDefaults      = "view.configedit.orb.restoredefaults"
 
     // MARK: - Aspect editor help
     static let aspectHelpTooltip       = "view.configedit.aspect.help.tooltip"
@@ -232,4 +232,6 @@ struct ConfigEditKeys {
     static let fixstarHelpLine2        = "view.configedit.fixstar.help.line2"
     static let fixstarHelpLine3        = "view.configedit.fixstar.help.line3"
     static let fixstarHelpLine4        = "view.configedit.fixstar.help.line4"
+    static let fixstarHelpLine5        = "view.configedit.fixstar.help.line5"
+    static let fixstarClearSelection   = "view.configedit.fixstar.clearselection"
 }

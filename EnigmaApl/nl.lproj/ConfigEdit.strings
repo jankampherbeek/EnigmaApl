@@ -32,7 +32,6 @@
 "view.configedit.edit.alert.restoremessage" = "Alle instellingen van '%@' worden teruggezet naar de standaardwaarden. De naam blijft behouden.";
 "view.configedit.edit.remove"              = "Verwijder configuratie";
 "view.configedit.edit.standardfooter"      = "De standaardconfiguratie kan niet worden verwijderd.";
-"view.configedit.edit.back"                = "Terug";
 "view.configedit.unsaved.title"            = "Niet-opgeslagen wijzigingen";
 "view.configedit.unsaved.message"          = "Je hebt de configuratie gewijzigd zonder op te slaan. Wil je de wijzigingen opslaan?";
 "view.configedit.unsaved.discard"          = "Niet opslaan";
@@ -63,7 +62,6 @@
 "view.configedit.calc.ayanamsha"             = "Ayanamsha";
 "view.configedit.calc.observerposition"      = "Waarnemer";
 "view.configedit.calc.projectiontype"        = "Projectietype";
-"view.configedit.calc.blackmooncorrection"   = "Zwarte Maan correctie";
 "view.configedit.calc.lunarnode"             = "Maanknoop";
 "view.configedit.calc.lotstype"              = "Lots";
 "view.configedit.calc.stationarypercentage"  = "Stationair %";
@@ -87,6 +85,8 @@
 "view.configedit.factor.restoredefaults" = "Herstel standaard";
 
 // Progressies navigatie
+"view.configedit.prog.backtooverview" = "Overzicht Progressief";
+"view.configedit.prog.restoredefaults" = "Herstel standaard";
 "view.configedit.prog.nav.primary"   = "Primaire directies";
 "view.configedit.prog.nav.transits"  = "Transits";
 "view.configedit.prog.nav.secondary" = "Secundaire directies";
@@ -166,6 +166,7 @@
 "view.configedit.aspect.col.orb"         = "Orb %";
 "view.configedit.aspect.col.color"       = "Kleur";
 "view.configedit.aspect.restoredefaults" = "Herstel standaard";
+"view.configedit.orb.restoredefaults" = "Herstel standaard";
 
 // Help aspect editor
 "view.configedit.aspect.help.tooltip"  = "Help bij aspecten";
@@ -214,7 +215,6 @@
 "view.configedit.calc.help.line1" = "Geef aan wat je wilt gebruiken voor de berekening.";
 "view.configedit.calc.help.line2" = "Als je parallax wilt gebruiken kies je bij 'Waarnemer' Topocentrisch.";
 "view.configedit.calc.help.line3" = "Het projectietype laat je op 'Standaard: twee-dimensionaal' staan. Alleen als je met de methode van de School van Ram werkt kies je 'Schuine lengte'.";
-"view.configedit.calc.help.line4" = "De Zwarte Maan correctie is alleen relevant als je met de methode van de Zwarte Lichten Astrologie werkt.";
 "view.configedit.calc.help.line5" = "Kies 'Met sect' als je voor het Pars Fortunae en andere lots verschil wilt maken tussen dag en nacht. Als je dat niet wilt kies je 'Zonder sect'.";
 "view.configedit.calc.help.line6" = "Met 'Stationair' en 'Langzaam' geef je aan bij welke percentage van de gemiddelde dagelijkse snelheid je een planeet als stationair of langzaam wilt zien.";
 "view.configedit.calc.help.line7" = "Klik op de knop 'Opslaan' in de taakbalk als je de wijzigingen vast wilt leggen.";
@@ -234,3 +234,5 @@
 "view.configedit.fixstar.help.line2"          = "Je kunt kiezen uit sets zoals voorgesteld door Bernadette Brady, Vivian Robson of Claudius Ptolemaeus. Je kunt ook aangeven dat je sterren wilt meenemen vanaf een bepaalde magnitude of dat je de sterren zelf wilt definiëren.";
 "view.configedit.fixstar.help.line3"          = "Als je kiest voor magnitude krijg je een optie te zien om de minimale magnitude op te geven. Houd er rekening mee dat een magnitude met een laag getal sterker is dan een magnitude met een hoog getal.";
 "view.configedit.fixstar.help.line4"          = "Je kunt de orbs voor vaste sterren aanpassen. Voor paranen gebruik je orbs in tijd: minuten en seconden.";
+"view.configedit.fixstar.help.line5"          = "Met 'Selectie wissen' zet je alle sterren uit en wordt de set 'Zelf gedefinieerd'. Daarna kun je zelf de sterren aanzetten die je wilt gebruiken.";
+"view.configedit.fixstar.clearselection"       = "Selectie wissen";
