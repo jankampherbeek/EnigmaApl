@@ -53,8 +53,16 @@ struct EnneagramCanvas: View {
     let onTap: (Int) -> Void
 
     private var center: CGPoint { CGPoint(x: size / 2, y: size / 2) }
-    private var ringRadius: CGFloat { size * 0.38 }
-    private var circleRadius: CGFloat { size * 0.07 }
+    private var ringRadius: CGFloat { size * 0.35 }
+    private var circleRadius: CGFloat { size * 0.065 }
+
+    private func typeName(_ type: Int) -> String {
+        let keys = [EnneagramKeys.type1, EnneagramKeys.type2, EnneagramKeys.type3,
+                    EnneagramKeys.type4, EnneagramKeys.type5, EnneagramKeys.type6,
+                    EnneagramKeys.type7, EnneagramKeys.type8, EnneagramKeys.type9]
+        guard (1...9).contains(type) else { return "" }
+        return NSLocalizedString(keys[type - 1], tableName: "Enneagram", bundle: .main, comment: "")
+    }
 
     /// Clock-face position (0° = top, clockwise) for each type 1..9.
     private func angle(for type: Int) -> CGFloat {
@@ -126,5 +134,15 @@ struct EnneagramCanvas: View {
         .position(pt)
         .contentShape(Circle())
         .onTapGesture { onTap(type) }
+
+        // Name below the circle
+        Text(typeName(type))
+            .font(.system(size: max(9, circleRadius * 0.45)))
+            .foregroundStyle(.primary)
+            .multilineTextAlignment(.center)
+            .frame(width: circleRadius * 3.6)
+            .fixedSize(horizontal: false, vertical: true)
+            .position(x: pt.x, y: pt.y + circleRadius + max(9, circleRadius * 0.45) * 0.9)
+            .onTapGesture { onTap(type) }
     }
 }

@@ -20,13 +20,13 @@ struct EnneagramResultsScreen: View {
     }
 
     private var results: [EnneagramTypeResult] {
-        guard let chart = chartSession.selectedChart else { return [] }
-        return EnneagramOrchestrator.strengths(chart: chart, options: enneagramModel.options)
+        guard let named = chartSession.selected else { return [] }
+        return EnneagramOrchestrator.strengths(chart: enneagramModel.chart(for: named), options: enneagramModel.options)
     }
 
     private var detailLines: [EnneagramDetailLine] {
-        guard let chart = chartSession.selectedChart else { return [] }
-        return EnneagramOrchestrator.details(chart: chart, options: enneagramModel.options)
+        guard let named = chartSession.selected else { return [] }
+        return EnneagramOrchestrator.details(chart: enneagramModel.chart(for: named), options: enneagramModel.options)
     }
 
     private var typeNames: [Int: String] {

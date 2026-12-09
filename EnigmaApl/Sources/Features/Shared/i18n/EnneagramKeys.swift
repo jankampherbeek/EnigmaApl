@@ -38,6 +38,8 @@ nonisolated struct EnneagramKeys {
     static let colFactor        = "view.enneagramdetails.col.factor"
     static let colPosition      = "view.enneagramdetails.col.position"
     static let colInSigns       = "view.enneagramdetails.col.insigns"
+    static let posInSign        = "view.enneagramdetails.pos.insign"
+    static let posInHouse       = "view.enneagramdetails.pos.inhouse"
     static let detailsHelp      = "view.enneagramdetails.help"
 
     // Diagram

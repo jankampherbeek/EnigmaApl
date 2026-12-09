@@ -22,6 +22,12 @@ struct EnneagramCalculator {
         .apogeeMean: 43
     ]
 
+    /// Fixed display/calculation order of the supported factors (same order as EnigmaWin).
+    static let factorOrder: [Factors] = [
+        .sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn, .uranus,
+        .neptune, .pluto, .chiron, .northNode, .apogeeMean
+    ]
+
     // MARK: - Strength calculation
 
     /// Returns the 9 enneagram type strengths, sorted highest-first.

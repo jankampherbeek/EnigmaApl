@@ -48,10 +48,30 @@ struct EnneagramOrchestrator {
         )
     }
 
+    /// Returns a chart that contains all factors the enneagram uses, independent of the factors that are
+    /// selected in the configuration. When the chart already contains them, it is returned unchanged;
+    /// otherwise the chart is recalculated with the same moment, location and calculation settings.
+    static func chartWithEnneagramFactors(_ named: NamedChart, seWrapper: SEWrapper) -> FullChart {
+        let chart = named.chart
+        let complete = EnneagramCalculator.factorOrder.allSatisfy { chart.Coordinates[$0] != nil }
+        if complete { return chart }
+        let base = named.baseRequest
+        let request = CalcRequest(
+            JulianDay: base.JulianDay,
+            FactorsToUse: EnneagramCalculator.factorOrder,
+            HouseSystem: base.HouseSystem,
+            Latitude: base.Latitude,
+            Longitude: base.Longitude,
+            Height: base.Height,
+            calculationConfig: base.calculationConfig
+        )
+        return AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper)
+    }
+
     // MARK: - Helpers
 
     private static func activePositions(chart: FullChart, options: Options) -> [(Factors, Double)] {
-        EnneagramCalculator.factorToPointId.keys.compactMap { factor -> (Factors, Double)? in
+        EnneagramCalculator.factorOrder.compactMap { factor -> (Factors, Double)? in
             guard options.selectedFactors.contains(factor) else { return nil }
             guard let pos = chart.Coordinates[factor],
                   let longitude = pos.ecliptical.first?.mainPos else { return nil }

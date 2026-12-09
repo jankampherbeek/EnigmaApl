@@ -11,7 +11,7 @@ struct EnneagramDetailsView: View {
 
     private let factorW:   CGFloat = 36
     private let posW:      CGFloat = 46
-    private let inSignsW:  CGFloat = 60
+    private let inSignsW:  CGFloat = 90
     private let typeW:     CGFloat = 52
 
     private func t(_ key: String) -> String {
@@ -66,10 +66,10 @@ struct EnneagramDetailsView: View {
         HStack(spacing: 6) {
             Text(t(EnneagramKeys.colFactor))
                 .frame(width: factorW, alignment: .center)
+            Text(t(EnneagramKeys.colInSigns))
+                .frame(width: inSignsW, alignment: .leading)
             Text(t(EnneagramKeys.colPosition))
                 .frame(width: posW, alignment: .center)
-            Text(t(EnneagramKeys.colInSigns))
-                .frame(width: inSignsW, alignment: .center)
             ForEach(1...9, id: \.self) { n in
                 Text("\(n)")
                     .frame(width: typeW, alignment: .trailing)
@@ -86,11 +86,11 @@ struct EnneagramDetailsView: View {
         HStack(spacing: 6) {
             factorCell(line)
                 .frame(width: factorW, alignment: .center)
+            Text(t(line.inSigns ? EnneagramKeys.posInSign : EnneagramKeys.posInHouse))
+                .frame(width: inSignsW, alignment: .leading)
+                .foregroundStyle(.secondary)
             Text("\(line.positionIndex)")
                 .frame(width: posW, alignment: .center)
-                .foregroundStyle(.secondary)
-            Image(systemName: line.inSigns ? "checkmark" : "minus")
-                .frame(width: inSignsW, alignment: .center)
                 .foregroundStyle(.secondary)
             ForEach(0..<min(9, line.typeValues.count), id: \.self) { i in
                 Text(DecimalFormat.fixed(line.typeValues[i], 2))

@@ -6,21 +6,21 @@
 "view.enneagramscreen.tab.overview"   = "Overzicht";
 "view.enneagramscreen.tab.details"    = "Details";
 "view.enneagramscreen.tab.diagram"    = "Diagram";
-"view.enneagramscreen.opt.usehouses"  = "Huizen opnemen";
+"view.enneagramscreen.opt.usehouses"  = "Huizen meenemen";
 "view.enneagramscreen.opt.doublepluto" = "Pluto dubbel tellen";
-"view.enneagramscreen.opt.updated"    = "Gebruik bijgewerkte versie (2012)";
-"view.enneagramscreen.help"           = "Via het Enneagram-scherm bereken je de relatieve waarden van de negen Enneagram-persoonlijkheidstypen. De berekening is gebaseerd op een idee van de Nederlandse onderzoeker Sjoerd Visser.\n\nTabblad Overzicht\nHet tabblad Overzicht toont een Enneagram-figuur en een tabel met resultaten. In de figuur wordt elk type weergegeven als een genummerde cirkel: het sterkste type is rood, het tweede en derde zijn oranje en de overige cirkels zijn blauw. De tabel toont alle negen typen gesorteerd op sterkte, met het sterkste type bovenaan. Tik op een cirkel of een rij in de tabel om een beschrijving van dat type te lezen.\n\nOptiepaneel (rechterkolom)\nIn het rechtervenster kun je selecteren welke planeten worden meegenomen in de berekening. Standaard worden alle planeten gebruikt, zoals in het oorspronkelijke onderzoek. Je kunt individuele planeten deselecteren om hun effect op de uitkomst te bestuderen.\n\nAls je alleen een datum hebt zonder tijdstip, kun je Huizen opnemen uitschakelen — Enigma laat dan alle berekeningen met betrekking tot huisposities weg.\n\nEr zijn twee versies van de Enneagram-theorie: de originele uit 2010 en een verbeterde versie uit 2012. De bijgewerkte versie is standaard geselecteerd. Schakel Gebruik bijgewerkte versie uit om de resultaten volgens de oudere tabellen van 2010 te zien.\n\nJe kunt ook Pluto dubbel tellen inschakelen. Zie het factsheet voor de onderbouwing hiervan.\n\nLet op: de berekening gebruikt altijd Placidus-huizen en geocentrische posities, omdat het oorspronkelijke onderzoek zo is uitgevoerd. Elke wijziging in de opties wordt onmiddellijk verwerkt.\n\nTabblad Details\nHet tabblad Details toont een tabel met de individuele bijdrage van elke planeet aan elk van de negen Enneagram-typen. Dit is nuttig als je wilt bestuderen hoe de berekening werkt.";
+"view.enneagramscreen.opt.updated"    = "Bijgewerkte versie gebruiken";
+"view.enneagramscreen.help"           = "Via het Enneagram-scherm bereken je de relatieve waarden van de negen Enneagram-persoonlijkheidstypen. De berekening is gebaseerd op een idee van de Nederlandse onderzoeker Sjoerd Visser.\n\nTabblad Overzicht\nHet tabblad Overzicht toont een Enneagram-figuur en een tabel met resultaten. In de figuur wordt elk type weergegeven als een genummerde cirkel: het sterkste type is rood, het tweede en derde zijn oranje en de overige cirkels zijn blauw. De tabel toont alle negen typen gesorteerd op sterkte, met het sterkste type bovenaan. Tik op een cirkel of een rij in de tabel om een beschrijving van dat type te lezen.\n\nOptiepaneel (rechterkolom)\nIn het rechtervenster kun je selecteren welke planeten worden meegenomen in de berekening. Standaard worden alle planeten gebruikt, zoals in het oorspronkelijke onderzoek. Je kunt individuele planeten deselecteren om hun effect op de uitkomst te bestuderen. Deze planeten en punten worden altijd berekend, ook als ze in de configuratie niet zijn geselecteerd.\n\nAls je alleen een datum hebt zonder tijdstip, kun je Huizen meenemen uitschakelen — Enigma laat dan alle berekeningen met betrekking tot huisposities weg.\n\nEr zijn twee versies van de Enneagram-theorie: de originele uit 2010 en een verbeterde versie uit 2012. De bijgewerkte versie is standaard geselecteerd. Schakel Bijgewerkte versie gebruiken uit om de resultaten volgens de oudere tabellen van 2010 te zien.\n\nJe kunt ook Pluto dubbel tellen inschakelen. Zie het factsheet voor de onderbouwing hiervan.\n\nElke wijziging in de opties wordt onmiddellijk verwerkt.\n\nTabblad Details\nHet tabblad Details toont een tabel met de individuele bijdrage van elke planeet aan elk van de negen Enneagram-typen. Dit is nuttig als je wilt bestuderen hoe de berekening werkt.";
 
 // Typenamen
-"view.enneagram.type.1"  = "Perfectionist / Hervormer";
-"view.enneagram.type.2"  = "Helper / Gever";
-"view.enneagram.type.3"  = "Presteerder / Uitvoerder";
-"view.enneagram.type.4"  = "Romanticus / Individualist";
-"view.enneagram.type.5"  = "Waarnemer / Onderzoeker";
-"view.enneagram.type.6"  = "Loyalist / Scepticus";
-"view.enneagram.type.7"  = "Enthousiast / Epicurus";
-"view.enneagram.type.8"  = "Baas / Uitdager";
-"view.enneagram.type.9"  = "Vredestichter / Bemiddelaar";
+"view.enneagram.type.1"  = "Perfectionist";
+"view.enneagram.type.2"  = "Helper";
+"view.enneagram.type.3"  = "Winnaar";
+"view.enneagram.type.4"  = "Voeler";
+"view.enneagram.type.5"  = "Observator";
+"view.enneagram.type.6"  = "Loyalist";
+"view.enneagram.type.7"  = "Optimist";
+"view.enneagram.type.8"  = "Leider";
+"view.enneagram.type.9"  = "Vredestichter";
 
 // Overzicht
 "view.enneagramoverview.title"        = "Enneagram-sterktes";
@@ -32,8 +32,10 @@
 // Details
 "view.enneagramdetails.title"         = "Enneagram details";
 "view.enneagramdetails.col.factor"    = "Factor";
-"view.enneagramdetails.col.position"  = "Pos.";
-"view.enneagramdetails.col.insigns"   = "In tekens";
+"view.enneagramdetails.col.position"  = "#";
+"view.enneagramdetails.col.insigns"   = "Positie";
+"view.enneagramdetails.pos.insign"   = "Teken";
+"view.enneagramdetails.pos.inhouse"  = "Huis";
 "view.enneagramdetails.help"          = "Het tabblad Details toont een lijst met alle details van de Enneagram-berekening. Voor elke planeet wordt de teken- of huispositie getoond, samen met de multiplicator die deze positie bijdraagt aan elk van de negen Enneagram-typen. Dit overzicht is nuttig als je wilt bestuderen hoe de berekening precies werkt.";
 
 // Diagram
@@ -42,7 +44,7 @@
 
 // Optiepaneel
 "view.enneagramoptions.title"    = "Enneagram";
-"view.enneagramoptions.planets"  = "Planeten";
+"view.enneagramoptions.planets"  = "Factoren";
 "view.enneagramoptions.settings" = "Opties";
 
 // Typebeschrijvingen

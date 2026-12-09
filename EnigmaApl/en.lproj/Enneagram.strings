@@ -8,19 +8,19 @@
 "view.enneagramscreen.tab.diagram"    = "Diagram";
 "view.enneagramscreen.opt.usehouses"  = "Include houses";
 "view.enneagramscreen.opt.doublepluto" = "Count Pluto twice";
-"view.enneagramscreen.opt.updated"    = "Use updated version (2012)";
-"view.enneagramscreen.help"           = "Through the Enneagram screen, you calculate the relative values of the nine Enneagram personality types. The calculation is based on an idea by Dutch researcher Sjoerd Visser.\n\nOverview tab\nThe Overview tab shows an Enneagram figure and a table of results. In the figure, each type is represented by a numbered circle: the strongest type is shown in red, the second and third in orange, and the remaining circles in blue. The table lists all nine types sorted by strength, with the strongest type at the top. Tap any circle or any row in the table to read a description of that type.\n\nOptions panel (right column)\nIn the right panel you can select which planets are included in the calculation. By default all planets are used, as this reflects the original research. You can deselect individual planets to observe their effect on the outcome.\n\nIf you only have a date without a time, you can disable Include houses — Enigma will then omit all calculations related to house positions.\n\nThere are two versions of the Enneagram theory: the original from 2010, and an improved version from 2012. The updated version is selected by default. Uncheck Use updated version to see the results according to the older 2010 tables.\n\nYou can also enable Count Pluto twice. For the reasoning behind this, please refer to the user manual.\n\nNote that the calculation always uses Placidus houses and geocentric positions, as this is how the original research was performed. Any change to the options is applied immediately.\n\nDetails tab\nThe Details tab shows a table with the individual contribution of each planet to each of the nine Enneagram types. This can be useful if you wish to study how the calculation works.";
+"view.enneagramscreen.opt.updated"    = "Use updated version";
+"view.enneagramscreen.help"           = "Through the Enneagram screen, you calculate the relative values of the nine Enneagram personality types. The calculation is based on an idea by Dutch researcher Sjoerd Visser.\n\nOverview tab\nThe Overview tab shows an Enneagram figure and a table of results. In the figure, each type is represented by a numbered circle: the strongest type is shown in red, the second and third in orange, and the remaining circles in blue. The table lists all nine types sorted by strength, with the strongest type at the top. Tap any circle or any row in the table to read a description of that type.\n\nOptions panel (right column)\nIn the right panel you can select which planets are included in the calculation. By default all planets are used, as this reflects the original research. You can deselect individual planets to observe their effect on the outcome. These planets and points are always calculated, even when they are not selected in the configuration.\n\nIf you only have a date without a time, you can disable Include houses — Enigma will then omit all calculations related to house positions.\n\nThere are two versions of the Enneagram theory: the original from 2010, and an improved version from 2012. The updated version is selected by default. Uncheck Use updated version to see the results according to the older 2010 tables.\n\nYou can also enable Count Pluto twice. For the reasoning behind this, please refer to the user manual.\n\nAny change to the options is applied immediately.\n\nDetails tab\nThe Details tab shows a table with the individual contribution of each planet to each of the nine Enneagram types. This can be useful if you wish to study how the calculation works.";
 
 // Type names
-"view.enneagram.type.1"  = "Perfectionist / Reformer";
-"view.enneagram.type.2"  = "Helper / Giver";
-"view.enneagram.type.3"  = "Achiever / Performer";
-"view.enneagram.type.4"  = "Romantic / Individualist";
-"view.enneagram.type.5"  = "Observer / Investigator";
-"view.enneagram.type.6"  = "Loyalist / Skeptic";
-"view.enneagram.type.7"  = "Enthusiast / Epicure";
-"view.enneagram.type.8"  = "Boss / Challenger";
-"view.enneagram.type.9"  = "Peacemaker / Mediator";
+"view.enneagram.type.1"  = "Perfectionist";
+"view.enneagram.type.2"  = "Helper";
+"view.enneagram.type.3"  = "Winner";
+"view.enneagram.type.4"  = "Feeler";
+"view.enneagram.type.5"  = "Observer";
+"view.enneagram.type.6"  = "Loyalist";
+"view.enneagram.type.7"  = "Optimist";
+"view.enneagram.type.8"  = "Leader";
+"view.enneagram.type.9"  = "Peacemaker";
 
 // Overview
 "view.enneagramoverview.title"        = "Enneagram strengths";
@@ -32,8 +32,10 @@
 // Details
 "view.enneagramdetails.title"         = "Enneagram details";
 "view.enneagramdetails.col.factor"    = "Factor";
-"view.enneagramdetails.col.position"  = "Pos.";
-"view.enneagramdetails.col.insigns"   = "In signs";
+"view.enneagramdetails.col.position"  = "#";
+"view.enneagramdetails.col.insigns"   = "Position";
+"view.enneagramdetails.pos.insign"   = "Sign";
+"view.enneagramdetails.pos.inhouse"  = "House";
 "view.enneagramdetails.help"          = "The Details tab shows a list with all the specifics of the Enneagram calculation. For each planet, it shows the sign or house position and the multiplier that this position contributes to each of the nine Enneagram types. This overview is useful if you wish to study how the calculation works in detail.";
 
 // Diagram
@@ -42,7 +44,7 @@
 
 // Options panel
 "view.enneagramoptions.title"    = "Enneagram";
-"view.enneagramoptions.planets"  = "Planets";
+"view.enneagramoptions.planets"  = "Factors";
 "view.enneagramoptions.settings" = "Options";
 
 // Type descriptions

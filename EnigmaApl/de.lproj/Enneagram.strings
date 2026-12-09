@@ -8,19 +8,19 @@
 "view.enneagramscreen.tab.diagram"    = "Diagramm";
 "view.enneagramscreen.opt.usehouses"  = "Häuser einbeziehen";
 "view.enneagramscreen.opt.doublepluto" = "Pluto doppelt zählen";
-"view.enneagramscreen.opt.updated"    = "Aktualisierte Version verwenden (2012)";
-"view.enneagramscreen.help"           = "Im Enneagramm-Fenster berechnen Sie die relativen Werte der neun Enneagramm-Persönlichkeitstypen. Die Berechnung basiert auf einer Idee des niederländischen Forschers Sjoerd Visser.\n\nReiter Übersicht\nDer Reiter Übersicht zeigt eine Enneagramm-Figur und eine Ergebnistabelle. In der Figur wird jeder Typ als nummerierter Kreis dargestellt: Der stärkste Typ ist rot, der zweite und dritte sind orange und die übrigen Kreise sind blau. Die Tabelle listet alle neun Typen nach Stärke sortiert auf, mit dem stärksten Typ oben. Tippen Sie auf einen Kreis oder eine Zeile in der Tabelle, um eine Beschreibung dieses Typs zu lesen.\n\nOptionsbereich (rechte Spalte)\nIm rechten Bereich können Sie auswählen, welche Planeten in die Berechnung einbezogen werden. Standardmäßig werden alle Planeten verwendet, wie in der ursprünglichen Forschung. Sie können einzelne Planeten deaktivieren, um deren Einfluss auf das Ergebnis zu beobachten.\n\nWenn Sie nur ein Datum ohne Uhrzeit haben, können Sie Häuser einbeziehen deaktivieren — Enigma lässt dann alle Berechnungen zu Hauspositionen aus.\n\nEs gibt zwei Versionen der Enneagramm-Theorie: die ursprüngliche aus dem Jahr 2010 und eine verbesserte Version aus dem Jahr 2012. Die aktualisierte Version ist standardmäßig ausgewählt. Deaktivieren Sie Aktualisierte Version verwenden, um die Ergebnisse nach den älteren Tabellen von 2010 zu sehen.\n\nSie können auch Pluto doppelt zählen aktivieren. Die Begründung dafür finden Sie im Benutzerhandbuch.\n\nBitte beachten Sie: Die Berechnung verwendet stets Placidus-Häuser und geozentrische Positionen, da die ursprüngliche Forschung so durchgeführt wurde. Jede Änderung der Optionen wird sofort angewendet.\n\nReiter Details\nDer Reiter Details zeigt eine Tabelle mit dem individuellen Beitrag jedes Planeten zu jedem der neun Enneagramm-Typen. Dies ist nützlich, wenn Sie verstehen möchten, wie die Berechnung im Detail funktioniert.";
+"view.enneagramscreen.opt.updated"    = "Aktualisierte Version verwenden";
+"view.enneagramscreen.help"           = "Im Enneagramm-Fenster berechnen Sie die relativen Werte der neun Enneagramm-Persönlichkeitstypen. Die Berechnung basiert auf einer Idee des niederländischen Forschers Sjoerd Visser.\n\nReiter Übersicht\nDer Reiter Übersicht zeigt eine Enneagramm-Figur und eine Ergebnistabelle. In der Figur wird jeder Typ als nummerierter Kreis dargestellt: Der stärkste Typ ist rot, der zweite und dritte sind orange und die übrigen Kreise sind blau. Die Tabelle listet alle neun Typen nach Stärke sortiert auf, mit dem stärksten Typ oben. Tippen Sie auf einen Kreis oder eine Zeile in der Tabelle, um eine Beschreibung dieses Typs zu lesen.\n\nOptionsbereich (rechte Spalte)\nIm rechten Bereich können Sie auswählen, welche Planeten in die Berechnung einbezogen werden. Standardmäßig werden alle Planeten verwendet, wie in der ursprünglichen Forschung. Sie können einzelne Planeten deaktivieren, um deren Einfluss auf das Ergebnis zu beobachten. Diese Planeten und Punkte werden immer berechnet, auch wenn sie in der Konfiguration nicht ausgewählt sind.\n\nWenn Sie nur ein Datum ohne Uhrzeit haben, können Sie Häuser einbeziehen deaktivieren — Enigma lässt dann alle Berechnungen zu Hauspositionen aus.\n\nEs gibt zwei Versionen der Enneagramm-Theorie: die ursprüngliche aus dem Jahr 2010 und eine verbesserte Version aus dem Jahr 2012. Die aktualisierte Version ist standardmäßig ausgewählt. Deaktivieren Sie Aktualisierte Version verwenden, um die Ergebnisse nach den älteren Tabellen von 2010 zu sehen.\n\nSie können auch Pluto doppelt zählen aktivieren. Die Begründung dafür finden Sie im Benutzerhandbuch.\n\nJede Änderung der Optionen wird sofort angewendet.\n\nReiter Details\nDer Reiter Details zeigt eine Tabelle mit dem individuellen Beitrag jedes Planeten zu jedem der neun Enneagramm-Typen. Dies ist nützlich, wenn Sie verstehen möchten, wie die Berechnung im Detail funktioniert.";
 
 // Typennamen
-"view.enneagram.type.1"  = "Perfektionist / Reformer";
-"view.enneagram.type.2"  = "Helfer / Geber";
-"view.enneagram.type.3"  = "Leistungsträger / Darsteller";
-"view.enneagram.type.4"  = "Romantiker / Individualist";
-"view.enneagram.type.5"  = "Beobachter / Ermittler";
-"view.enneagram.type.6"  = "Loyalist / Skeptiker";
-"view.enneagram.type.7"  = "Enthusiast / Genießer";
-"view.enneagram.type.8"  = "Chef / Herausforderer";
-"view.enneagram.type.9"  = "Friedensstifter / Vermittler";
+"view.enneagram.type.1"  = "Perfektionist";
+"view.enneagram.type.2"  = "Helfer";
+"view.enneagram.type.3"  = "Gewinner";
+"view.enneagram.type.4"  = "Fühler";
+"view.enneagram.type.5"  = "Beobachter";
+"view.enneagram.type.6"  = "Loyalist";
+"view.enneagram.type.7"  = "Optimist";
+"view.enneagram.type.8"  = "Anführer";
+"view.enneagram.type.9"  = "Friedensstifter";
 
 // Übersicht
 "view.enneagramoverview.title"        = "Enneagramm-Stärken";
@@ -32,8 +32,10 @@
 // Details
 "view.enneagramdetails.title"         = "Enneagramm-Details";
 "view.enneagramdetails.col.factor"    = "Faktor";
-"view.enneagramdetails.col.position"  = "Pos.";
-"view.enneagramdetails.col.insigns"   = "In Zeichen";
+"view.enneagramdetails.col.position"  = "#";
+"view.enneagramdetails.col.insigns"   = "Position";
+"view.enneagramdetails.pos.insign"   = "Zeichen";
+"view.enneagramdetails.pos.inhouse"  = "Haus";
 "view.enneagramdetails.help"          = "Der Reiter Details zeigt eine Liste mit allen Einzelheiten der Enneagramm-Berechnung. Für jeden Planeten wird die Zeichen- oder Hausstellung sowie der Multiplikator angezeigt, den diese Stellung zu jedem der neun Enneagramm-Typen beiträgt. Diese Übersicht ist nützlich, wenn Sie verstehen möchten, wie die Berechnung im Detail funktioniert.";
 
 // Diagramm
@@ -42,7 +44,7 @@
 
 // Optionsbereich
 "view.enneagramoptions.title"    = "Enneagramm";
-"view.enneagramoptions.planets"  = "Planeten";
+"view.enneagramoptions.planets"  = "Faktoren";
 "view.enneagramoptions.settings" = "Optionen";
 
 // Typbeschreibungen
