@@ -47,11 +47,15 @@
 "view.researchprojectdetailscreen.label.name"               = "Name";
 "view.researchprojectdetailscreen.label.description"        = "Beschreibung";
 "view.researchprojectdetailscreen.label.inquiry"            = "Untersuchungstyp";
+"view.researchprojectdetailscreen.label.factors"            = "Faktoren";
+"view.researchprojectdetailscreen.label.aspects"            = "Aspekte";
 "view.researchprojectdetailscreen.label.cgmult"             = "Kontrollgruppen-Multiplikator";
 "view.researchprojectdetailscreen.label.path"               = "Projektordner";
 "view.researchprojectdetailscreen.label.created"            = "Erstellt";
 "view.researchprojectdetailscreen.label.orb"                = "Orb";
 "view.researchprojectdetailscreen.orb.fromconfig"           = "Aus Konfiguration";
+"view.researchprojectdetailscreen.label.baseorb"            = "Basisorb";
+"view.researchprojectdetailscreen.baseorb.fromconfig"       = "gemäß Konfiguration";
 "view.researchprojectdetailscreen.label.housesystem"        = "Häusersystem";
 "view.researchprojectdetailscreen.label.dial"               = "Zifferblätter";
 "view.researchprojectdetailscreen.label.harmonicnr"         = "Harmonic-Zahl";
@@ -113,6 +117,7 @@
 "view.researchresultscreen.export.failed"              = "Export fehlgeschlagen.";
 "view.researchresultscreen.button.back"                = "Zurück";
 
+"view.researchresultscreen.csv.inquiry"   = "Untersuchungstyp";
 "view.researchresultscreen.csv.data"      = "Daten";
 "view.researchresultscreen.csv.control"   = "Kontrollgruppe";
 "view.researchresultscreen.csv.total"     = "Gesamt";
@@ -143,6 +148,7 @@
 "view.researchprojectconfigscreen.section.housesystem" ="Häusersystem";
 "view.researchprojectconfigscreen.orb.fromconfig"      = "Orb aus Konfiguration verwenden";
 "view.researchprojectconfigscreen.orb.override"        = "Mit festem Orb überschreiben";
+"view.researchprojectconfigscreen.orb.overridebase"    = "Mit festem Basisorb überschreiben";
 "view.researchprojectconfigscreen.orb.value"           = "Orb (Grad)";
 "view.researchprojectconfigscreen.section.dial"        = "Skalentyp";
 "view.researchprojectconfigscreen.dial.360"            = "360°";

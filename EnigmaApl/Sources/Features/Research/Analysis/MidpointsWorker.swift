@@ -34,9 +34,11 @@ public nonisolated enum MidpointsWorkerError: Error {
 
 /// Reads `results.bin` and counts occupied midpoints on one or more dial sizes.
 ///
-/// For a given dial `d` (360, 90, or 45): reduce all longitudes modulo `d`,
-/// compute midpoint of factorA and factorB as `(lonA + lonB) / 2 mod d`,
-/// then check if factorC's reduced longitude is within `orb` of that midpoint.
+/// For a given dial `d` (360, 90, or 45): compute the midpoint of factorA and factorB in 360°
+/// as `(lonA + lonB) / 2`, reduce it modulo `d`, and check if factorC's longitude (also reduced
+/// modulo `d`) is within `orb` of that midpoint. Both the midpoint and the opposite point count:
+/// in the 360° dial the opposite point is checked separately, in the 90° and 45° dials it
+/// coincides with the midpoint.
 public nonisolated struct MidpointsWorker {
 
     private let binaryFile: ResultsBinaryFile
@@ -83,18 +85,23 @@ public nonisolated struct MidpointsWorker {
                 let orb = orbsPerDialSize[dial] ?? 1.5
                 for a in 0..<n {
                     guard let lonA = longitudes[a] else { continue }
-                    let ra = lonA.truncatingRemainder(dividingBy: d)
                     for b in (a + 1)..<n {
                         guard let lonB = longitudes[b] else { continue }
-                        let rb = lonB.truncatingRemainder(dividingBy: d)
-                        let mid1 = ((ra + rb) / 2).truncatingRemainder(dividingBy: d)
-                        let mid2 = (mid1 + d / 2).truncatingRemainder(dividingBy: d)
+                        // The midpoint is calculated in 360° and only then reduced to the dial.
+                        // In the 360° dial the opposite point (midpoint + 180°) is also checked.
+                        // In the 90° and 45° dials the opposite point coincides with the midpoint
+                        // after reduction, so it is included automatically. Reducing the longitudes
+                        // before averaging would add a spurious point at half the dial size.
+                        let mid1 = ((lonA + lonB) / 2).truncatingRemainder(dividingBy: d)
+                        let mid2: Double? = dial == 360 ? (mid1 + 180).truncatingRemainder(dividingBy: 360) : nil
                         for c in 0..<n {
                             guard let lonC = longitudes[c] else { continue }
                             let rc = lonC.truncatingRemainder(dividingBy: d)
-                            let diff1 = min(abs(rc - mid1), d - abs(rc - mid1))
-                            let diff2 = min(abs(rc - mid2), d - abs(rc - mid2))
-                            if min(diff1, diff2) <= orb {
+                            var deviation = min(abs(rc - mid1), d - abs(rc - mid1))
+                            if let mid2 {
+                                deviation = min(deviation, min(abs(rc - mid2), d - abs(rc - mid2)))
+                            }
+                            if deviation <= orb {
                                 let key = FourKey(a, b, c, di)
                                 if isData { dataCounts[key, default: 0] += 1 }
                                 else       { controlCounts[key, default: 0] += 1 }

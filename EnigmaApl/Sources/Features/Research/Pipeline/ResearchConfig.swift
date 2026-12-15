@@ -28,6 +28,17 @@ public nonisolated struct FactorLayout: Sendable {
     public var byteSize: Int { doubleCount * 8 }
 }
 
+/// Orb percentage for one factor or aspect, identified by its raw value.
+public nonisolated struct OrbPercentage: Codable, Sendable, Equatable {
+    public let id: Int
+    public let percentage: Int
+
+    public init(id: Int, percentage: Int) {
+        self.id = id
+        self.percentage = percentage
+    }
+}
+
 /// Decoded form of the JSON config stored in `ResearchProjectModel.config`.
 /// Computes the binary record layout for `results.bin`.
 public nonisolated struct ResearchConfig: Codable, Sendable {
@@ -63,6 +74,12 @@ public nonisolated struct ResearchConfig: Codable, Sendable {
     public let enabledDialSizes: [Int]?
     /// Harmonic number for harmonics analysis. nil = use default (5).
     public let harmonicNumber: Int?
+    /// Orb percentages of the selected factors, copied from the configuration. Only used when
+    /// inquiry == .aspects or .unaspect. nil (older projects) = 100% for every factor.
+    public let factorOrbPercentages: [OrbPercentage]?
+    /// Orb percentages of the aspects, copied from the configuration: the selected aspects for
+    /// .aspects, all aspects for .unaspect. nil (older projects) = 100% for every aspect.
+    public let aspectOrbPercentages: [OrbPercentage]?
 
     // MARK: - Derived coordinate flags
 
@@ -139,7 +156,9 @@ public nonisolated struct ResearchConfig: Codable, Sendable {
         harmonicOrbOverride: Double? = nil,
         parallelOrbOverride: Double? = nil,
         enabledDialSizes: [Int]? = nil,
-        harmonicNumber: Int? = nil
+        harmonicNumber: Int? = nil,
+        factorOrbPercentages: [OrbPercentage]? = nil,
+        aspectOrbPercentages: [OrbPercentage]? = nil
     ) {
         self.enabledFactorIds = enabledFactorIds
         self.inquiryId = inquiryId
@@ -154,6 +173,8 @@ public nonisolated struct ResearchConfig: Codable, Sendable {
         self.parallelOrbOverride = parallelOrbOverride
         self.enabledDialSizes = enabledDialSizes
         self.harmonicNumber = harmonicNumber
+        self.factorOrbPercentages = factorOrbPercentages
+        self.aspectOrbPercentages = aspectOrbPercentages
     }
 
     // MARK: - JSON helpers

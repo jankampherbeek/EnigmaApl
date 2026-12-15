@@ -47,11 +47,15 @@
 "view.researchprojectdetailscreen.label.name"               = "Name";
 "view.researchprojectdetailscreen.label.description"        = "Description";
 "view.researchprojectdetailscreen.label.inquiry"            = "Inquiry type";
+"view.researchprojectdetailscreen.label.factors"            = "Factors";
+"view.researchprojectdetailscreen.label.aspects"            = "Aspects";
 "view.researchprojectdetailscreen.label.cgmult"             = "Control group multiplier";
 "view.researchprojectdetailscreen.label.path"               = "Project folder";
 "view.researchprojectdetailscreen.label.created"            = "Created";
 "view.researchprojectdetailscreen.label.orb"                = "Orb";
 "view.researchprojectdetailscreen.orb.fromconfig"           = "From configuration";
+"view.researchprojectdetailscreen.label.baseorb"            = "Base orb";
+"view.researchprojectdetailscreen.baseorb.fromconfig"       = "according to configuration";
 "view.researchprojectdetailscreen.label.housesystem"        = "House system";
 "view.researchprojectdetailscreen.label.dial"               = "Dial types";
 "view.researchprojectdetailscreen.label.harmonicnr"         = "Harmonic number";
@@ -113,6 +117,7 @@
 "view.researchresultscreen.export.failed"              = "Export failed.";
 "view.researchresultscreen.button.back"                = "Back";
 
+"view.researchresultscreen.csv.inquiry"   = "Inquiry type";
 "view.researchresultscreen.csv.data"      = "Data";
 "view.researchresultscreen.csv.control"   = "Control group";
 "view.researchresultscreen.csv.total"     = "Total";
@@ -143,6 +148,7 @@
 "view.researchprojectconfigscreen.harmonic.numbererror" = "Enter a whole number of 2 or higher.";
 "view.researchprojectconfigscreen.orb.fromconfig"      = "Use orb from configuration";
 "view.researchprojectconfigscreen.orb.override"        = "Override with single orb";
+"view.researchprojectconfigscreen.orb.overridebase"    = "Override with fixed base orb";
 "view.researchprojectconfigscreen.orb.value"           = "Orb (degrees)";
 "view.researchprojectconfigscreen.section.dial"        = "Dial type";
 "view.researchprojectconfigscreen.dial.360"            = "360°";

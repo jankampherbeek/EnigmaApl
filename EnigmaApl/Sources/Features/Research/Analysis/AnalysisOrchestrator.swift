@@ -80,18 +80,24 @@ nonisolated struct AnalysisOrchestrator {
                 return .factorsInHouses(try worker.run())
 
             case .aspects:
-                let (angles, orb) = aspectParameters(config: config)
+                let (angles, baseOrb) = aspectParameters(config: config)
                 let worker = AspectsWorker(binaryFile: binaryFile, config: config,
-                                          aspectAngles: angles, orb: orb)
+                                          aspectAngles: angles,
+                                          aspectOrbFractions: aspectOrbFractions(config: config, angles: angles),
+                                          factorOrbFractions: factorOrbFractions(config: config),
+                                          baseOrb: baseOrb)
                 return .aspects(try worker.run())
 
             case .unaspect:
                 let (angles, _) = aspectParameters(config: config)
-                let unaspectOrb = config.unaspectOrbOverride
+                let baseOrb = config.unaspectOrbOverride
                     ?? config.orbConfig?.aspectBaseOrb
                     ?? 8.0
                 let worker = UnaspectWorker(binaryFile: binaryFile, config: config,
-                                           aspectAngles: angles, orb: unaspectOrb)
+                                           aspectAngles: angles,
+                                           aspectOrbFractions: aspectOrbFractions(config: config, angles: angles),
+                                           factorOrbFractions: factorOrbFractions(config: config),
+                                           baseOrb: baseOrb)
                 return .unaspect(try worker.run())
 
             case .midpoints:
@@ -134,6 +140,27 @@ nonisolated struct AnalysisOrchestrator {
     }
 
     // MARK: - Helpers
+
+    /// Orb fraction (orb percentage / 100) per aspect angle, in the same order as `angles`.
+    /// The angle identifies the aspect. Missing percentages (older projects) count as 100%.
+    private func aspectOrbFractions(config: ResearchConfig, angles: [Double]) -> [Double] {
+        let percentages = Dictionary((config.aspectOrbPercentages ?? []).map { ($0.id, $0.percentage) },
+                                     uniquingKeysWith: { first, _ in first })
+        return angles.map { angle in
+            guard let aspect = Aspects.allCases.first(where: { abs($0.angle - angle) < 1e-9 }),
+                  let pct = percentages[aspect.rawValue] else { return 1.0 }
+            return Double(pct) / 100.0
+        }
+    }
+
+    /// Orb fraction (orb percentage / 100) per factor. Factors without a stored percentage
+    /// (older projects) are not included and count as 100%.
+    private func factorOrbFractions(config: ResearchConfig) -> [Factors: Double] {
+        Dictionary((config.factorOrbPercentages ?? []).compactMap { p -> (Factors, Double)? in
+            guard let factor = Factors(rawValue: p.id) else { return nil }
+            return (factor, Double(p.percentage) / 100.0)
+        }, uniquingKeysWith: { first, _ in first })
+    }
 
     /// Resolves aspect angles and orb from the stored config.
     private func aspectParameters(config: ResearchConfig) -> (angles: [Double], orb: Double) {

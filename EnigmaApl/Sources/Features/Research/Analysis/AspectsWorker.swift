@@ -35,22 +35,31 @@ public nonisolated enum AspectsWorkerError: Error {
 /// each enabled aspect, separately for real-data and control-group records.
 ///
 /// An aspect is detected when the shortest arc between two longitudes differs from
-/// the aspect angle by no more than `orb` degrees.
+/// the aspect angle by no more than the maximum orb for that combination:
+/// `baseOrb × aspect orb fraction × max(orb fraction factor 1, orb fraction factor 2)`.
+/// This is the same orb as used in the radix analysis (`AspectsOrchestrator`).
 public nonisolated struct AspectsWorker {
 
     private let binaryFile: ResultsBinaryFile
     private let config: ResearchConfig
     /// Aspect angles (degrees) to test, e.g. [0, 60, 90, 120, 180].
     private let aspectAngles: [Double]
-    /// Maximum allowed deviation from the exact aspect angle.
-    private let orb: Double
+    /// Orb fraction (orb percentage / 100) per aspect, in the same order as `aspectAngles`.
+    private let aspectOrbFractions: [Double]
+    /// Orb fraction (orb percentage / 100) per factor. Missing factors use 1.0.
+    private let factorOrbFractions: [Factors: Double]
+    /// Base orb in degrees.
+    private let baseOrb: Double
 
     public init(binaryFile: ResultsBinaryFile, config: ResearchConfig,
-                aspectAngles: [Double], orb: Double) {
+                aspectAngles: [Double], aspectOrbFractions: [Double],
+                factorOrbFractions: [Factors: Double], baseOrb: Double) {
         self.binaryFile = binaryFile
         self.config = config
         self.aspectAngles = aspectAngles
-        self.orb = orb
+        self.aspectOrbFractions = aspectOrbFractions
+        self.factorOrbFractions = factorOrbFractions
+        self.baseOrb = baseOrb
     }
 
     public func run() throws -> AspectsResult {
@@ -67,6 +76,16 @@ public nonisolated struct AspectsWorker {
         var controlCounts = [[[Int]]](repeating: [[Int]](repeating: [Int](repeating: 0, count: m), count: n), count: n)
         var skipped = 0
         let implicit = (0..<n).map { i in (0..<n).map { j in ImplicitAspects.isImplicit(layouts[i].factor, layouts[j].factor) } }
+        // maxOrbs[i][j][k] = maximum orb for factor i, factor j and aspect k
+        let factorFractions = layouts.map { factorOrbFractions[$0.factor] ?? 1.0 }
+        let maxOrbs: [[[Double]]] = (0..<n).map { i in
+            (0..<n).map { j in
+                let factorFraction = max(factorFractions[i], factorFractions[j])
+                return (0..<m).map { k in
+                    baseOrb * factorFraction * (k < aspectOrbFractions.count ? aspectOrbFractions[k] : 1.0)
+                }
+            }
+        }
 
         for position in 0..<recordCount {
             guard let (_, isData, regionData) = try? binaryFile.read(at: position) else {
@@ -89,7 +108,7 @@ public nonisolated struct AspectsWorker {
                     guard !implicit[i][j], let lonJ = longitudes[j] else { continue }
                     let arc = shortestArc(lonI, lonJ)
                     for (k, angle) in aspectAngles.enumerated() {
-                        if abs(arc - angle) <= orb {
+                        if abs(arc - angle) <= maxOrbs[i][j][k] {
                             if isData {
                                 dataCounts[i][j][k] += 1
                             } else {

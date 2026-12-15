@@ -47,11 +47,15 @@
 "view.researchprojectdetailscreen.label.name"               = "Naam";
 "view.researchprojectdetailscreen.label.description"        = "Omschrijving";
 "view.researchprojectdetailscreen.label.inquiry"            = "Type onderzoek";
+"view.researchprojectdetailscreen.label.factors"            = "Factoren";
+"view.researchprojectdetailscreen.label.aspects"            = "Aspecten";
 "view.researchprojectdetailscreen.label.cgmult"             = "Vermenigvuldiger controlegroep";
 "view.researchprojectdetailscreen.label.path"               = "Projectmap";
 "view.researchprojectdetailscreen.label.created"            = "Aangemaakt";
 "view.researchprojectdetailscreen.label.orb"                = "Orb";
 "view.researchprojectdetailscreen.orb.fromconfig"           = "Uit configuratie";
+"view.researchprojectdetailscreen.label.baseorb"            = "Basisorb";
+"view.researchprojectdetailscreen.baseorb.fromconfig"       = "volgens configuratie";
 "view.researchprojectdetailscreen.label.housesystem"        = "Huizensysteem";
 "view.researchprojectdetailscreen.label.dial"               = "Wijzerplaten";
 "view.researchprojectdetailscreen.label.harmonicnr"         = "Harmonic getal";
@@ -113,6 +117,7 @@
 "view.researchresultscreen.export.failed"              = "Exporteren mislukt.";
 "view.researchresultscreen.button.back"                = "Terug";
 
+"view.researchresultscreen.csv.inquiry"   = "Type onderzoek";
 "view.researchresultscreen.csv.data"      = "Data";
 "view.researchresultscreen.csv.control"   = "Controlegroep";
 "view.researchresultscreen.csv.total"     = "Totaal";
@@ -143,6 +148,7 @@
 "view.researchprojectconfigscreen.section.housesystem" ="Huizensysteem";
 "view.researchprojectconfigscreen.orb.fromconfig"      = "Gebruik orb uit configuratie";
 "view.researchprojectconfigscreen.orb.override"        = "Overschrijf met vaste orb";
+"view.researchprojectconfigscreen.orb.overridebase"    = "Overschrijf met vaste basisorb";
 "view.researchprojectconfigscreen.orb.value"           = "Orb (graden)";
 "view.researchprojectconfigscreen.section.dial"        = "Schaltype";
 "view.researchprojectconfigscreen.dial.360"            = "360°";

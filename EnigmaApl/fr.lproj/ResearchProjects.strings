@@ -47,11 +47,15 @@
 "view.researchprojectdetailscreen.label.name"               = "Nom";
 "view.researchprojectdetailscreen.label.description"        = "Description";
 "view.researchprojectdetailscreen.label.inquiry"            = "Type d'investigation";
+"view.researchprojectdetailscreen.label.factors"            = "Facteurs";
+"view.researchprojectdetailscreen.label.aspects"            = "Aspects";
 "view.researchprojectdetailscreen.label.cgmult"             = "Multiplicateur du groupe de contrôle";
 "view.researchprojectdetailscreen.label.path"               = "Dossier du projet";
 "view.researchprojectdetailscreen.label.created"            = "Créé le";
 "view.researchprojectdetailscreen.label.orb"                = "Orbe";
 "view.researchprojectdetailscreen.orb.fromconfig"           = "De la configuration";
+"view.researchprojectdetailscreen.label.baseorb"            = "Orbe de base";
+"view.researchprojectdetailscreen.baseorb.fromconfig"       = "selon la configuration";
 "view.researchprojectdetailscreen.label.housesystem"        = "Système de maisons";
 "view.researchprojectdetailscreen.label.dial"               = "Types de cadran";
 "view.researchprojectdetailscreen.label.harmonicnr"         = "Nombre harmonique";
@@ -113,6 +117,7 @@
 "view.researchresultscreen.export.failed"              = "Échec de l'export.";
 "view.researchresultscreen.button.back"                = "Retour";
 
+"view.researchresultscreen.csv.inquiry"   = "Type d'investigation";
 "view.researchresultscreen.csv.data"      = "Données";
 "view.researchresultscreen.csv.control"   = "Groupe de contrôle";
 "view.researchresultscreen.csv.total"     = "Total";
@@ -143,6 +148,7 @@
 "view.researchprojectconfigscreen.section.housesystem" ="Système de maisons";
 "view.researchprojectconfigscreen.orb.fromconfig"      = "Utiliser l'orbe de la configuration";
 "view.researchprojectconfigscreen.orb.override"        = "Remplacer par un orbe unique";
+"view.researchprojectconfigscreen.orb.overridebase"    = "Remplacer par un orbe de base fixe";
 "view.researchprojectconfigscreen.orb.value"           = "Orbe (degrés)";
 "view.researchprojectconfigscreen.section.dial"        = "Type de cadran";
 "view.researchprojectconfigscreen.dial.360"            = "360°";

@@ -205,6 +205,17 @@ public nonisolated enum Factors: Int, CaseIterable, Codable, Sendable {
     /// and must not appear in general factor-selection UI (config screens, pickers, etc.).
     static let selectableCases: [Factors] = allCases.filter { $0 != .logTimeScale && $0 != .agePoint }
 
+    /// Factors that by definition have no astronomical (ecliptic) latitude: they lie on the ecliptic.
+    /// For these factors an out-of-bounds analysis is meaningless.
+    static let factorsWithoutLatitude: Set<Factors> = [
+        .sun, .mc, .ascendant, .northNode, .southNode,
+        .persephoneRam, .hermesRam, .persephoneCarteret, .vulcanusCarteret,
+        .blackSun, .diamond, .apogeeDuval, .priapusDuval
+    ]
+
+    /// `true` when this factor can have an astronomical (ecliptic) latitude.
+    var canHaveLatitude: Bool { !Factors.factorsWithoutLatitude.contains(self) }
+
     static func fromIndex(_ index: Int) -> Factors? {
         guard index >= 0 && index < Factors.allCases.count else {
             return nil

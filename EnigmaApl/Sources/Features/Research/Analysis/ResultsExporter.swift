@@ -17,7 +17,7 @@ nonisolated enum ResultsExporterError: Error {
 /// Each `AnalysisResult` case produces its own column layout.
 /// The file is written to `destinationPath` and overwrites any existing file.
 ///
-/// Output order: data section first, control-group section second.
+/// Output order: a line with the type of inquiry, then the data section, then the control-group section.
 /// When `divisor` > 1, control-group counts are divided by `divisor` and
 /// formatted to one decimal place (matching the "Proportional" view in the UI).
 nonisolated struct ResultsExporter {
@@ -42,14 +42,33 @@ nonisolated struct ResultsExporter {
         case .declMidpoints(let r):     csv = buildDeclMidpointsCsv(r, divisor: divisor)
         case .oob(let r):               csv = buildOobCsv(r, divisor: divisor)
         }
+        let output = "\(inquiryLine(for: result))\n\n\(csv)"
         do {
-            try csv.write(toFile: destinationPath, atomically: true, encoding: .utf8)
+            try output.write(toFile: destinationPath, atomically: true, encoding: .utf8)
         } catch {
             throw ResultsExporterError.writeFailed(destinationPath)
         }
     }
 
     // MARK: - Helpers
+
+    /// First line of every export: the localized type of inquiry.
+    private func inquiryLine(for result: AnalysisResult) -> String {
+        let inquiry: Inquiries
+        switch result {
+        case .factorsInSigns:  inquiry = .factorsInSigns
+        case .factorsInHouses: inquiry = .factorsInHouses
+        case .aspects:         inquiry = .aspects
+        case .unaspect:        inquiry = .unaspect
+        case .midpoints:       inquiry = .midpoints
+        case .harmonics:       inquiry = .harmonics
+        case .parallels:       inquiry = .parallels
+        case .declMidpoints:   inquiry = .declMidpoints
+        case .oob:             inquiry = .oob
+        }
+        let inquiryName = NSLocalizedString(inquiry.rbKey, bundle: .main, comment: "")
+        return "\(t(ResearchProjectsKeys.csvInquiry));\(inquiryName)"
+    }
 
     /// Localized display name of a factor, in the language of the user interface.
     private func name(_ factor: Factors) -> String {
@@ -310,12 +329,14 @@ nonisolated struct ResultsExporter {
         for c in result.counts {
             lines.append("\(name(c.factorA));\(name(c.factorB));\(name(c.occupant));\(c.dialSize);\(c.dataCount)")
         }
+        lines.append("\(lblTotal);;;;\(result.counts.reduce(0) { $0 + $1.dataCount })")
         lines.append("")
         lines.append(lblControl)
         lines.append(colHeader)
         for c in result.counts {
             lines.append("\(name(c.factorA));\(name(c.factorB));\(name(c.occupant));\(c.dialSize);\(ctrl(c.controlCount, divisor: divisor))")
         }
+        lines.append("\(lblTotal);;;;\(ctrl(result.counts.reduce(0) { $0 + $1.controlCount }, divisor: divisor))")
 
         if result.skippedRecords > 0 {
             lines.append("")
@@ -349,12 +370,14 @@ nonisolated struct ResultsExporter {
         for c in result.counts {
             lines.append("\(name(c.harmonicFactor));\(name(c.radixFactor));\(c.dataCount)")
         }
+        lines.append("\(lblTotal);;\(result.counts.reduce(0) { $0 + $1.dataCount })")
         lines.append("")
         lines.append(lblControl)
         lines.append(colHeader)
         for c in result.counts {
             lines.append("\(name(c.harmonicFactor));\(name(c.radixFactor));\(ctrl(c.controlCount, divisor: divisor))")
         }
+        lines.append("\(lblTotal);;\(ctrl(result.counts.reduce(0) { $0 + $1.controlCount }, divisor: divisor))")
 
         if result.skippedRecords > 0 {
             lines.append("")
@@ -445,12 +468,14 @@ nonisolated struct ResultsExporter {
         for c in result.counts {
             lines.append("\(name(c.factorA));\(name(c.factorB));\(name(c.occupant));\(c.dataCount)")
         }
+        lines.append("\(lblTotal);;;\(result.counts.reduce(0) { $0 + $1.dataCount })")
         lines.append("")
         lines.append(lblControl)
         lines.append(colHeader)
         for c in result.counts {
             lines.append("\(name(c.factorA));\(name(c.factorB));\(name(c.occupant));\(ctrl(c.controlCount, divisor: divisor))")
         }
+        lines.append("\(lblTotal);;;\(ctrl(result.counts.reduce(0) { $0 + $1.controlCount }, divisor: divisor))")
 
         if result.skippedRecords > 0 {
             lines.append("")
@@ -484,12 +509,14 @@ nonisolated struct ResultsExporter {
         for c in result.counts {
             lines.append("\(name(c.factor));\(c.dataCount)")
         }
+        lines.append("\(lblTotal);\(result.counts.reduce(0) { $0 + $1.dataCount })")
         lines.append("")
         lines.append(lblControl)
         lines.append(colHeader)
         for c in result.counts {
             lines.append("\(name(c.factor));\(ctrl(c.controlCount, divisor: divisor))")
         }
+        lines.append("\(lblTotal);\(ctrl(result.counts.reduce(0) { $0 + $1.controlCount }, divisor: divisor))")
 
         if result.skippedRecords > 0 {
             lines.append("")

@@ -151,7 +151,7 @@ struct ResearchProjectInputScreen: View {
                 FieldBlock(t(ResearchProjectsKeys.labelCgMult)) {
                     TextField("", text: $cgMultiplicationText)
                         .textFieldStyle(.roundedBorder)
-                        .frame(maxWidth: 80)
+                        .frame(width: 110)
                         .onChange(of: cgMultiplicationText) { _, newValue in
                             let filtered = newValue.filter(\.isNumber)
                             let capped = Int(filtered).map { min($0, 1000) }.map { String($0) } ?? filtered
@@ -399,6 +399,7 @@ struct ResearchProjectConfigScreen: View {
                 ForEach(Factors.selectableCases, id: \.self) { factor in
                     Toggle(NSLocalizedString(FactorKeys.key(for: factor), bundle: .main, comment: ""),
                            isOn: toggleBinding(for: factor))
+                    .disabled(!isSelectable(factor))
                 }
             }
             .padding(4)
@@ -445,7 +446,7 @@ struct ResearchProjectConfigScreen: View {
                     Text(t(ResearchProjectsKeys.configOrbFromConfig))
                         .foregroundStyle(.secondary)
                 }
-                Toggle(t(ResearchProjectsKeys.configOrbOverride), isOn: $overrideOrb)
+                Toggle(t(ResearchProjectsKeys.configBaseOrbOverride), isOn: $overrideOrb)
                 if overrideOrb {
                     HStack(spacing: 4) {
                         Text("\(orbDeg)°")
@@ -477,7 +478,7 @@ struct ResearchProjectConfigScreen: View {
                     Text(t(ResearchProjectsKeys.configOrbFromConfig))
                         .foregroundStyle(.secondary)
                 }
-                Toggle(t(ResearchProjectsKeys.configOrbOverride), isOn: $overrideUnaspectOrb)
+                Toggle(t(ResearchProjectsKeys.configBaseOrbOverride), isOn: $overrideUnaspectOrb)
                 if overrideUnaspectOrb {
                     HStack(spacing: 4) {
                         Text("\(unaspectOrbDeg)°")
@@ -692,6 +693,11 @@ struct ResearchProjectConfigScreen: View {
 
     // MARK: - Bindings
 
+    /// OOB requires a factor that can have latitude; all other inquiries accept every factor.
+    private func isSelectable(_ factor: Factors) -> Bool {
+        draft.inquiry != .oob || factor.canHaveLatitude
+    }
+
     private func toggleBinding(for factor: Factors) -> Binding<Bool> {
         Binding(
             get: { selectedFactors.contains(factor) },
@@ -712,7 +718,8 @@ struct ResearchProjectConfigScreen: View {
         guard !initialized else { return }
         initialized = true
         if let config = activeConfig {
-            selectedFactors = Set(config.factorConfig.factorSettings.filter(\.isUsed).map(\.factor))
+            selectedFactors = Set(config.factorConfig.factorSettings.filter(\.isUsed).map(\.factor)
+                .filter { isSelectable($0) })
             selectedHouseSystem = config.calculationConfig.houseSystem
             if draft.inquiry == .aspects {
                 selectedAspects = Set(config.aspectConfig.aspectSettings.filter(\.isUsed).map(\.aspect))
@@ -801,6 +808,19 @@ struct ResearchProjectConfigScreen: View {
             ? selectedAspects.map(\.rawValue).sorted()
             : nil
 
+        // Orb percentages of factors and aspects, used for the aspect orb (as in the radix analysis).
+        var factorOrbPercentages: [OrbPercentage]? = nil
+        var aspectOrbPercentages: [OrbPercentage]? = nil
+        // Aspects: only the selected aspects. Unaspected: all aspects, as that inquiry checks every aspect.
+        if draft.inquiry == .aspects || draft.inquiry == .unaspect, let config = activeConfig {
+            factorOrbPercentages = config.factorConfig.factorSettings
+                .filter { selectedFactors.contains($0.factor) }
+                .map { OrbPercentage(id: $0.factor.rawValue, percentage: $0.orbPercentage) }
+            aspectOrbPercentages = config.aspectConfig.aspectSettings
+                .filter { draft.inquiry == .unaspect || selectedAspects.contains($0.aspect) }
+                .map { OrbPercentage(id: $0.aspect.rawValue, percentage: $0.orbPercentage) }
+        }
+
         var enabledDialSizes: [Int]? = nil
         if draft.inquiry == .midpoints {
             var sizes: [Int] = []
@@ -823,7 +843,9 @@ struct ResearchProjectConfigScreen: View {
             harmonicOrbOverride: harmonicOrbOverride,
             parallelOrbOverride: parallelOrbOverride,
             enabledDialSizes: enabledDialSizes,
-            harmonicNumber: resolvedHarmonicNumber
+            harmonicNumber: resolvedHarmonicNumber,
+            factorOrbPercentages: factorOrbPercentages,
+            aspectOrbPercentages: aspectOrbPercentages
         )
 
         // A folder from the settings comes from a resolved bookmark: the sandbox only grants
@@ -1122,19 +1144,36 @@ struct ResearchProjectDetailScreen: View {
     private var configInfoRows: some View {
         if let config = try? ResearchConfig.from(json: project.config),
            let inquiry = project.inquiryType {
+            // All selected factors, in the same order as in the results.
+            LabeledContent(t(ResearchProjectsKeys.detailLabelFactors)) {
+                Text(config.enabledFactors
+                    .map { NSLocalizedString($0.localizedName, bundle: .main, comment: "") }
+                    .joined(separator: ", "))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .multilineTextAlignment(.leading)
+            }
             switch inquiry {
             case .factorsInHouses:
                 LabeledContent(t(ResearchProjectsKeys.detailLabelHouseSystem)) {
                     Text(NSLocalizedString(config.houseSystem.localizedName, bundle: .main, comment: ""))
                 }
             case .aspects:
-                LabeledContent(t(ResearchProjectsKeys.detailLabelOrb)) {
+                // All selected aspects, in the order of the Aspects enum.
+                LabeledContent(t(ResearchProjectsKeys.detailLabelAspects)) {
+                    Text((config.enabledAspectIds ?? []).sorted()
+                        .compactMap { Aspects(rawValue: $0) }
+                        .map { NSLocalizedString($0.rbKey, bundle: .main, comment: "") }
+                        .joined(separator: ", "))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
+                }
+                LabeledContent(t(ResearchProjectsKeys.detailLabelBaseOrb)) {
                     if let orb = config.aspectOrbOverride {
                         let (d, m) = researchSexagesimalFromDouble(orb)
                         Text("\(d)° \(m)'")
                     } else if let orb = config.orbConfig?.aspectBaseOrb {
                         let (d, m) = researchSexagesimalFromDouble(orb)
-                        Text("\(d)° \(m)'")
+                        Text("\(d)° \(m)' \(t(ResearchProjectsKeys.detailBaseOrbFromConfig))")
                             .foregroundStyle(.secondary)
                     } else {
                         Text(t(ResearchProjectsKeys.detailOrbFromConfig))
@@ -1142,13 +1181,13 @@ struct ResearchProjectDetailScreen: View {
                     }
                 }
             case .unaspect:
-                LabeledContent(t(ResearchProjectsKeys.detailLabelOrb)) {
+                LabeledContent(t(ResearchProjectsKeys.detailLabelBaseOrb)) {
                     if let orb = config.unaspectOrbOverride {
                         let (d, m) = researchSexagesimalFromDouble(orb)
                         Text("\(d)° \(m)'")
                     } else if let orb = config.orbConfig?.aspectBaseOrb {
                         let (d, m) = researchSexagesimalFromDouble(orb)
-                        Text("\(d)° \(m)'")
+                        Text("\(d)° \(m)' \(t(ResearchProjectsKeys.detailBaseOrbFromConfig))")
                             .foregroundStyle(.secondary)
                     } else {
                         Text(t(ResearchProjectsKeys.detailOrbFromConfig))
@@ -2109,6 +2148,10 @@ private struct UnaspectResultView: View {
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(idx.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
                 }
+                Divider()
+                totalRow(leadingWidths: [factorWidth],
+                         total: result.counts.reduce(0) { $0 + (isData ? $1.dataCount : $1.controlCount) },
+                         totalWidth: countWidth, isData: isData, divisor: divisor)
             }
         }
     }
@@ -2164,6 +2207,10 @@ private struct MidpointsResultView: View {
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(idx.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
                     }
+                    Divider()
+                    totalRow(leadingWidths: [factorWidth, factorWidth, factorWidth, dialWidth],
+                             total: result.counts.reduce(0) { $0 + (isData ? $1.dataCount : $1.controlCount) },
+                             totalWidth: countWidth, isData: isData, divisor: divisor)
                 }
             }
         }
@@ -2215,6 +2262,10 @@ private struct HarmonicsResultView: View {
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(idx.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
                 }
+                Divider()
+                totalRow(leadingWidths: [factorWidth, factorWidth],
+                         total: result.counts.reduce(0) { $0 + (isData ? $1.dataCount : $1.controlCount) },
+                         totalWidth: countWidth, isData: isData, divisor: divisor)
             }
         }
     }
@@ -2365,6 +2416,10 @@ private struct DeclMidpointsResultView: View {
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(idx.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
                     }
+                    Divider()
+                    totalRow(leadingWidths: [factorWidth, factorWidth, factorWidth],
+                             total: result.counts.reduce(0) { $0 + (isData ? $1.dataCount : $1.controlCount) },
+                             totalWidth: countWidth, isData: isData, divisor: divisor)
                 }
             }
         }
@@ -2413,12 +2468,34 @@ private struct OobResultView: View {
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(idx.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
                 }
+                Divider()
+                totalRow(leadingWidths: [factorWidth],
+                         total: result.counts.reduce(0) { $0 + (isData ? $1.dataCount : $1.controlCount) },
+                         totalWidth: countWidth, isData: isData, divisor: divisor)
             }
         }
     }
 }
 
 // MARK: - Shared helpers
+
+/// Totals row for single-count result tables: the label in the first column,
+/// empty space for the remaining leading columns and the summed count in the last column.
+@ViewBuilder
+private func totalRow(leadingWidths: [CGFloat], total: Int, totalWidth: CGFloat,
+                      isData: Bool, divisor: Int) -> some View {
+    HStack(spacing: 4) {
+        Text(t(ResearchProjectsKeys.resultRowTotal))
+            .frame(width: leadingWidths.first ?? 0, alignment: .leading)
+        ForEach(Array(leadingWidths.dropFirst().enumerated()), id: \.offset) { _, w in
+            Spacer().frame(width: w)
+        }
+        Text(isData ? "\(total)" : controlText(total, divisor: divisor))
+            .frame(width: totalWidth, alignment: .trailing)
+    }
+    .font(.caption.weight(.semibold))
+    .padding(.horizontal, 8).padding(.vertical, 3)
+}
 
 /// Formats a control-group count. When divisor > 1 the value is scaled down
 /// to match the size of the data group, and shown with one decimal place.
