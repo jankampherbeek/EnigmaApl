@@ -14,6 +14,13 @@ struct PositionsScreen: View {
         activeConfigs.first?.calculationConfig ?? CalculationConfig()
     }
 
+    /// Factors selected (isUsed) in the active configuration. The positions list shows every
+    /// selected factor, regardless of whether it is drawn in the chart wheel.
+    private var usedFactors: Set<Factors> {
+        let settings = activeConfigs.first?.factorConfig.factorSettings ?? FactorConfig.defaultSettings
+        return Set(settings.filter { $0.isUsed }.map { $0.factor })
+    }
+
     @Environment(\.horizontalSizeClass) private var hSizeClass
 
     @State private var selectedSystem: CoordinateSystems = .ecliptical
@@ -28,7 +35,7 @@ struct PositionsScreen: View {
             factor.calculationType != .Mundane
                 && factor.calculationType != .Unknown
                 && !chart.omittedFactors.contains(factor)
-                && FactorDisplaySelector.shouldDraw(factor)
+                && usedFactors.contains(factor)
         }
     }
 

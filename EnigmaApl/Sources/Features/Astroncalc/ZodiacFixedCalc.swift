@@ -19,8 +19,9 @@ public nonisolated struct ZodiacFixedCalc {
             case .zeroAries:
                 longitude = 0.0
             default:
-                Logger.log.error ("Unsupported factor \(factor) in ZodiacFixedCalc")
-                break;
+                // Only zodiac-fixed factors are handled here; skip all others so they are
+                // not overwritten with a position at 0° Aries.
+                continue
             }
                     
             let fullPositionCalc = FullPositionFromLongitude()

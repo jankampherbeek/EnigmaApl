@@ -171,7 +171,16 @@ public nonisolated struct AstronCalcOrchestrator {
 
         if let zodiacFixedFactors = factorsByType[.ZodiacFixed], !zodiacFixedFactors.isEmpty {
             let zodiacFixedCalc = ZodiacFixedCalc()
-            let zodiacFixedCoordinates = zodiacFixedCalc.zodiacFixedFactors(calcRequest: request, obliquity: obliquity, seWrapper: seWrapper)
+            let zodiacFixedRequest = CalcRequest(
+                JulianDay: request.JulianDay,
+                FactorsToUse: zodiacFixedFactors,
+                HouseSystem: request.HouseSystem,
+                Latitude: request.Latitude,
+                Longitude: request.Longitude,
+                Height: request.Height,
+                calculationConfig: request.calculationConfig
+            )
+            let zodiacFixedCoordinates = zodiacFixedCalc.zodiacFixedFactors(calcRequest: zodiacFixedRequest, obliquity: obliquity, seWrapper: seWrapper)
             allCoordinates.merge(zodiacFixedCoordinates) { (_, new) in new }
         }
         
