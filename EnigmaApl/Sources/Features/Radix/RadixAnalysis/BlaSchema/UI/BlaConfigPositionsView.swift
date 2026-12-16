@@ -20,7 +20,8 @@ struct BlaConfigPositionsView: View {
                         .foregroundStyle(.secondary)
 
                     Picker(t(BlaSchemaKeys.configHouseSystem), selection: $model.houseSystem) {
-                        ForEach(HouseSystems.allCases, id: \.self) { system in
+                        // The BLA schema needs house cusps, so 'No houses' is not offered.
+                        ForEach(HouseSystems.allCases.filter { $0 != .noHouses }, id: \.self) { system in
                             Text(LocalizedStringKey(system.localizedName)).tag(system)
                         }
                     }

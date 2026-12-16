@@ -80,9 +80,11 @@ struct EnneagramOrchestrator {
     }
 
     /// Builds a [Double] where index 0 is unused and [1..12] are the cusp longitudes.
+    /// Empty when the chart has no cusps ('No houses'), so houses are not used.
     private static func buildCuspArray(chart: FullChart) -> [Double] {
-        var arr = [Double](repeating: 0.0, count: 13)
         let cusps = chart.HousePositions.cusps
+        guard cusps.count >= 12 else { return [] }
+        var arr = [Double](repeating: 0.0, count: 13)
         for i in 0..<min(12, cusps.count) {
             arr[i + 1] = cusps[i].longitude
         }

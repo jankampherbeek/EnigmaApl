@@ -19,6 +19,8 @@ nonisolated struct PositionsKeys {
     static let decl            = "positions.header.decl"
     static let dist            = "positions.header.dist"
     static let cuspNumber      = "positions.header.cuspnumber"
+    static let cuspAscendant   = "positions.cusp.ascendant"
+    static let cuspMc          = "positions.cusp.mc"
     static let empty           = "positions.empty"
     static let help            = "positions.help"
     static let porphyryFallback = "positions.warning.porphyryfallback"

@@ -3,9 +3,17 @@
 // Created by Jan Kampherbeek 2026
 
 import SwiftUI
+import SwiftData
 
 struct EnneagramOptionsView: View {
     @EnvironmentObject private var enneagramModel: EnneagramModel
+    @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
+    private var activeConfigs: [UserConfiguration]
+
+    /// False when the configuration uses 'No houses': there are no cusps, so houses cannot be used.
+    private var hasHouses: Bool {
+        (activeConfigs.first?.calculationConfig.houseSystem ?? .placidus) != .noHouses
+    }
 
     /// Display order matches the Windows reference application.
     private static let supportedFactors: [Factors] = [
@@ -62,7 +70,10 @@ struct EnneagramOptionsView: View {
                 // Calculation options
                 GroupBox(label: Text(t(EnneagramKeys.optionsSettings)).font(.headline)) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Toggle(t(EnneagramKeys.optUseHouses),   isOn: $enneagramModel.options.useHouses)
+                        // Shown as off and disabled with 'No houses'; the user's own choice is kept for other house systems.
+                        Toggle(t(EnneagramKeys.optUseHouses),
+                               isOn: hasHouses ? $enneagramModel.options.useHouses : .constant(false))
+                            .disabled(!hasHouses)
                         Toggle(t(EnneagramKeys.optDoublePluto), isOn: $enneagramModel.options.doublePluto)
                         Toggle(t(EnneagramKeys.optUpdated),     isOn: $enneagramModel.options.useUpdatedVersion)
                     }

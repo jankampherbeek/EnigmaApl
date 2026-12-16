@@ -26,7 +26,7 @@ struct ProgressiveCalendarSiderealTests {
             Longitude: geoLon,
             Height: 0.0,
             calculationConfig: CalculationConfig(
-                houseSystem: HouseSystems(rawValue: houseSystemId) ?? .noHouses,
+                houseSystem: .regiomontanus,
                 ayanamsha: ayanamsha,
                 observerPosition: .geoCentric,
                 projectionType: .twoDimensional,

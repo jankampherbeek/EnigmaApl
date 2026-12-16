@@ -75,6 +75,12 @@ struct HouseTypeWheelCanvas: View {
 func drawHouseTypeWheel(_ ctx: inout GraphicsContext, center: CGPoint, outerRadius: Double,
                         plotData: WheelPlotData, theme: WheelTheme, showAspects: Bool = false) {
     let cusps       = plotData.cuspLongitudes
+    // Without cusps (house system 'No houses') the house-based wheel is drawn as a sign-based wheel.
+    guard cusps.count >= 12 else {
+        drawZodiacTypeWheel(&ctx, center: center, outerRadius: outerRadius,
+                            plotData: plotData, theme: theme, showAspects: showAspects)
+        return
+    }
 
     drawHouseCircles(&ctx, center: center, outerRadius: outerRadius, theme: theme)
     if cusps.count >= 12 {

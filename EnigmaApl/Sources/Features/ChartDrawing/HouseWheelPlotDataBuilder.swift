@@ -11,6 +11,13 @@ struct HouseWheelPlotDataBuilder {
         let mcLong  = chart.HousePositions.midheaven.longitude
         let cusps   = chart.HousePositions.cusps.map { $0.longitude }
         let hasTime = true
+        // Without cusps (house system 'No houses') the house-based wheel is drawn as a sign-based wheel.
+        guard cusps.count >= 12 else {
+            let signBased = WheelPlotDataBuilder.build(from: chart, config: config)
+            return WheelPlotData(ascendantLongitude: signBased.ascendantLongitude, mcLongitude: signBased.mcLongitude,
+                                 cuspLongitudes: [], planetItems: signBased.planetItems,
+                                 hasTime: signBased.hasTime, aspectItems: [])
+        }
 
         var items: [WheelPlotItem] = []
         for (factor, position) in chart.Coordinates {

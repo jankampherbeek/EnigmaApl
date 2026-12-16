@@ -68,7 +68,7 @@ func drawCuspTexts(_ ctx: inout GraphicsContext, center: CGPoint, outerRadius: D
     let fontSize = WheelMetrics.fontSize(WheelMetrics.positionTextFraction, outerRadius: outerRadius)
     let ascLong  = data.ascendantLongitude
 
-    for cuspLong in data.cuspLongitudes {
+    for cuspLong in data.cuspOrAngleLongitudes {
         let angle  = WheelGeometry.mundaneAngle(longitude: cuspLong, ascendantLongitude: ascLong)
         let pt     = WheelGeometry.point(angleDeg: angle, radius: r, center: center)
         let rotDeg = cuspTextRotation(angle: angle)

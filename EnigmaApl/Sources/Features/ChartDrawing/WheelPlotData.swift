@@ -35,6 +35,16 @@ struct WheelPlotData {
     let hasTime: Bool               // false = no houses, no ASC/MC shown
     let aspectItems: [WheelAspectItem]
 
+    /// Longitudes of the house cusps; without cusps (house system 'No houses') the ascendant and MC.
+    var cuspOrAngleLongitudes: [Double] {
+        cuspLongitudes.isEmpty ? [ascendantLongitude, mcLongitude] : cuspLongitudes
+    }
+
+    /// True if entry `index` of `cuspOrAngleLongitudes` is an angle (ascendant, IC, descendant or MC).
+    func isAngle(cuspOrAngleIndex index: Int) -> Bool {
+        cuspLongitudes.isEmpty || index % 3 == 0
+    }
+
     /// An empty plot (nothing loaded yet).
     static let empty = WheelPlotData(
         ascendantLongitude: 0,

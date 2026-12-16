@@ -134,8 +134,11 @@ struct CompositeOrchestrator {
             cuspPosition(longitude: MidpointsCalculator.circularMean(longitudes), geo: nil)
         }
 
+        // Charts calculated with 'No houses' have no cusps; the composite then has no cusps either.
+        let withoutCusps = charts.contains { $0.HousePositions.cusps.isEmpty }
+
         func midpointsOnlyHousePositions() -> HousePositions {
-            let cuspCount = charts[0].HousePositions.cusps.count
+            let cuspCount = charts.map { $0.HousePositions.cusps.count }.min() ?? 0
             let cusps = (0..<cuspCount).map { index in
                 meanCusp(charts.map { $0.HousePositions.cusps[index].longitude })
             }
@@ -170,7 +173,7 @@ struct CompositeOrchestrator {
 
             let cuspCount = result.cusps.count - 1
             return HousePositions(
-                cusps: (1...cuspCount).map { position(result.cusps[$0]) },
+                cusps: withoutCusps ? [] : (1...cuspCount).map { position(result.cusps[$0]) },
                 ascendant: position(result.ascmc[0]),
                 midheaven: position(result.ascmc[1]),
                 eastpoint: position(result.ascmc[4]),

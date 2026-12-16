@@ -120,9 +120,9 @@ private func drawRingCuspLines(_ ctx: inout GraphicsContext, center: CGPoint,
     let thick   = WheelMetrics.strokeWidth(WheelMetrics.strokeFraction * 2.0, outerRadius: outerRadius)
     let ascLong = data.ascendantLongitude
 
-    for (i, cuspLong) in data.cuspLongitudes.enumerated() {
+    for (i, cuspLong) in data.cuspOrAngleLongitudes.enumerated() {
         let angle = WheelGeometry.mundaneAngle(longitude: cuspLong, ascendantLongitude: ascLong)
-        let lw    = (i % 3 == 0) ? thick : thin
+        let lw    = data.isAngle(cuspOrAngleIndex: i) ? thick : thin
         let p2    = WheelGeometry.point(angleDeg: angle, radius: ringR, center: center)
         var path  = Path(); path.move(to: center); path.addLine(to: p2)
         ctx.stroke(path, with: .color(Color(white: 0.75)),
@@ -138,7 +138,7 @@ private func drawRingCuspLabels(_ ctx: inout GraphicsContext, center: CGPoint,
     let fontSize = WheelMetrics.fontSize(WheelMetrics.positionTextFraction, outerRadius: outerRadius)
     let ascLong  = data.ascendantLongitude
 
-    for cuspLong in data.cuspLongitudes {
+    for cuspLong in data.cuspOrAngleLongitudes {
         let angle  = WheelGeometry.mundaneAngle(longitude: cuspLong, ascendantLongitude: ascLong)
         let pt     = WheelGeometry.point(angleDeg: angle, radius: r, center: center)
         let label  = ringPositionLabel(longitude: cuspLong, textSize: fontSize, color: theme.cuspText)
@@ -163,7 +163,7 @@ private func drawRingInterceptedSignGlyphs(_ ctx: inout GraphicsContext, center:
     let ascLong  = data.ascendantLongitude
 
     // Determine which sign indices (0–11) contain at least one cusp.
-    let occupiedSigns = Set(data.cuspLongitudes.map { Int($0 / 30.0) % 12 })
+    let occupiedSigns = Set(data.cuspOrAngleLongitudes.map { Int($0 / 30.0) % 12 })
 
     for signIdx in 0..<12 where !occupiedSigns.contains(signIdx) {
         let midLong  = Double(signIdx) * 30.0 + 15.0

@@ -94,7 +94,9 @@ nonisolated struct SecondaryCuspsCalculator {
             return ProgressivePosition(longitude: normalize(tropicalLongitude - ayanamshaOffset), declination: declination)
         }
 
-        let cusps = houses.cusps.count > 1 ? houses.cusps[1...].map { position($0) } : []
+        // With house system 'No houses' only the ascendant and MC are progressed: no cusps.
+        let withCusps = radixRequest.calculationConfig.houseSystem != .noHouses && houses.cusps.count > 1
+        let cusps = withCusps ? houses.cusps[1...].map { position($0) } : []
         return SecondaryCuspPositions(
             method: method,
             cusps: cusps,

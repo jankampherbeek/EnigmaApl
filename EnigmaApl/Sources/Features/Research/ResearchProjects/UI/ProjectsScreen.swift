@@ -410,7 +410,8 @@ struct ResearchProjectConfigScreen: View {
     private var houseSystemSection: some View {
         GroupBox(t(ResearchProjectsKeys.configSectionHouseSystem)) {
             Picker("", selection: $selectedHouseSystem) {
-                ForEach(HouseSystems.allCases, id: \.self) { system in
+                // Factors in houses needs house cusps, so 'No houses' is not offered.
+                ForEach(HouseSystems.allCases.filter { $0 != .noHouses }, id: \.self) { system in
                     Text(NSLocalizedString(system.localizedName, bundle: .main, comment: ""))
                         .tag(system)
                 }
@@ -720,7 +721,9 @@ struct ResearchProjectConfigScreen: View {
         if let config = activeConfig {
             selectedFactors = Set(config.factorConfig.factorSettings.filter(\.isUsed).map(\.factor)
                 .filter { isSelectable($0) })
-            selectedHouseSystem = config.calculationConfig.houseSystem
+            // 'No houses' is not offered for research; fall back to Placidus, as the Windows version does.
+            let configured = config.calculationConfig.houseSystem
+            selectedHouseSystem = configured == .noHouses ? .placidus : configured
             if draft.inquiry == .aspects {
                 selectedAspects = Set(config.aspectConfig.aspectSettings.filter(\.isUsed).map(\.aspect))
                 (orbDeg, orbMin) = researchSexagesimalFromDouble(config.orbConfig.aspectBaseOrb)

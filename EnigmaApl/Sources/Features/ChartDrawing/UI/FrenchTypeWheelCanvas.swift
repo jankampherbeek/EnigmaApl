@@ -173,9 +173,9 @@ private func drawFrenchCuspLines(_ ctx: inout GraphicsContext, center: CGPoint,
     let thick   = WheelMetrics.strokeWidth(WheelMetrics.strokeFraction * 2.0, outerRadius: R)
     let ascLong = data.ascendantLongitude
 
-    for (i, cuspLong) in data.cuspLongitudes.enumerated() {
+    for (i, cuspLong) in data.cuspOrAngleLongitudes.enumerated() {
         let angle = WheelGeometry.mundaneAngle(longitude: cuspLong, ascendantLongitude: ascLong)
-        let lw    = (i % 3 == 0) ? thick : thin
+        let lw    = data.isAngle(cuspOrAngleIndex: i) ? thick : thin
         let p1    = WheelGeometry.point(angleDeg: angle, radius: innerR, center: center)
         let p2    = WheelGeometry.point(angleDeg: angle, radius: outerR, center: center)
         var path  = Path(); path.move(to: p1); path.addLine(to: p2)

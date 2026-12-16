@@ -24,7 +24,7 @@ struct ProgressiveCalendarSecondaryCuspsTests {
             Longitude: geoLon,
             Height: 0.0,
             calculationConfig: CalculationConfig(
-                houseSystem: HouseSystems(rawValue: houseSystemId) ?? .noHouses,
+                houseSystem: .regiomontanus,
                 ayanamsha: .tropical,
                 observerPosition: .geoCentric,
                 projectionType: .twoDimensional,

@@ -17,6 +17,10 @@ enum WheelAngleMapper {
         case .signBased, .french, .ring:
             return WheelGeometry.mundaneAngle(longitude: longitude, ascendantLongitude: ascendantLongitude)
         case .houseBased:
+            // Without cusps (house system 'No houses') the house-based wheel is drawn as a sign-based wheel.
+            guard cuspLongitudes.count >= 12 else {
+                return WheelGeometry.mundaneAngle(longitude: longitude, ascendantLongitude: ascendantLongitude)
+            }
             return HouseWheelPlotDataBuilder.eclipticToHouseAngle(longitude: longitude, cusps: cuspLongitudes)
         case .dial360:
             return WheelGeometry.normalise(longitude)

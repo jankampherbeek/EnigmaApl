@@ -126,8 +126,11 @@ public nonisolated struct SECalculation {
 
             // Cusps array includes index 0, so actual houses start at index 1 (12 cusps, or 36 for Gauquelin;
             // after a Porphyry fallback always 12).
-            for index in 1..<houseCusps.count {
-                cusps[index] = houseCusps[index]
+            // With 'No houses' only the ascendant and MC (and vertex/eastpoint) are used: no cusps.
+            if request.calculationConfig.houseSystem != .noHouses {
+                for index in 1..<houseCusps.count {
+                    cusps[index] = houseCusps[index]
+                }
             }
 
             // Extract ascendant, midheaven, vertex, and eastpoint from ascmc array

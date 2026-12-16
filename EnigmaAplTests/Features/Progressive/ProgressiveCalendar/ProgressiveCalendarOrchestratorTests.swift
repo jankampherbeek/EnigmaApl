@@ -20,7 +20,7 @@ struct ProgressiveCalendarOrchestratorTests {
 
     private func makeConfig() -> CalculationConfig {
         CalculationConfig(
-            houseSystem: HouseSystems(rawValue: houseSystemId) ?? .noHouses,
+            houseSystem: .regiomontanus,
             ayanamsha: .tropical,
             observerPosition: .geoCentric,
             projectionType: .twoDimensional,

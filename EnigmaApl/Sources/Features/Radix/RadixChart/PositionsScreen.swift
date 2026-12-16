@@ -169,6 +169,16 @@ struct PositionsScreen: View {
         }
     }
 
+    /// Rows of the cusps table: the house cusps, numbered from 1. Without cusps (house system
+    /// 'No houses') only the ascendant and MC.
+    private func cuspRows(for chart: FullChart) -> [(label: String, cusp: FullCuspPosition)] {
+        let houses = chart.HousePositions
+        guard !houses.cusps.isEmpty else {
+            return [(t(PositionsKeys.cuspAscendant), houses.ascendant), (t(PositionsKeys.cuspMc), houses.midheaven)]
+        }
+        return houses.cusps.enumerated().map { (String($0.offset + 1), $0.element) }
+    }
+
     @ViewBuilder
     private func cuspsTable(for chart: FullChart) -> some View {
         GroupBox {
@@ -185,9 +195,10 @@ struct PositionsScreen: View {
 
                 Divider()
 
-                ForEach(Array(chart.HousePositions.cusps.enumerated()), id: \.offset) { index, cusp in
+                ForEach(Array(cuspRows(for: chart).enumerated()), id: \.offset) { index, row in
+                    let cusp = row.cusp
                     HStack(spacing: 12) {
-                        tableCell(String(index + 1), width: cuspColumnWidths[0], alignment: .leading)
+                        tableCell(row.label, width: cuspColumnWidths[0], alignment: .leading)
                         lengthCell(cusp.longitude, width: cuspColumnWidths[1])
                         tableCell(dms(cusp.rightAscension), width: cuspColumnWidths[2], alignment: .trailing)
                         tableCell(dms(cusp.declination), width: cuspColumnWidths[3], alignment: .trailing)
@@ -294,9 +305,9 @@ struct PositionsScreen: View {
     }
 
     @ViewBuilder
-    private func compactCuspRow(index: Int, cusp: FullCuspPosition) -> some View {
+    private func compactCuspRow(index: Int, label: String, cusp: FullCuspPosition) -> some View {
         HStack(spacing: 12) {
-            tableCell(String(index + 1), width: compactCuspNumWidth, alignment: .leading)
+            tableCell(label, width: compactCuspNumWidth, alignment: .leading)
             if selectedSystem == .ecliptical {
                 lengthCell(cusp.longitude, width: compactLengthWidth)
                 tableCell(dms(cusp.declination), width: compactDeclWidth, alignment: .trailing)
@@ -319,8 +330,8 @@ struct PositionsScreen: View {
                 compactCuspsHeader()
                 Divider()
 
-                ForEach(Array(chart.HousePositions.cusps.enumerated()), id: \.offset) { index, cusp in
-                    compactCuspRow(index: index, cusp: cusp)
+                ForEach(Array(cuspRows(for: chart).enumerated()), id: \.offset) { index, row in
+                    compactCuspRow(index: index, label: row.label, cusp: row.cusp)
                 }
             }
             .textSelection(.enabled)
