@@ -114,6 +114,10 @@ struct DetailColumn: View {
                                 hideTime:    Binding(get: { app.ui.hideTime },    set: { app.ui.hideTime = $0 }),
                                 showExport:  Binding(get: { app.ui.showExport },  set: { app.ui.showExport = $0 })
                             ).withChartNameHeader()
+                            .columnToolbar {
+                                // The wheel is shown in this column, so its buttons are shown here, above the chart
+                                RadixWheelToolbarButtons()
+                            }
                         case .newChart:
                             RadixInputScreen()
                         case .positions:

@@ -14,56 +14,22 @@ import Combine
 struct ContentColumn: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.horizontalSizeClass) private var hSizeClass
-    @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
-    private var activeConfigs: [UserConfiguration]
 
     private var preferTwoColumns: Bool { hSizeClass == .compact }
     private var isRadix: Bool { app.nav.mode == .radix }
 
-    @State private var showHelp    = false
-
-    private var drawingType: DrawingType {
-        activeConfigs.first?.displayConfig.drawingType ?? .signBased
-    }
-
-    private var hasAspects: Bool {
-        drawingType == .signBased || drawingType == .french || drawingType == .ring
-    }
-
-    private var isDial: Bool {
-        drawingType == .dial360 || drawingType == .dial90 || drawingType == .dial45
-    }
-
-    private var isZodiacDivisions: Bool {
-        app.nav.radix.inspector == .analysisZodiacDivisions
-    }
-
-    private var isAltZodiacStart: Bool {
-        app.nav.radix.inspector == .analysisAltZodiacStart
-    }
-
-    private var isEnneagram: Bool {
-        app.nav.radix.inspector == .analysisEnneagram
-    }
-
-    private var isVsp: Bool {
-        app.nav.radix.inspector == .analysisVsp
-    }
-
-    private var isParans: Bool {
-        app.nav.radix.inspector == .analysisParans
-    }
-
-    private var isHarmonicOrbs: Bool {
-        app.nav.radix.inspector == .analysisHarmonicOrbs
-    }
-
-    private var isLots: Bool {
-        app.nav.radix.inspector == .analysisLots
-    }
-
-    private var isFixStars: Bool {
-        app.nav.radix.inspector == .analysisFixStars
+    /// True when this column shows the chart wheel (HoroscopeScreen); its buttons then belong in this column.
+    private var wheelInContentColumn: Bool {
+        switch app.nav.radix.inspector {
+        case .positions, .analysisAspects,
+             .analysisMidpoints, .analysisHarmonics, .analysisHarmonicExactAspects,
+             .analysisDeclinations,
+             .analysisBlaSchema, .analysisCountings,
+             .newChart, .editChart:
+            return true
+        default:
+            return false
+        }
     }
 
     var body: some View {
@@ -166,78 +132,11 @@ struct ContentColumn: View {
                     Label(nv(NavigationKeys.details), systemImage: "sidebar.right")
                 }
             }
-            if isRadix && !isZodiacDivisions && !isAltZodiacStart && !isEnneagram && !isVsp && !isParans && !isHarmonicOrbs && !isLots && !isFixStars {
-                Button { app.ui.blackWhite.toggle() } label: {
-                    Image(systemName: app.ui.blackWhite ? "paintpalette" : "circle.lefthalf.filled")
-                }
-                .accessibilityLabel(nv(app.ui.blackWhite ? NavigationKeys.menuSwitchToColor : NavigationKeys.menuSwitchToBlackWhite))
-                if hasAspects {
-                    Button { app.ui.hideAspects.toggle() } label: {
-                        Image(systemName: "angle")
-                            .foregroundStyle(app.ui.hideAspects ? .secondary : .primary)
-                    }
-                    .accessibilityLabel(nv(app.ui.hideAspects ? NavigationKeys.menuShowAspects : NavigationKeys.menuHideAspects))
-                }
-                Button { app.ui.hideTime.toggle() } label: {
-                    Image(systemName: "clock")
-                        .foregroundStyle(app.ui.hideTime ? .secondary : .primary)
-                }
-                .accessibilityLabel(nv(app.ui.hideTime ? NavigationKeys.menuShowTime : NavigationKeys.menuHideTime))
-                if isDial {
-                    Picker("", selection: dialTypeBinding) {
-                        Text(tw(ChartWheelKeys.dialType360)).tag(DrawingType.dial360)
-                        Text(tw(ChartWheelKeys.dialType90)).tag(DrawingType.dial90)
-                        Text(tw(ChartWheelKeys.dialType45)).tag(DrawingType.dial45)
-                    }
-                    .pickerStyle(.segmented)
-                    .fixedSize()
-                }
-                Button { app.ui.showExport = true } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .accessibilityLabel(nv(NavigationKeys.export))
-            }
-            if isRadix && !isZodiacDivisions && !isAltZodiacStart && !isEnneagram && !isVsp && !isParans && !isHarmonicOrbs && !isLots && !isFixStars {
-                Button { showHelp = true } label: {
-                    Image(systemName: "questionmark.circle")
-                }
-                .accessibilityLabel(nv(NavigationKeys.help))
+            // Buttons of the chart wheel, only when the wheel is shown in this column
+            if isRadix && wheelInContentColumn {
+                RadixWheelToolbarButtons()
             }
         }
-        .sheet(isPresented: $showHelp) {
-            WheelHelpSheet(helpText: helpText)
-        }
-    }
-
-    // MARK: - Helpers
-
-    private var helpText: String {
-        switch drawingType {
-        case .signBased: return tw(ChartWheelKeys.zodiacHelp)
-        case .houseBased: return tw(ChartWheelKeys.houseHelp)
-        case .french:     return tw(ChartWheelKeys.frenchHelp)
-        case .ring:       return tw(ChartWheelKeys.ringHelp)
-        case .dial360:    return tw(ChartWheelKeys.dial360Help)
-        case .dial90:     return tw(ChartWheelKeys.dial90Help)
-        case .dial45:     return tw(ChartWheelKeys.dial45Help)
-        }
-    }
-
-    private var dialTypeBinding: Binding<DrawingType> {
-        Binding(
-            get: { activeConfigs.first?.displayConfig.drawingType ?? .dial360 },
-            set: { newType in
-                guard let config = activeConfigs.first else { return }
-                config.displayConfig = DisplayConfig(
-                    drawingType: newType,
-                    signColors:  config.displayConfig.signColors
-                )
-            }
-        )
-    }
-
-    private func tw(_ key: String) -> String {
-        NSLocalizedString(key, tableName: "ChartWheel", bundle: .main, comment: "")
     }
 }
 
