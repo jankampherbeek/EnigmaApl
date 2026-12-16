@@ -35,6 +35,7 @@ struct EnigmaChartDTO: Codable {
     var source: String?
     var roddenRating: String
     var placeName: String?
+    var country: String?
     var latitude: Double?
     var longitude: Double?
     var dateTimes: [EnigmaDateTimeDTO]

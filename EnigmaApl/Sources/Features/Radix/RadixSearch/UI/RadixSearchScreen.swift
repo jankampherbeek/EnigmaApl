@@ -61,7 +61,6 @@ struct RadixSearchScreen: View {
                     }
                     Button(rs("view.radixsearchscreen.search")) { performSearch() }
                         .buttonStyle(.borderedProminent)
-                        .disabled(query.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
 
                 if let error = searchModel.searchError {
@@ -78,7 +77,7 @@ struct RadixSearchScreen: View {
 
                 if !searchModel.results.isEmpty {
                     resultsTable(searchModel.results)
-                } else if searchModel.searchError == nil && !query.isEmpty {
+                } else if searchModel.searchError == nil && searchModel.hasSearched {
                     Text(rs("view.radixsearchscreen.noresults"))
                         .foregroundStyle(.secondary)
                         .font(.callout)
@@ -190,8 +189,10 @@ struct RadixSearchScreen: View {
         let factors = configFactors.isEmpty ? [Factors.sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn, .uranus, .neptune, .pluto] : configFactors
         guard let (chart, request) = searchModel.calculateChart(for: horoscope, factorsToUse: factors, calculationConfig: activeConfigs.first?.calculationConfig ?? CalculationConfig()) else { return }
         let preferredDT = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first
-        let tzOffset = parseTimeZoneOffset(preferredDT?.timeZoneIdentifier ?? "+00:00")
-        chartSession.add(name: horoscope.name, chart: chart, baseRequest: request, timeZoneOffsetHours: tzOffset, horoscopeId: horoscope.id)
+        let tzOffset = RadixEditModel.timeZoneOffsetHours(for: horoscope)
+            ?? parseTimeZoneOffset(preferredDT?.timeZoneIdentifier ?? "+00:00")
+        chartSession.add(name: horoscope.name, chart: chart, baseRequest: request, timeZoneOffsetHours: tzOffset, horoscopeId: horoscope.id,
+                         gregorian: NamedChart.isGregorian(originalInput: preferredDT?.originalInput))
         radixNav.setInspector(.positions)
     }
 

@@ -12,7 +12,7 @@ nonisolated struct RadixOverviewKeys {
     static let newChart       = "view.radixoverviewscreen.newchart"
     static let searchChart    = "view.radixoverviewscreen.searchchart"
     static let columnName     = "view.radixoverviewscreen.column.name"
-    static let columnJulianDay = "view.radixoverviewscreen.column.julianday"
+    static let columnDateTime = "view.radixoverviewscreen.column.datetime"
     static let select         = "view.radixoverviewscreen.select"
     static let help           = "view.radixoverviewscreen.help"
     static let edit           = "view.radixoverviewscreen.edit"

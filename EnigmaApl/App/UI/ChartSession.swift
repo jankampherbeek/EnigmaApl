@@ -13,6 +13,7 @@ struct HoroscopeSaveData {
     let source: String?
     let roddenRating: String
     let placeName: String?
+    var country: String? = nil
     let latitude: Double
     let longitude: Double
     let julianDate: Double
@@ -33,8 +34,10 @@ struct NamedChart: Identifiable {
     let horoscopeId: UUID?
     /// Data to store the chart later on, for a chart that was calculated but not saved.
     let saveData: HoroscopeSaveData?
+    /// True when the date was entered in the Gregorian calendar, false for the Julian calendar.
+    let gregorian: Bool
 
-    init(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil, saveData: HoroscopeSaveData? = nil) {
+    init(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil, saveData: HoroscopeSaveData? = nil, gregorian: Bool = true) {
         self.id = UUID()
         self.version = UUID()
         self.name = name
@@ -43,10 +46,11 @@ struct NamedChart: Identifiable {
         self.timeZoneOffsetHours = timeZoneOffsetHours
         self.horoscopeId = horoscopeId
         self.saveData = saveData
+        self.gregorian = gregorian
     }
 
     /// Used internally to preserve identity while replacing chart content.
-    fileprivate init(preservingId id: UUID, name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double, horoscopeId: UUID?, saveData: HoroscopeSaveData?) {
+    fileprivate init(preservingId id: UUID, name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double, horoscopeId: UUID?, saveData: HoroscopeSaveData?, gregorian: Bool) {
         self.id = id
         self.version = UUID()
         self.name = name
@@ -55,6 +59,16 @@ struct NamedChart: Identifiable {
         self.timeZoneOffsetHours = timeZoneOffsetHours
         self.horoscopeId = horoscopeId
         self.saveData = saveData
+        self.gregorian = gregorian
+    }
+
+    /// False when an original input shows the Julian calendar: the mark "Jul." (input screens) or a date
+    /// ending in 'j' (AAF import, e.g. "AAF 4.10.1582j ..."). True otherwise.
+    static func isGregorian(originalInput: String?) -> Bool {
+        guard let originalInput else { return true }
+        let tokens = originalInput.split(separator: " ").map(String.init)
+        if tokens.contains("Jul.") { return false }
+        return !(tokens.count > 1 && tokens[0] == "AAF" && tokens[1].hasSuffix("j"))
     }
 }
 
@@ -90,8 +104,8 @@ final class ChartSession: ObservableObject {
         return Array(raw[1...12])
     }
 
-    func add(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil, saveData: HoroscopeSaveData? = nil) {
-        let named = NamedChart(name: name, chart: chart, baseRequest: baseRequest, timeZoneOffsetHours: timeZoneOffsetHours, horoscopeId: horoscopeId, saveData: saveData)
+    func add(name: String, chart: FullChart, baseRequest: CalcRequest, timeZoneOffsetHours: Double = 0.0, horoscopeId: UUID? = nil, saveData: HoroscopeSaveData? = nil, gregorian: Bool = true) {
+        let named = NamedChart(name: name, chart: chart, baseRequest: baseRequest, timeZoneOffsetHours: timeZoneOffsetHours, horoscopeId: horoscopeId, saveData: saveData, gregorian: gregorian)
         charts.append(named)
         selected = named
     }
@@ -140,7 +154,8 @@ final class ChartSession: ObservableObject {
         let updated = NamedChart(preservingId: old.id, name: new.name, chart: new.chart, baseRequest: new.baseRequest,
                                  timeZoneOffsetHours: timeZoneOffsetHours ?? old.timeZoneOffsetHours,
                                  horoscopeId: new.horoscopeId ?? old.horoscopeId,
-                                 saveData: new.saveData ?? old.saveData)
+                                 saveData: new.saveData ?? old.saveData,
+                                 gregorian: new.gregorian)
         charts[index] = updated
         if selected?.id == old.id {
             selected = updated
@@ -152,7 +167,8 @@ final class ChartSession: ObservableObject {
         guard let index = charts.firstIndex(where: { $0.id == named.id }) else { return }
         let current = charts[index]
         let updated = NamedChart(preservingId: current.id, name: current.name, chart: current.chart, baseRequest: current.baseRequest,
-                                 timeZoneOffsetHours: current.timeZoneOffsetHours, horoscopeId: horoscopeId, saveData: nil)
+                                 timeZoneOffsetHours: current.timeZoneOffsetHours, horoscopeId: horoscopeId, saveData: nil,
+                                 gregorian: current.gregorian)
         charts[index] = updated
         if selected?.id == current.id {
             selected = updated
@@ -175,7 +191,7 @@ final class ChartSession: ObservableObject {
                 calculationConfig: calculationConfig
             )
             let newChart = AstronCalcOrchestrator.PerformCalculation(newRequest, seWrapper: seWrapper)
-            return NamedChart(preservingId: named.id, name: named.name, chart: newChart, baseRequest: newRequest, timeZoneOffsetHours: named.timeZoneOffsetHours, horoscopeId: named.horoscopeId, saveData: named.saveData)
+            return NamedChart(preservingId: named.id, name: named.name, chart: newChart, baseRequest: newRequest, timeZoneOffsetHours: named.timeZoneOffsetHours, horoscopeId: named.horoscopeId, saveData: named.saveData, gregorian: named.gregorian)
         }
         if let selectedId {
             selected = charts.first(where: { $0.id == selectedId })

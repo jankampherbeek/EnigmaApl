@@ -11,7 +11,7 @@
 "view.radixsearchscreen.select" = "Selecteer";
 "view.radixsearchscreen.help.title" = "Help";
 "view.radixsearchscreen.help.close" = "Sluiten";
-"view.radixsearchscreen.help.text" = "Zoek één of meerdere horoscopen door een deel van de naam in te voeren en op 'Zoek' te klikken. Daarna kun je de horoscoop selecteren in de getoonde lijst.";
+"view.radixsearchscreen.help.text" = "Zoek één of meerdere horoscopen door een deel van de naam in te voeren en op 'Zoek' te klikken. Daarna kun je de horoscoop selecteren in de getoonde lijst. Laat je het veld leeg, dan zie je alle horoscopen.";
 "view.radixsearchscreen.edit" = "Wijzig";
 "view.radixsearchscreen.delete" = "Verwijder";
 "view.radixsearchscreen.delete.title" = "Verwijder horoscoop";

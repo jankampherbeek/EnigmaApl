@@ -11,7 +11,7 @@
 "view.radixsearchscreen.select" = "Auswählen";
 "view.radixsearchscreen.help.title" = "Hilfe";
 "view.radixsearchscreen.help.close" = "Schließen";
-"view.radixsearchscreen.help.text" = "Suchen Sie ein oder mehrere Horoskope, indem Sie einen Teil des Namens eingeben und auf 'Suchen' klicken. Anschließend können Sie ein Horoskop aus der angezeigten Liste auswählen.";
+"view.radixsearchscreen.help.text" = "Suchen Sie ein oder mehrere Horoskope, indem Sie einen Teil des Namens eingeben und auf 'Suchen' klicken. Anschließend können Sie ein Horoskop aus der angezeigten Liste auswählen. Lassen Sie das Feld leer, um alle Horoskope zu sehen.";
 "view.radixsearchscreen.edit" = "Bearbeiten";
 "view.radixsearchscreen.delete" = "Löschen";
 "view.radixsearchscreen.delete.title" = "Horoskop löschen";

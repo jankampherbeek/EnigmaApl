@@ -24,6 +24,7 @@ struct RadixEditScreen: View {
     @State private var source: String
     @State private var roddenRating: RoddenRating
     @State private var locationName: String
+    @State private var country: String
     @State private var latitudeDegrees: Int
     @State private var latitudeMinutes: Int
     @State private var latitudeSeconds: Int
@@ -60,6 +61,7 @@ struct RadixEditScreen: View {
         _source = State(initialValue: model.initialSource)
         _roddenRating = State(initialValue: model.initialRoddenRating)
         _locationName = State(initialValue: model.initialLocationName)
+        _country = State(initialValue: model.initialCountry)
         _latitudeDegrees = State(initialValue: model.initialLatDegrees)
         _latitudeMinutes = State(initialValue: model.initialLatMinutes)
         _latitudeSeconds = State(initialValue: model.initialLatSeconds)
@@ -141,7 +143,7 @@ struct RadixEditScreen: View {
         let standardSec = abs(rawOffset)
         offsetHour = standardSec / 3600
         offsetMinute = (standardSec % 3600) / 60
-        utOffsetDirection = rawOffset >= 0 ? .earlier : .later
+        utOffsetDirection = rawOffset >= 0 ? .later : .earlier
         dstOption = zone.dstUsed ? .dst : .noDST
     }
 
@@ -161,6 +163,7 @@ struct RadixEditScreen: View {
                 source: source,
                 roddenRating: roddenRating,
                 locationName: locationName,
+                country: country,
                 latitude: lat,
                 longitude: lon,
                 julianDate: request.JulianDay,
@@ -175,29 +178,33 @@ struct RadixEditScreen: View {
 
         let tz = utOffsetDecimalHours()
         let horoscopeId = editModel.horoscope.id
-        let newNamed = NamedChart(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: tz, horoscopeId: horoscopeId)
+        let gregorian = calendarStyle == .gregorian
+        let newNamed = NamedChart(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: tz, horoscopeId: horoscopeId, gregorian: gregorian)
         if let editing = chartSession.editingNamedChart {
             chartSession.replace(editing, with: newNamed, timeZoneOffsetHours: tz)
         } else {
-            chartSession.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: tz, horoscopeId: horoscopeId)
+            chartSession.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: tz, horoscopeId: horoscopeId, gregorian: gregorian)
         }
         chartSession.editingHoroscope = nil
         chartSession.editingNamedChart = nil
         radixNav.setInspector(.overview)
     }
 
+    /// The total offset from UT, daylight saving time included, e.g. "+02:00" or "-04:00".
+    /// Convention: 'Later' means the local time is later than UT (east of Greenwich, "+").
     private func utOffsetIdentifier() -> String {
-        let sign = utOffsetDirection == .earlier ? "+" : "-"
-        var totalMinutes = offsetHour * 60 + offsetMinute
-        if dstOption == .dst { totalMinutes += 60 }
-        return String(format: "\(sign)%02d:%02d", totalMinutes / 60, totalMinutes % 60)
+        let totalMinutes = Int((utOffsetDecimalHours() * 60.0).rounded())
+        let sign = totalMinutes < 0 ? "-" : "+"
+        let absMinutes = abs(totalMinutes)
+        return String(format: "\(sign)%02d:%02d", absMinutes / 60, absMinutes % 60)
     }
 
+    /// Offset of the local time from UT in decimal hours, daylight saving time included.
+    /// Convention: 'Later' means the local time is later than UT (east of Greenwich, positive offset).
     private func utOffsetDecimalHours() -> Double {
-        var totalMinutes = offsetHour * 60 + offsetMinute
-        if dstOption == .dst { totalMinutes += 60 }
-        let hours = Double(totalMinutes) / 60.0
-        return utOffsetDirection == .earlier ? hours : -hours
+        let standardMinutes = Double(offsetHour * 60 + offsetMinute)
+        let signed = utOffsetDirection == .later ? standardMinutes : -standardMinutes
+        return (signed + (dstOption == .dst ? 60.0 : 0.0)) / 60.0
     }
 
     private func originalInputString() -> String {
@@ -248,7 +255,7 @@ struct RadixEditScreen: View {
                 .buttonStyle(.plain).focusable(true).focused($focusedHeader, equals: .location).accessibilityAddTraits(.isHeader).accessibilityHint(chartNameIsEmpty ? ri("view.radixinputscreen.accessibility.requiresname") : "")
 
                 if expandedSection == .location {
-                    LocationSection(locationName: $locationName, latitudeDegrees: $latitudeDegrees, latitudeMinutes: $latitudeMinutes, latitudeSeconds: $latitudeSeconds, longitudeDegrees: $longitudeDegrees, longitudeMinutes: $longitudeMinutes, longitudeSeconds: $longitudeSeconds, latHemi: $latHemi, lonHemi: $lonHemi, offsetHour: $offsetHour, offsetMinute: $offsetMinute, utOffsetDirection: $utOffsetDirection, dstOption: $dstOption, selectedCity: $selectedCity).padding(.top, 4)
+                    LocationSection(locationName: $locationName, latitudeDegrees: $latitudeDegrees, latitudeMinutes: $latitudeMinutes, latitudeSeconds: $latitudeSeconds, longitudeDegrees: $longitudeDegrees, longitudeMinutes: $longitudeMinutes, longitudeSeconds: $longitudeSeconds, latHemi: $latHemi, lonHemi: $lonHemi, offsetHour: $offsetHour, offsetMinute: $offsetMinute, utOffsetDirection: $utOffsetDirection, dstOption: $dstOption, selectedCity: $selectedCity, initialCountry: country, initialCity: locationName, selectedCountryName: $country).padding(.top, 4)
                 }
 
                 Button(action: { chartInfoSubmitted = true; if !chartNameIsEmpty { expandedSection = .dateTime } }) {
@@ -286,6 +293,7 @@ struct RadixEditScreen: View {
                 case .dateTime: chartInfoSubmitted = true; if !chartNameIsEmpty { expandedSection = .dateTime }
                 }
             }
+            .onChange(of: selectedCity) { _, _ in recalculateOffset() }
             .onChange(of: yearText) { _, _ in recalculateOffset() }
             .onChange(of: month)    { _, _ in recalculateOffset() }
             .onChange(of: day)      { _, _ in recalculateOffset() }

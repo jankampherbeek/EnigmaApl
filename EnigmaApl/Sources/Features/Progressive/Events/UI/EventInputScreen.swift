@@ -227,6 +227,7 @@ struct EventInputScreen: View {
                 case .dateTime:  expandedSection = .dateTime
                 }
             }
+            .onChange(of: selectedCity) { _, _ in recalculateOffset() }
             .onChange(of: yearText) { _, _ in recalculateOffset() }
             .onChange(of: month)    { _, _ in recalculateOffset() }
             .onChange(of: day)      { _, _ in recalculateOffset() }
@@ -263,18 +264,23 @@ struct EventInputScreen: View {
                                                 dateTime: dateTime,
                                                 longitude: city.longitude)
         else { return }
-        let totalSec = abs(zone.offsetSeconds)
-        offsetHour = totalSec / 3600
-        offsetMinute = (totalSec % 3600) / 60
-        utOffsetDirection = zone.offsetSeconds >= 0 ? .later : .earlier
+        // zone.offsetSeconds includes daylight saving time; the DST option adds it separately.
+        let rawOffset = zone.dstUsed ? zone.offsetSeconds - 3600 : zone.offsetSeconds
+        let standardSec = abs(rawOffset)
+        offsetHour = standardSec / 3600
+        offsetMinute = (standardSec % 3600) / 60
+        utOffsetDirection = rawOffset >= 0 ? .later : .earlier
         dstOption = zone.dstUsed ? .dst : .noDST
     }
 
+    /// The total offset from UT, daylight saving time included, e.g. "+02:00" or "-04:00".
+    /// Convention: 'Later' means the local time is later than UT (east of Greenwich, "+").
     private func utOffsetIdentifier() -> String {
-        let sign = utOffsetDirection == .earlier ? "+" : "-"
-        var totalMinutes = offsetHour * 60 + offsetMinute
-        if dstOption == .dst { totalMinutes += 60 }
-        return String(format: "\(sign)%02d:%02d", totalMinutes / 60, totalMinutes % 60)
+        let standardMinutes = offsetHour * 60 + offsetMinute
+        let totalMinutes = (utOffsetDirection == .later ? standardMinutes : -standardMinutes) + (dstOption == .dst ? 60 : 0)
+        let sign = totalMinutes < 0 ? "-" : "+"
+        let absMinutes = abs(totalMinutes)
+        return String(format: "\(sign)%02d:%02d", absMinutes / 60, absMinutes % 60)
     }
 
     private func originalInputString() -> String {

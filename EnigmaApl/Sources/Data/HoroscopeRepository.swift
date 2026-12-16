@@ -28,6 +28,7 @@ final class HoroscopeRepository {
         source: String? = nil,
         roddenRating: String = RoddenRating.none.rawValue,
         placeName: String? = nil,
+        country: String? = nil,
         latitude: Double? = nil,
         longitude: Double? = nil
     ) throws -> HoroscopeModel {
@@ -38,6 +39,7 @@ final class HoroscopeRepository {
             source: source,
             roddenRating: roddenRating,
             placeName: placeName,
+            country: country,
             latitude: latitude,
             longitude: longitude
         )
@@ -72,7 +74,7 @@ final class HoroscopeRepository {
     /// Stores a horoscope together with its preferred date/time.
     func add(_ data: HoroscopeSaveData) throws -> HoroscopeModel {
         let horoscope = try add(name: data.name, notes: data.notes, source: data.source, roddenRating: data.roddenRating,
-                                placeName: data.placeName, latitude: data.latitude, longitude: data.longitude)
+                                placeName: data.placeName, country: data.country, latitude: data.latitude, longitude: data.longitude)
         _ = try addDateTime(to: horoscope, julianDate: data.julianDate, timeZoneIdentifier: data.timeZoneIdentifier,
                             originalInput: data.originalInput)
         return horoscope

@@ -21,7 +21,7 @@ struct RadixOverviewScreen: View {
     @State private var errorMessage: String? = nil
 
     private let nameMinWidth: CGFloat = 120
-    private let julianDayWidth: CGFloat = 110
+    private let dateTimeWidth: CGFloat = 170
 
     var body: some View {
         AdaptiveScrollView {
@@ -96,8 +96,8 @@ struct RadixOverviewScreen: View {
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
                         Text(ro(RadixOverviewKeys.columnName))
                             .frame(minWidth: nameMinWidth, maxWidth: .infinity, alignment: .leading)
-                        Text(ro(RadixOverviewKeys.columnJulianDay))
-                            .frame(width: julianDayWidth, alignment: .trailing)
+                        Text(ro(RadixOverviewKeys.columnDateTime))
+                            .frame(width: dateTimeWidth, alignment: .trailing)
                         // Invisible copy of the row buttons, so the header columns line up with the rows.
                         rowButtons(for: nil, isStored: true).hidden()
                     }
@@ -133,8 +133,8 @@ struct RadixOverviewScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(minWidth: nameMinWidth, maxWidth: .infinity, alignment: .leading)
-                Text(model.formattedJulianDay(named.chart.JulianDay))
-                    .frame(width: julianDayWidth, alignment: .trailing)
+                Text(model.formattedDateTime(named))
+                    .frame(width: dateTimeWidth, alignment: .trailing)
                     .foregroundStyle(.secondary)
             }
             .contentShape(Rectangle())

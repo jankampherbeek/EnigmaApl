@@ -16,6 +16,7 @@ final class RadixEditModel: ObservableObject {
     let initialSource: String
     let initialRoddenRating: RoddenRating
     let initialLocationName: String
+    let initialCountry: String
     let initialLatDegrees: Int
     let initialLatMinutes: Int
     let initialLatSeconds: Int
@@ -52,6 +53,7 @@ final class RadixEditModel: ObservableObject {
         initialSource = horoscope.source ?? ""
         initialRoddenRating = RoddenRating(rawValue: horoscope.roddenRating) ?? .none
         initialLocationName = horoscope.placeName ?? ""
+        initialCountry = horoscope.country ?? ""
 
         // Lat/Lon DMS
         let (latDeg, latMin, latSec, latNeg) = Self.decimalToDMS(horoscope.latitude ?? 0)
@@ -69,7 +71,10 @@ final class RadixEditModel: ObservableObject {
         // Date/time from preferred dateTime's originalInput
         let preferredDT = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first
         if let originalInput = preferredDT?.originalInput,
-           let parsed = Self.parseOriginalInput(originalInput) {
+           var parsed = Self.parseOriginalInput(originalInput) {
+            if let julianDate = preferredDT?.julianDate {
+                Self.applyOffset(to: &parsed, julianDay: julianDate)
+            }
             initialYearText = parsed.yearText
             initialYearCount = parsed.yearCount
             initialMonth = parsed.month
@@ -93,7 +98,7 @@ final class RadixEditModel: ObservableObject {
             initialOffsetHour = 0
             initialOffsetMinute = 0
             initialCalendarStyle = .gregorian
-            initialUTOffsetDirection = .earlier
+            initialUTOffsetDirection = .later
             initialDSTOption = .noDST
         }
     }
@@ -111,6 +116,7 @@ final class RadixEditModel: ObservableObject {
         source: String,
         roddenRating: RoddenRating,
         locationName: String,
+        country: String,
         latitude: Double,
         longitude: Double,
         julianDate: Double,
@@ -123,6 +129,7 @@ final class RadixEditModel: ObservableObject {
         horoscope.source = source.isEmpty ? nil : source
         horoscope.roddenRating = roddenRating.rawValue
         horoscope.placeName = locationName.isEmpty ? nil : locationName
+        horoscope.country = country.isEmpty ? nil : country
         horoscope.latitude = latitude
         horoscope.longitude = longitude
 
@@ -200,18 +207,13 @@ final class RadixEditModel: ObservableObject {
         let offsetStr = String(utStr.dropFirst(2))  // e.g. "+01:00"
         guard offsetStr.count >= 6 else { return nil }
 
-        let utOffsetDirection: UTOffsetDirection = offsetStr.first == "-" ? .later : .earlier
+        // The stored offset is the total offset (DST included); "+" means the local time is later than UT.
+        // The standard offset is corrected afterwards from the Julian Day, see applyOffset(to:julianDay:).
+        let utOffsetDirection: UTOffsetDirection = offsetStr.first == "-" ? .earlier : .later
         let offsetParts = offsetStr.dropFirst().split(separator: ":")
         guard offsetParts.count >= 2,
-              var offsetHour = Int(offsetParts[0]),
-              var offsetMinute = Int(offsetParts[1]) else { return nil }
-
-        // DST was baked into the stored offset — subtract 1 hour if DST was active
-        if dstOption == .dst {
-            let total = offsetHour * 60 + offsetMinute - 60
-            offsetHour = max(0, total / 60)
-            offsetMinute = max(0, total % 60)
-        }
+              let offsetHour = Int(offsetParts[0]),
+              let offsetMinute = Int(offsetParts[1]) else { return nil }
 
         // Parse year info (tokens before dateIdx)
         let yearTokens = Array(tokens[0..<dateIdx])
@@ -235,6 +237,40 @@ final class RadixEditModel: ObservableObject {
             dstOption: dstOption,
             offsetHour: offsetHour, offsetMinute: offsetMinute
         )
+    }
+
+    /// Offset of the local time from UT in decimal hours (DST included) for the preferred date/time of a
+    /// horoscope, derived from the original input and the Julian Day. Nil when the original input cannot be read.
+    static func timeZoneOffsetHours(for horoscope: HoroscopeModel) -> Double? {
+        guard let dateTime = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first,
+              let originalInput = dateTime.originalInput,
+              let parsed = parseOriginalInput(originalInput) else { return nil }
+        return totalOffsetHours(parsed, julianDay: dateTime.julianDate)
+    }
+
+    /// The total offset in hours, rounded to whole minutes: local Julian Day (from the entered date and time)
+    /// minus the UT Julian Day. This is exact, whatever way the offset text was written.
+    private static func totalOffsetHours(_ parsed: ParsedInput, julianDay: Double) -> Double? {
+        guard let year = Int(parsed.yearText) else { return nil }
+        let astronomicalYear: Int
+        switch parsed.yearCount {
+        case .bc: astronomicalYear = 1 - year
+        case .ce, .astronomical: astronomicalYear = year
+        }
+        let date = AstronomicalDate(Year: astronomicalYear, Month: parsed.month, Day: parsed.day,
+                                    Gregorian: parsed.calendarStyle == .gregorian)
+        let time = AstronomicalTime(Hour: parsed.hour, Minute: parsed.minute, Second: parsed.second)
+        let localJulianDay = SEWrapper().julianDay(date: date, time: time)
+        return ((localJulianDay - julianDay) * 24.0 * 60.0).rounded() / 60.0
+    }
+
+    /// Sets the standard offset and its direction from the Julian Day, with DST taken off when active.
+    private static func applyOffset(to parsed: inout ParsedInput, julianDay: Double) {
+        guard let total = totalOffsetHours(parsed, julianDay: julianDay) else { return }
+        let standardMinutes = Int((total * 60.0).rounded()) - (parsed.dstOption == .dst ? 60 : 0)
+        parsed.utOffsetDirection = standardMinutes >= 0 ? .later : .earlier
+        parsed.offsetHour = abs(standardMinutes) / 60
+        parsed.offsetMinute = abs(standardMinutes) % 60
     }
 
     static func decimalToDMS(_ decimal: Double) -> (degrees: Int, minutes: Int, seconds: Int, negative: Bool) {

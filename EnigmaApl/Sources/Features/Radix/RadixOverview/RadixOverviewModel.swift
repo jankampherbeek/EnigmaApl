@@ -9,9 +9,19 @@ import Combine
 @MainActor
 final class RadixOverviewModel: ObservableObject {
 
-    /// Formats a Julian Day number for display.
-    func formattedJulianDay(_ julianDay: Double) -> String {
-        DecimalFormat.fixed(julianDay, 4)
+    private let seWrapper = SEWrapper()
+
+    /// Formats the local date and time of a session chart as "yyyy/mm/dd hh:mm:ss G" (Gregorian calendar) or
+    /// "... J" (Julian calendar): the UT Julian Day corrected with the chart's offset from UT (daylight saving
+    /// time included), rounded to whole seconds.
+    func formattedDateTime(_ named: NamedChart) -> String {
+        let localJulianDay = ((named.chart.JulianDay + named.timeZoneOffsetHours / 24.0) * 86_400.0).rounded() / 86_400.0
+        let dateTime = seWrapper.dateFromJulianDay(localJulianDay, gregorian: named.gregorian)
+        let date = dateTime.Date
+        let totalSeconds = min(Int((dateTime.Time.HourDecimal * 3600.0).rounded()), 86_399)
+        let calendar = named.gregorian ? "G" : "J"
+        return String(format: "%04d/%02d/%02d %02d:%02d:%02d %@", date.Year, date.Month, date.Day,
+                      totalSeconds / 3600, totalSeconds % 3600 / 60, totalSeconds % 60, calendar)
     }
 
     /// Finds the stored horoscope a session chart was calculated from.

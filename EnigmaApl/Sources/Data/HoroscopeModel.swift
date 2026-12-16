@@ -19,6 +19,8 @@ final class HoroscopeModel {
     /// Rodden rating rawValue (e.g. "AA", "A", "B"). See RoddenRating enum.
     var roddenRating: String
     var placeName: String?
+    /// Name of the country, as chosen in the location search. Nil for horoscopes stored before it was kept.
+    var country: String?
     var latitude: Double?
     var longitude: Double?
 
@@ -35,6 +37,7 @@ final class HoroscopeModel {
         source: String? = nil,
         roddenRating: String = RoddenRating.none.rawValue,
         placeName: String? = nil,
+        country: String? = nil,
         latitude: Double? = nil,
         longitude: Double? = nil
     ) {
@@ -45,6 +48,7 @@ final class HoroscopeModel {
         self.source = source
         self.roddenRating = roddenRating
         self.placeName = placeName
+        self.country = country
         self.latitude = latitude
         self.longitude = longitude
         self.dateTimes = []

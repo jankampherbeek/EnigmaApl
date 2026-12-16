@@ -11,20 +11,20 @@ final class RadixSearchModel: ObservableObject {
 
     @Published private(set) var results: [HoroscopeModel] = []
     @Published private(set) var searchError: String? = nil
+    /// True once a search has been done, so 'no results' is only shown after searching.
+    @Published private(set) var hasSearched = false
 
     private let seWrapper = SEWrapper()
 
     /// Fetches all horoscopes and filters in memory (case- and diacritic-insensitive contains).
+    /// An empty search text gives all horoscopes.
     func search(query: String, context: ModelContext) {
         let trimmed = query.trimmingCharacters(in: .whitespaces)
-        guard !trimmed.isEmpty else {
-            results = []
-            return
-        }
+        hasSearched = true
         do {
             let descriptor = FetchDescriptor<HoroscopeModel>(sortBy: [SortDescriptor(\.name)])
             let all = try context.fetch(descriptor)
-            results = all.filter { $0.name.localizedCaseInsensitiveContains(trimmed) }
+            results = trimmed.isEmpty ? all : all.filter { $0.name.localizedCaseInsensitiveContains(trimmed) }
             searchError = nil
         } catch {
             results = []

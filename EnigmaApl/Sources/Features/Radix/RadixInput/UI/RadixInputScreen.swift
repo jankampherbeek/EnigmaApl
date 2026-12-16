@@ -21,6 +21,7 @@ struct RadixInputScreen: View {
     @State private var roddenRating: RoddenRating = .aa
 
     @State private var locationName: String = ""
+    @State private var country: String = ""
     // Coordinates, date and time start empty (nil) so we can check that the user entered them.
     @State private var latitudeDegrees: Int? = nil
     @State private var latitudeMinutes: Int? = nil
@@ -128,7 +129,7 @@ struct RadixInputScreen: View {
         let standardSec = abs(rawOffset)
         offsetHour = standardSec / 3600
         offsetMinute = (standardSec % 3600) / 60
-        utOffsetDirection = rawOffset >= 0 ? .earlier : .later
+        utOffsetDirection = rawOffset >= 0 ? .later : .earlier
         dstOption = zone.dstUsed ? .dst : .noDST
     }
 
@@ -177,15 +178,17 @@ struct RadixInputScreen: View {
         let horoscopeId = saveAfterCalculation ? saveHoroscope(data) : nil
         // A chart that is not stored keeps its data, so it can be stored later from the overview.
         chartSession.add(name: chartName, chart: chart, baseRequest: request, timeZoneOffsetHours: utOffsetDecimalHours(),
-                         horoscopeId: horoscopeId, saveData: horoscopeId == nil ? data : nil)
+                         horoscopeId: horoscopeId, saveData: horoscopeId == nil ? data : nil,
+                         gregorian: calendarStyle == .gregorian)
         radixNav.setInspector(.positions)
     }
 
+    /// Offset of the local time from UT in decimal hours, daylight saving time included.
+    /// Convention: 'Later' means the local time is later than UT (east of Greenwich, positive offset).
     private func utOffsetDecimalHours() -> Double {
-        var totalMinutes = offsetHour * 60 + offsetMinute
-        if dstOption == .dst { totalMinutes += 60 }
-        let hours = Double(totalMinutes) / 60.0
-        return utOffsetDirection == .earlier ? hours : -hours
+        let standardMinutes = Double(offsetHour * 60 + offsetMinute)
+        let signed = utOffsetDirection == .later ? standardMinutes : -standardMinutes
+        return (signed + (dstOption == .dst ? 60.0 : 0.0)) / 60.0
     }
 
     /// The data needed to store the horoscope, now or later from the overview.
@@ -198,6 +201,7 @@ struct RadixInputScreen: View {
             source: source.isEmpty ? nil : source,
             roddenRating: roddenRating.rawValue,
             placeName: locationName.isEmpty ? nil : locationName,
+            country: country.isEmpty ? nil : country,
             latitude: lat,
             longitude: lon,
             julianDate: julianDate,
@@ -218,11 +222,13 @@ struct RadixInputScreen: View {
         }
     }
 
+    /// The total offset from UT, daylight saving time included, e.g. "+02:00" or "-04:00".
+    /// Convention: 'Later' means the local time is later than UT (east of Greenwich, "+").
     private func utOffsetIdentifier() -> String {
-        let sign = utOffsetDirection == .earlier ? "+" : "-"
-        var totalMinutes = offsetHour * 60 + offsetMinute
-        if dstOption == .dst { totalMinutes += 60 }
-        return String(format: "\(sign)%02d:%02d", totalMinutes / 60, totalMinutes % 60)
+        let totalMinutes = Int((utOffsetDecimalHours() * 60.0).rounded())
+        let sign = totalMinutes < 0 ? "-" : "+"
+        let absMinutes = abs(totalMinutes)
+        return String(format: "\(sign)%02d:%02d", absMinutes / 60, absMinutes % 60)
     }
 
     private func originalInputString() -> String {
@@ -273,7 +279,7 @@ struct RadixInputScreen: View {
                 .buttonStyle(.plain).focusable(true).focused($focusedHeader, equals: .location).accessibilityAddTraits(.isHeader).accessibilityHint(chartNameIsEmpty ? ri("view.radixinputscreen.accessibility.requiresname") : "")
 
                 if expandedSection == .location {
-                    LocationSection(locationName: $locationName, latitudeDegrees: $latitudeDegrees, latitudeMinutes: $latitudeMinutes, latitudeSeconds: $latitudeSeconds, longitudeDegrees: $longitudeDegrees, longitudeMinutes: $longitudeMinutes, longitudeSeconds: $longitudeSeconds, latHemi: $latHemi, lonHemi: $lonHemi, offsetHour: $offsetHour, offsetMinute: $offsetMinute, utOffsetDirection: $utOffsetDirection, dstOption: $dstOption, selectedCity: $selectedCity, focusFirstField: true).padding(.top, 4)
+                    LocationSection(locationName: $locationName, latitudeDegrees: $latitudeDegrees, latitudeMinutes: $latitudeMinutes, latitudeSeconds: $latitudeSeconds, longitudeDegrees: $longitudeDegrees, longitudeMinutes: $longitudeMinutes, longitudeSeconds: $longitudeSeconds, latHemi: $latHemi, lonHemi: $lonHemi, offsetHour: $offsetHour, offsetMinute: $offsetMinute, utOffsetDirection: $utOffsetDirection, dstOption: $dstOption, selectedCity: $selectedCity, initialCountry: country, initialCity: locationName, selectedCountryName: $country, focusFirstField: true).padding(.top, 4)
                 }
 
                 Button(action: { chartInfoSubmitted = true; if !chartNameIsEmpty { expandedSection = .dateTime } }) {
@@ -331,6 +337,7 @@ struct RadixInputScreen: View {
                 case .dateTime: chartInfoSubmitted = true; if !chartNameIsEmpty { expandedSection = .dateTime }
                 }
             }
+            .onChange(of: selectedCity) { _, _ in recalculateOffset() }
             .onChange(of: yearText) { _, _ in recalculateOffset() }
             .onChange(of: month)    { _, _ in recalculateOffset() }
             .onChange(of: day)      { _, _ in recalculateOffset() }

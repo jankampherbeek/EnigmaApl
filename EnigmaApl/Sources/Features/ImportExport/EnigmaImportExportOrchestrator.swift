@@ -43,6 +43,7 @@ struct EnigmaImportExportOrchestrator {
                 source: chart.source,
                 roddenRating: chart.roddenRating,
                 placeName: chart.placeName,
+                country: chart.country,
                 latitude: chart.latitude,
                 longitude: chart.longitude,
                 dateTimes: chart.dateTimes.map { dateTime in
@@ -109,6 +110,7 @@ struct EnigmaImportExportOrchestrator {
                 source: chartDTO.source,
                 roddenRating: chartDTO.roddenRating,
                 placeName: chartDTO.placeName,
+                country: chartDTO.country,
                 latitude: chartDTO.latitude,
                 longitude: chartDTO.longitude
             )
