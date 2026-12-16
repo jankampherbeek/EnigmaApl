@@ -55,7 +55,6 @@ struct PrimDirInputScreen: View {
                 Image(systemName: "questionmark.circle")
             }
             .accessibilityLabel("Help")
-            FactsheetButton(baseName: "primdir")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(PrimDirKeys.help))

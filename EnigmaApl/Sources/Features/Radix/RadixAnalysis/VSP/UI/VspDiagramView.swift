@@ -19,7 +19,6 @@ struct VspDiagramView: View {
 
     @StateObject private var wheelModel = ZodiacTypeWheelModel()
     @State private var showExport    = false
-    @State private var showHelp      = false
 
     private var activeConfig: UserConfiguration? { activeConfigs.first }
     private var currentTheme: WheelTheme { app.ui.blackWhite ? .blackWhite : .color }
@@ -119,12 +118,6 @@ struct VspDiagramView: View {
             }
             .accessibilityLabel("Export")
             .disabled(vspModel.positions.isEmpty)
-            FactsheetButton(baseName: "vsp")
-                .disabled(chartSession.selectedChart == nil)
-            Button { showHelp = true } label: {
-                Image(systemName: "questionmark.circle")
-            }
-            .accessibilityLabel("Help")
         }
         .sheet(isPresented: $showExport) {
             WheelExportSheet(
@@ -136,9 +129,6 @@ struct VspDiagramView: View {
                     drawingType:          drawingType
                 )
             )
-        }
-        .sheet(isPresented: $showHelp) {
-            WheelHelpSheet(helpText: t(VspKeys.help))
         }
         .onAppear { refresh() }
         .onChange(of: chartSession.selectedChart?.JulianDay) { refresh() }

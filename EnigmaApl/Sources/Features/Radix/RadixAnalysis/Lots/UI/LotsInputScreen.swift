@@ -8,7 +8,6 @@ struct LotsInputScreen: View {
     @EnvironmentObject private var chartSession: ChartSession
     @EnvironmentObject private var lotsModel: LotsModel
     @EnvironmentObject private var radixNav: RadixNavigator
-    @State private var showHelp = false
 
     private var isNightChart: Bool {
         guard let chart = chartSession.selectedChart else { return false }
@@ -44,16 +43,6 @@ struct LotsInputScreen: View {
             .frame(maxWidth: 500, alignment: .leading)
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .columnToolbar {
-            Button { showHelp = true } label: {
-                Image(systemName: "questionmark.circle")
-            }
-            .accessibilityLabel("Help")
-            FactsheetButton(baseName: "lots")
-        }
-        .sheet(isPresented: $showHelp) {
-            WheelHelpSheet(helpText: t(LotsKeys.helpInput))
         }
     }
 

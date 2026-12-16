@@ -11,7 +11,6 @@ struct HarmonicOrbsInputScreen: View {
     @EnvironmentObject private var chartSession: ChartSession
     @EnvironmentObject private var harmonicOrbsModel: HarmonicOrbsModel
     @EnvironmentObject private var radixNav: RadixNavigator
-    @State private var showHelp = false
 
 
     var body: some View {
@@ -63,16 +62,6 @@ struct HarmonicOrbsInputScreen: View {
             .frame(maxWidth: 500, alignment: .leading)
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .columnToolbar {
-            Button { showHelp = true } label: {
-                Image(systemName: "questionmark.circle")
-            }
-            .accessibilityLabel("Help")
-            FactsheetButton(baseName: "harmonic-orbs")
-        }
-        .sheet(isPresented: $showHelp) {
-            WheelHelpSheet(helpText: t(HarmonicOrbsKeys.helpInput))
         }
     }
 

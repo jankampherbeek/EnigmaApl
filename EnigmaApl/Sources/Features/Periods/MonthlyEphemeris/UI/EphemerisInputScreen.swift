@@ -18,7 +18,6 @@ struct EphemerisInputScreen: View {
     private let seWrapper = SEWrapper()
 
     @State private var yearText = ""
-    @State private var showHelp = false
 
     private var availableFactors: [Factors] {
         EphemerisCalculator.availableFactors(for: model.observerPosition)
@@ -132,15 +131,6 @@ struct EphemerisInputScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(e(EphemerisKeys.title))
-        .columnToolbar {
-            Button { showHelp = true } label: {
-                Image(systemName: "questionmark.circle")
-            }
-            .accessibilityLabel("Help")
-        }
-        .sheet(isPresented: $showHelp) {
-            WheelHelpSheet(helpText: e(EphemerisKeys.help))
-        }
         .onAppear {
             yearText = String(model.year)
             if model.selectedFactors.isEmpty, let config = activeConfigs.first {

@@ -44,7 +44,6 @@ struct SolarInputScreen: View {
                 Image(systemName: "questionmark.circle")
             }
             .accessibilityLabel("Help")
-            FactsheetButton(baseName: "solar")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SolarReturnKeys.help))

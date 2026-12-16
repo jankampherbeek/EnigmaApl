@@ -7,6 +7,7 @@ import SwiftUI
 struct LotsResultsScreen: View {
     @EnvironmentObject private var chartSession: ChartSession
     @EnvironmentObject private var lotsModel: LotsModel
+    @State private var showHelp = false
 
     private let nameW: CGFloat = 200
     private let posW: CGFloat = 160
@@ -32,6 +33,16 @@ struct LotsResultsScreen: View {
                     description: Text(t(LotsKeys.noChart))
                 )
             }
+        }
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
+            }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "lots")
+        }
+        .sheet(isPresented: $showHelp) {
+            WheelHelpSheet(helpText: t(LotsKeys.helpInput))
         }
     }
 

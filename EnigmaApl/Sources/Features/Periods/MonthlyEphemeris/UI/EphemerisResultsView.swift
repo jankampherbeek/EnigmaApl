@@ -87,6 +87,7 @@ private struct PermanentScrollView<Content: View>: NSViewRepresentable {
 
 struct EphemerisResultsView: View {
     @EnvironmentObject private var model: EphemerisModel
+    @State private var showHelp = false
 
     private var monthYearString: String {
         var cal = Calendar(identifier: .gregorian)
@@ -107,6 +108,20 @@ struct EphemerisResultsView: View {
     }
 
     var body: some View {
+        resultsContent
+            .columnToolbar {
+                Button { showHelp = true } label: {
+                    Image(systemName: "questionmark.circle")
+                }
+                .accessibilityLabel("Help")
+            }
+            .sheet(isPresented: $showHelp) {
+                WheelHelpSheet(helpText: e(EphemerisKeys.help))
+            }
+    }
+
+    @ViewBuilder
+    private var resultsContent: some View {
         if model.rows.isEmpty || model.selectedFactors.isEmpty {
             Text(e(EphemerisKeys.noResults))
                 .foregroundStyle(.secondary)

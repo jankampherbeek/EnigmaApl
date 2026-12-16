@@ -39,8 +39,23 @@ private func signAbbreviation(_ sign: Signs) -> String {
 
 struct LongTimeEphemerisResultsView: View {
     @EnvironmentObject private var model: LongTimeEphemerisModel
+    @State private var showHelp = false
 
     var body: some View {
+        resultsContent
+            .columnToolbar {
+                Button { showHelp = true } label: {
+                    Image(systemName: "questionmark.circle")
+                }
+                .accessibilityLabel("Help")
+            }
+            .sheet(isPresented: $showHelp) {
+                WheelHelpSheet(helpText: lte(LongTimeEphemerisKeys.help))
+            }
+    }
+
+    @ViewBuilder
+    private var resultsContent: some View {
         if model.rows.isEmpty || model.selectedFactors.isEmpty {
             if model.isCalculating {
                 VStack(spacing: 12) {

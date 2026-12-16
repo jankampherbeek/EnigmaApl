@@ -76,6 +76,7 @@ struct SymbolicResults: View {
                 Image(systemName: "questionmark.circle")
             }
             .accessibilityLabel("Help")
+            FactsheetButton(baseName: "symbolic")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SymbolicDirKeys.helpResults))

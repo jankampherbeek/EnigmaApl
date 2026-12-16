@@ -21,7 +21,6 @@ struct LongTimeEphemerisInputScreen: View {
 
     private let seWrapper = SEWrapper()
 
-    @State private var showHelp = false
 
     // MARK: - Available factors
 
@@ -297,15 +296,6 @@ struct LongTimeEphemerisInputScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(lte(LongTimeEphemerisKeys.title))
-        .columnToolbar {
-            Button { showHelp = true } label: {
-                Image(systemName: "questionmark.circle")
-            }
-            .accessibilityLabel("Help")
-        }
-        .sheet(isPresented: $showHelp) {
-            WheelHelpSheet(helpText: lte(LongTimeEphemerisKeys.help))
-        }
         .onAppear {
             if model.selectedFactors.isEmpty, let config = activeConfigs.first {
                 model.selectedFactors = config.factorConfig.factorSettings

@@ -77,6 +77,7 @@ struct SecondaryResults: View {
                 Image(systemName: "questionmark.circle")
             }
             .accessibilityLabel("Help")
+            FactsheetButton(baseName: "secondary")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SecondaryKeys.helpResults))

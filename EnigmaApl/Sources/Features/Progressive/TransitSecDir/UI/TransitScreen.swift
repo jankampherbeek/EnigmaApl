@@ -51,7 +51,6 @@ struct TransitScreen: View {
                 Image(systemName: "questionmark.circle")
             }
             .accessibilityLabel("Help")
-            FactsheetButton(baseName: "transits")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(TransitKeys.help))

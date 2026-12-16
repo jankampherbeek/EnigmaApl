@@ -190,7 +190,6 @@ struct WavesScreen: View {
                 Image(systemName: "questionmark.circle")
             }
             .accessibilityLabel("Help")
-            FactsheetButton(baseName: "waves")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: w(WavesKeys.help))

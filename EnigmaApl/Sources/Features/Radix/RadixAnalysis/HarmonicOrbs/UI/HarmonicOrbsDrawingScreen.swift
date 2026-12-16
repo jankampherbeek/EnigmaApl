@@ -18,6 +18,7 @@ struct HarmonicOrbsDrawingScreen: View {
 
     @State private var basePlotData: WheelPlotData = .empty
     @State private var showExport = false
+    @State private var showHelp = false
     @State private var selectedTab: HarmonicOrbsDrawingTab = .chart
 
     private var activeConfig: UserConfiguration? { activeConfigs.first }
@@ -119,6 +120,14 @@ struct HarmonicOrbsDrawingScreen: View {
                 .accessibilityLabel("Export")
                 .disabled(chartSession.selectedChart == nil)
             }
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
+            }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "harmonic-orbs")
+        }
+        .sheet(isPresented: $showHelp) {
+            WheelHelpSheet(helpText: t(HarmonicOrbsKeys.helpInput))
         }
         .sheet(isPresented: $showExport) {
             WheelExportSheet(

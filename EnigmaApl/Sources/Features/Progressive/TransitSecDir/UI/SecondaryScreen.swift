@@ -52,7 +52,6 @@ struct SecondaryScreen: View {
                 Image(systemName: "questionmark.circle")
             }
             .accessibilityLabel("Help")
-            FactsheetButton(baseName: "secondary")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SecondaryKeys.help))
