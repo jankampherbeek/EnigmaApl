@@ -209,7 +209,7 @@ struct DetailColumn: View {
                         ImportExportDetailScreen(section: app.nav.importExport.section)
                     }
                 }
-                .fitsInputRows()
+                .fitsInputRows(.detail)
                 .navigationTitle(detailTitle)
             }
         }

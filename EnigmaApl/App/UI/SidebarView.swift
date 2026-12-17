@@ -19,6 +19,7 @@ struct SidebarView: View {
     @EnvironmentObject private var configNav: ConfigNavigator
     @EnvironmentObject private var importExportNav: ImportExportNavigator
     @EnvironmentObject private var unsavedChanges: UnsavedChangesGuard
+    @Environment(\.columnWidthFitter) private var columnFitter
 
     var body: some View {
         List(selection: selection) {
@@ -67,6 +68,41 @@ struct SidebarView: View {
             }
         }
         .navigationTitle(nv(NavigationKeys.sidebarTitle))
+        .onChange(of: app.nav.mode, initial: true) {
+            columnFitter?.report(.sidebar, width: requiredWidth)
+        }
+    }
+
+    /// Labels of the sub-items of the active mode.
+    private var sectionLabels: [String] {
+        switch app.nav.mode {
+        case .radix:        return Self.radixItems.map(radixItemLabel)
+        case .progressive:  return ProgressiveSection.allCases.map { le($0.rbKey) }
+        case .research:     return ResearchSection.allCases.map { le($0.rbKey) }
+        case .cycles:       return CyclesSection.allCases.map { le($0.rbKey) }
+        case .importExport: return ImportExportSection.allCases.map { le($0.rbKey) }
+        case .config, .synastry: return []
+        }
+    }
+
+    /// The width that shows all labels of the sidebar completely; 0 when it cannot be determined.
+    private var requiredWidth: CGFloat {
+        #if os(macOS)
+        let rowFont = NSFont.systemFont(ofSize: NSFont.systemFontSize)
+        let headerFont = NSFont.boldSystemFont(ofSize: NSFont.smallSystemFontSize)
+        func width(_ text: String, _ font: NSFont) -> CGFloat {
+            (text as NSString).size(withAttributes: [.font: font]).width
+        }
+        let iconSpace: CGFloat = 28        // icon and spacing in front of a mode label
+        let rowInsets: CGFloat = 48        // list insets, selection insets and a scroller
+        let modes = AppMode.sidebarModes.map { width(le($0.rbKey), rowFont) + iconSpace }
+        let sections = sectionLabels.map { width($0, rowFont) }
+        let headers = [nv(NavigationKeys.sidebarModes), le(app.nav.mode.rbKey)].map { width($0, headerFont) }
+        let widest = (modes + sections + headers).max() ?? 0
+        return (widest + rowInsets).rounded(.up)
+        #else
+        return 0
+        #endif
     }
 
     private static let radixItems: [RadixInspector] = [.newChart, .search, .overview, .positions, .analysis]

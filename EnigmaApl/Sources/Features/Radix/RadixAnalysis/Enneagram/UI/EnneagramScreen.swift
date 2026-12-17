@@ -9,6 +9,7 @@ struct EnneagramOptionsView: View {
     @EnvironmentObject private var enneagramModel: EnneagramModel
     @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
     private var activeConfigs: [UserConfiguration]
+    @State private var showHelp = false
 
     /// False when the configuration uses 'No houses': there are no cusps, so houses cannot be used.
     private var hasHouses: Bool {
@@ -83,6 +84,15 @@ struct EnneagramOptionsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .factsheetToolbarButton(baseName: "enneagram")
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
+            }
+            .accessibilityLabel("Help")
+            FactsheetButton(baseName: "enneagram")
+        }
+        .sheet(isPresented: $showHelp) {
+            WheelHelpSheet(helpText: t(EnneagramKeys.help))
+        }
     }
 }

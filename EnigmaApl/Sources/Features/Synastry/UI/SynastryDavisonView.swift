@@ -114,14 +114,14 @@ struct SynastryDavisonView: View {
                 Button(t(SynastryKeys.combineShowChart)) { calculate() }
                     .buttonStyle(.borderedProminent)
 
-                FactsheetButton(baseName: "combine")
-                    .buttonStyle(.bordered)
-
                 Button { showHelp = true } label: {
                     Image(systemName: "questionmark.circle")
                 }
                 .buttonStyle(.bordered)
                 .accessibilityLabel("Help")
+
+                FactsheetButton(baseName: "combine")
+                    .buttonStyle(.bordered)
             }
         }
     }

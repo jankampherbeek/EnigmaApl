@@ -19,6 +19,8 @@ struct RootView: View {
     @Environment(\.horizontalSizeClass) private var hSizeClass
     @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
     private var activeConfigs: [UserConfiguration]
+    /// Gives the columns a good initial width for each screen that is opened; people can always change it.
+    @State private var columnFitter = ColumnWidthFitter()
 
     private var preferTwoColumns: Bool { hSizeClass == .compact }
 
@@ -48,6 +50,14 @@ struct RootView: View {
                     }
                 }
             }
+        }
+        .environment(\.columnWidthFitter, columnFitter)
+        // A newly opened screen gets a fitting column width; another mode also fits the sidebar.
+        .onChange(of: screenKey, initial: true) {
+            columnFitter.screenOpened([.content, .detail])
+        }
+        .onChange(of: app.nav.mode, initial: true) {
+            columnFitter.screenOpened([.sidebar])
         }
         // Inject the actual singletons so that they can be used by lower views
         .environmentObject(app)
@@ -146,6 +156,21 @@ struct RootView: View {
             set: { app.ui.showGlyphOverview = $0 }
         )) {
             GlyphOverviewScreen()
+        }
+    }
+
+    /// Identifies the screens shown in the middle and right column; changes when another screen is opened there.
+    /// Results that appear in an open screen (e.g. after a calculation) do not change it.
+    private var screenKey: String {
+        let nav = app.nav
+        switch nav.mode {
+        case .radix:        return "radix.\(nav.radix.inspector.rawValue).\(app.ui.showRadixInputInDetail)"
+        case .progressive:  return "progressive.\(nav.progressive.section.rawValue)"
+        case .research:     return "research.\(nav.research.section.rawValue)"
+        case .cycles:       return "cycles.\(nav.cycles.section.rawValue)"
+        case .config:       return "config"
+        case .synastry:     return "synastry"
+        case .importExport: return "importexport.\(nav.importExport.section.rawValue)"
         }
     }
 

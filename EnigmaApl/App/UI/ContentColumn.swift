@@ -117,7 +117,7 @@ struct ContentColumn: View {
                 ImportExportScreen()
             }
         }
-        .fitsInputRows(measuresContent: true)
+        .fitsInputRows(.content, measuresContent: true)
         .navigationTitle(le(app.nav.mode.rbKey))
         .columnToolbar {
             // Drill-down from the analysis overview: back to the grouped list

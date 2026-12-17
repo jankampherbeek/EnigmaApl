@@ -110,14 +110,14 @@ struct SynastryCompositeView: View {
                 Button(t(SynastryKeys.compositeShowChart)) { calculate() }
                     .buttonStyle(.borderedProminent)
 
-                FactsheetButton(baseName: "composite")
-                    .buttonStyle(.bordered)
-
                 Button { showHelp = true } label: {
                     Image(systemName: "questionmark.circle")
                 }
                 .buttonStyle(.bordered)
                 .accessibilityLabel("Help")
+
+                FactsheetButton(baseName: "composite")
+                    .buttonStyle(.bordered)
             }
         }
     }
