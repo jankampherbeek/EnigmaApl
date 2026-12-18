@@ -60,12 +60,10 @@ struct EnneagramResultsScreen: View {
             }
         }
         .columnToolbar {
-            Picker("", selection: $activeTab) {
+            WrappingSegmentedPicker(selection: $activeTab) {
                 Text(t(EnneagramKeys.tabOverview)).tag(ResultsTab.overview)
                 Text(t(EnneagramKeys.tabDetails)).tag(ResultsTab.details)
             }
-            .pickerStyle(.segmented)
-            .fixedSize()
             Button { activeSheet = .export } label: {
                 Image(systemName: "square.and.arrow.up")
             }

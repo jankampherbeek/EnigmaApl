@@ -55,14 +55,12 @@ struct SymbolicResults: View {
                         .foregroundStyle(.secondary)
                         .font(.callout)
                 } else {
-                    Picker("", selection: $selectedTab) {
+                    WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(SymbolicDirKeys.tabPositions)).tag(SymbolicResultTab.positions)
                         Text(t(SymbolicDirKeys.tabMatches)).tag(SymbolicResultTab.matches)
                         Text(t(SymbolicDirKeys.tabMidpoints)).tag(SymbolicResultTab.midpoints)
                         Text(t(SymbolicDirKeys.tabDualWheel)).tag(SymbolicResultTab.dualWheel)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 650)
 
                     tabContent
                 }

@@ -56,14 +56,12 @@ struct TransitResults: View {
                         .foregroundStyle(.secondary)
                         .font(.callout)
                 } else {
-                    Picker("", selection: $selectedTab) {
+                    WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(TransitKeys.tabPositions)).tag(TransitResultTab.positions)
                         Text(t(TransitKeys.tabMatches)).tag(TransitResultTab.matches)
                         Text(t(TransitKeys.tabMidpoints)).tag(TransitResultTab.midpoints)
                         Text(t(TransitKeys.tabDualWheel)).tag(TransitResultTab.dualWheel)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 650)
 
                     tabContent
                 }

@@ -71,7 +71,7 @@ struct BlaDispositorsView: View {
                     }
                     .chartLegend(position: .bottom, alignment: .leading, spacing: 8)
                     .chartForegroundStyleScale(
-                        domain: nonZero.map { rulerPairLabel($0) },
+                        domain: nonZero.map { BlaSchemaLabels.legendLabel(rulerPairLabel($0), total: $0.total) },
                         range: nonZero.map { BlaSchemaLabels.decanateRulerColor($0.mainRuler) }
                     )
                     .frame(height: 220)

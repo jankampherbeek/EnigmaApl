@@ -57,15 +57,13 @@ struct AgePointResultsScreen: View {
                         .foregroundStyle(.secondary)
                         .font(.callout)
                 } else {
-                    Picker("", selection: $selectedTab) {
+                    WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(AgePointKeys.tabPositions)).tag(AgePointResultTab.positions)
                         if agePointModel.activeMode == .positionsForEvent {
                             Text(t(AgePointKeys.tabMatches)).tag(AgePointResultTab.matches)
                         }
                         Text(t(AgePointKeys.tabWheel)).tag(AgePointResultTab.wheel)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 500)
 
                     tabContent
                 }

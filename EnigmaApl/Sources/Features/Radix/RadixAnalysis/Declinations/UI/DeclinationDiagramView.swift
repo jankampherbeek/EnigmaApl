@@ -515,14 +515,12 @@ struct DeclinationDiagramView: View {
     }
 
     private var tabPicker: some View {
-        Picker("", selection: $activeTab) {
+        WrappingSegmentedPicker(selection: $activeTab) {
             Text(t(DeclinationsKeys.btnAllDeclinations)).tag(DeclinationsTab.all)
             Text(t(DeclinationsKeys.btnParallels)).tag(DeclinationsTab.parallels)
             Text(t(DeclinationsKeys.btnEquivalents)).tag(DeclinationsTab.equivalents)
             Text(t(DeclinationsKeys.btnDiagram)).tag(DeclinationsTab.diagram)
             Text(t(DeclinationsKeys.btnMidpoints)).tag(DeclinationsTab.midpoints)
         }
-        .pickerStyle(.segmented)
-        .fixedSize()
     }
 }

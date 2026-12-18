@@ -97,7 +97,12 @@ struct FlowLayout: Layout {
         for index in subviews.indices {
             // Items keep their natural size; an item wider than the line gets a line of its own, and the
             // enclosing scroll view scrolls horizontally to show it.
-            let size = subviews[index].sizeThatFits(.unspecified)
+            // An item that can adapt to a narrower width (such as a WrappingSegmentedPicker) is offered the
+            // line width when its natural size does not fit.
+            var size = subviews[index].sizeThatFits(.unspecified)
+            if size.width > maxWidth, maxWidth.isFinite {
+                size = subviews[index].sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+            }
             let needed = line.items.isEmpty ? size.width : line.width + spacing + size.width
             if !line.items.isEmpty && needed > maxWidth {
                 lines.append(line)

@@ -56,15 +56,13 @@ struct SolarResultsScreen: View {
                         .foregroundStyle(.secondary)
                         .font(.callout)
                 } else {
-                    Picker("", selection: $selectedTab) {
+                    WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(SolarReturnKeys.tabSolarChart))   .tag(SolarResultTab.solarChart)
                         Text(t(SolarReturnKeys.tabCombinedChart)).tag(SolarResultTab.combinedChart)
                         Text(t(SolarReturnKeys.tabPositions))    .tag(SolarResultTab.positions)
                         Text(t(SolarReturnKeys.tabAspects))      .tag(SolarResultTab.aspects)
                         Text(t(SolarReturnKeys.tabDetails))      .tag(SolarResultTab.details)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 750)
 
                     tabContent
                 }

@@ -29,6 +29,7 @@ struct BlaConfigPositionsView: View {
                     Toggle(t(BlaSchemaKeys.configUseChiron), isOn: $model.useChiron)
                     Toggle(t(BlaSchemaKeys.configUseCeres), isOn: $model.useCeres)
                     Toggle(t(BlaSchemaKeys.configUseDecanates), isOn: $model.useDecanates)
+                    Toggle(t(BlaSchemaKeys.configUseTrueNode), isOn: $model.useTrueNode)
 
                     Picker(t(BlaSchemaKeys.configBlackMoonCorrectionType), selection: $model.blackMoonCorrectionType) {
                         ForEach(BlackMoonCorrectionType.allCases, id: \.self) { type in
@@ -45,7 +46,7 @@ struct BlaConfigPositionsView: View {
                     BlaTableColumn(t(BlaSchemaKeys.colPosition), width: 100, alignment: .trailing),
                     BlaTableColumn("", width: 24),
                     BlaTableColumn(t(BlaSchemaKeys.colHouse), width: 50, alignment: .trailing),
-                    BlaTableColumn("", width: 24)
+                    BlaTableColumn(t(BlaSchemaKeys.colDecanateShort), width: 40)
                 ],
                 rows: model.blaPositions.map { pos in
                     [
@@ -64,7 +65,7 @@ struct BlaConfigPositionsView: View {
                     BlaTableColumn(t(BlaSchemaKeys.colCusp), width: 40),
                     BlaTableColumn(t(BlaSchemaKeys.colPosition), width: 100, alignment: .trailing),
                     BlaTableColumn("", width: 24),
-                    BlaTableColumn("", width: 24)
+                    BlaTableColumn(t(BlaSchemaKeys.colDecanateShort), width: 40)
                 ],
                 rows: model.housePositions.map { pos in
                     [

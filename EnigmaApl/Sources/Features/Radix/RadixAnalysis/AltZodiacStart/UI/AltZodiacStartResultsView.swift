@@ -59,12 +59,10 @@ struct AltZodiacStartResultsView: View {
                 } else {
                     startFactorBanner
 
-                    Picker("", selection: $selectedTab) {
+                    WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(AltZodiacStartKeys.tabPositions)).tag(AltZodiacStartTab.positions)
                         Text(t(AltZodiacStartKeys.tabWheel)).tag(AltZodiacStartTab.wheel)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 300)
 
                     tabContent
                 }

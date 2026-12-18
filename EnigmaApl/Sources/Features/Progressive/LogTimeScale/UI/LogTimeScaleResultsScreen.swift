@@ -58,15 +58,13 @@ struct LogTimeScaleResultsScreen: View {
                         .foregroundStyle(.secondary)
                         .font(.callout)
                 } else {
-                    Picker("", selection: $selectedTab) {
+                    WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(LogTimeScaleKeys.tabPositions)).tag(LogTimeScaleResultTab.positions)
                         if logTimeScaleModel.activeMode == .positionsForEvent {
                             Text(t(LogTimeScaleKeys.tabMatches)).tag(LogTimeScaleResultTab.matches)
                         }
                         Text(t(LogTimeScaleKeys.tabWheel)).tag(LogTimeScaleResultTab.wheel)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 500)
 
                     tabContent
                 }

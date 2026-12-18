@@ -58,12 +58,10 @@ struct ZodiacDivisionsResultsView: View {
                         systemImage: "circle.dashed"
                     )
                 } else {
-                    Picker("", selection: $selectedTab) {
+                    WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(ZodiacDivisionsKeys.tabPositions)).tag(ZodiacDivisionsTab.positions)
                         Text(t(ZodiacDivisionsKeys.tabWheel)).tag(ZodiacDivisionsTab.wheel)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 300)
 
                     tabContent
                 }

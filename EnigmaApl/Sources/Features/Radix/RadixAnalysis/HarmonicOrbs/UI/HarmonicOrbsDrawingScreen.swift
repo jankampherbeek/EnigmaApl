@@ -79,12 +79,10 @@ struct HarmonicOrbsDrawingScreen: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Picker("", selection: $selectedTab) {
+            WrappingSegmentedPicker(selection: $selectedTab) {
                 Text(t(HarmonicOrbsKeys.tabChart)).tag(HarmonicOrbsDrawingTab.chart)
                 Text(t(HarmonicOrbsKeys.tabAspects)).tag(HarmonicOrbsDrawingTab.aspects)
             }
-            .pickerStyle(.segmented)
-            .frame(maxWidth: 280)
             .padding([.horizontal, .top])
 
             Divider().padding(.top, 8)

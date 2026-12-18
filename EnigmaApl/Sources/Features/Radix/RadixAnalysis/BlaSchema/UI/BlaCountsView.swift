@@ -89,7 +89,7 @@ struct BlaCountsView: View {
                     }
                     .chartLegend(position: .bottom, alignment: .leading, spacing: 8)
                     .chartForegroundStyleScale(
-                        domain: nonZero.map { String(format: t(BlaSchemaKeys.quadrantLabelFormat), $0.quadrant) },
+                        domain: nonZero.map { BlaSchemaLabels.legendLabel(String(format: t(BlaSchemaKeys.quadrantLabelFormat), $0.quadrant), total: $0.count) },
                         range: nonZero.map { BlaSchemaLabels.quadrantColor($0.quadrant) }
                     )
                     .frame(height: 220)
@@ -118,7 +118,7 @@ struct BlaCountsView: View {
                     }
                     .chartLegend(position: .bottom, alignment: .leading, spacing: 8)
                     .chartForegroundStyleScale(
-                        domain: nonZero.map { NSLocalizedString($0.ruler.localizedName, bundle: .main, comment: "") },
+                        domain: nonZero.map { BlaSchemaLabels.legendLabel(NSLocalizedString($0.ruler.localizedName, bundle: .main, comment: ""), total: $0.count) },
                         range: nonZero.map { BlaSchemaLabels.decanateRulerColor($0.ruler) }
                     )
                     .frame(height: 220)
@@ -147,7 +147,7 @@ struct BlaCountsView: View {
                     }
                     .chartLegend(position: .bottom, alignment: .leading, spacing: 8)
                     .chartForegroundStyleScale(
-                        domain: nonZero.map { BlaSchemaLabels.groupLabel($0.group) },
+                        domain: nonZero.map { BlaSchemaLabels.legendLabel(BlaSchemaLabels.groupLabel($0.group), total: $0.total) },
                         range: nonZero.map { BlaSchemaLabels.groupColor($0.group) }
                     )
                     .frame(height: 220)

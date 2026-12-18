@@ -31,14 +31,12 @@ struct HarmonicsScreen: View {
             }
         }
         .columnToolbar {
-            Picker("", selection: $activeTab) {
+            WrappingSegmentedPicker(selection: $activeTab) {
                 Text(t(RadixAnalysisKeys.btnAllHarmonics)).tag(HarmonicsTab.all)
                 Text(t(RadixAnalysisKeys.btnMatches)).tag(HarmonicsTab.matches)
                 Text(t(RadixAnalysisKeys.btnHarmonicAspects)).tag(HarmonicsTab.aspects)
                 Text(t(RadixAnalysisKeys.btnDrawing)).tag(HarmonicsTab.drawing)
             }
-            .pickerStyle(.segmented)
-            .fixedSize()
         }
         .onChange(of: harmonicText) { _, newText in
             if let value = DecimalFormat.parse(newText), value > 1, value <= 100_000 {

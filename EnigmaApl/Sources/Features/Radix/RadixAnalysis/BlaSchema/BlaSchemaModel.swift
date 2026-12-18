@@ -12,8 +12,8 @@ import Combine
 /// rest of the app — but with its own `CalcRequest` and `SEWrapper`, so it never touches
 /// `ChartSession`'s shared state. Other screens keep showing the chart's original house system.
 ///
-/// v1 simplification: always uses the mean lunar node (no true-node picker) — see the BLA
-/// schema implementation plan for why. The "corrected" Black Moon/Priapus variant is picked
+/// The lunar node is the mean node unless `useTrueNode` is set (BLA-only option, independent of the
+/// app's calculation configuration). The "corrected" Black Moon/Priapus variant is picked
 /// via `blackMoonCorrectionType` (BLA-only, not part of `CalculationConfig` — see
 /// `BlackMoonCorrectionType`).
 final class BlaSchemaModel: ObservableObject {
@@ -21,6 +21,7 @@ final class BlaSchemaModel: ObservableObject {
     @Published var useChiron: Bool = false
     @Published var useCeres: Bool = false
     @Published var useDecanates: Bool = false
+    @Published var useTrueNode: Bool = false
     @Published var blackMoonCorrectionType: BlackMoonCorrectionType = .duval
 
     @Published private(set) var hasChart: Bool = false
@@ -70,7 +71,10 @@ final class BlaSchemaModel: ObservableObject {
             Latitude: baseRequest.Latitude,
             Longitude: baseRequest.Longitude,
             Height: baseRequest.Height,
-            calculationConfig: CalculationConfig(houseSystem: houseSystem)
+            calculationConfig: CalculationConfig(
+                houseSystem: houseSystem,
+                lunarNodeType: useTrueNode ? .trueNode : .meanNode
+            )
         )
         let chart = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper)
 

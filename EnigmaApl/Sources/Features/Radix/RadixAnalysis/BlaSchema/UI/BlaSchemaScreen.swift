@@ -52,6 +52,7 @@ struct BlaSchemaScreen: View {
         let useChiron: Bool
         let useCeres: Bool
         let useDecanates: Bool
+        let useTrueNode: Bool
         let blackMoonCorrectionType: BlackMoonCorrectionType
     }
 
@@ -59,7 +60,8 @@ struct BlaSchemaScreen: View {
         RecalcTrigger(
             chartId: chartSession.selected?.id, chartVersion: chartSession.selected?.version,
             houseSystem: model.houseSystem, useChiron: model.useChiron, useCeres: model.useCeres,
-            useDecanates: model.useDecanates, blackMoonCorrectionType: model.blackMoonCorrectionType
+            useDecanates: model.useDecanates, useTrueNode: model.useTrueNode,
+            blackMoonCorrectionType: model.blackMoonCorrectionType
         )
     }
 
@@ -141,12 +143,11 @@ struct BlaSchemaScreen: View {
     }
 
     private var sectionPicker: some View {
-        Picker("", selection: $selectedSection) {
+        WrappingSegmentedPicker(selection: $selectedSection) {
             ForEach(BlaSchemaSection.allCases) { section in
                 Text(t(section.titleKey)).tag(section)
             }
         }
-        .pickerStyle(.segmented)
         .padding(.horizontal)
     }
 

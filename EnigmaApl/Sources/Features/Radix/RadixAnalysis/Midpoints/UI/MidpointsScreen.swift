@@ -39,12 +39,10 @@ struct MidpointsScreen: View {
             }
         }
         .columnToolbar {
-            Picker("", selection: $activeTab) {
+            WrappingSegmentedPicker(selection: $activeTab) {
                 Text(t(MidpointsKeys.btnAllMidpoints)).tag(MidpointsTab.all)
                 Text(t(MidpointsKeys.btnOccupiedMidpoints)).tag(MidpointsTab.occupied)
             }
-            .pickerStyle(.segmented)
-            .fixedSize()
             if activeTab == .occupied {
                 Picker("", selection: $dialType) {
                     Text(t(MidpointsKeys.dial360)).tag(MidpointDialType.dial360)

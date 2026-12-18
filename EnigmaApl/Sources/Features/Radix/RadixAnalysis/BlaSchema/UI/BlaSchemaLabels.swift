@@ -34,6 +34,12 @@ enum BlaSchemaLabels {
         }
     }
 
+    /// Legend entry for a pie chart: the label followed by its total between parentheses, e.g. "Vuur (4)",
+    /// as in the legends of EnigmaWin.
+    static func legendLabel(_ label: String, total: Int) -> String {
+        "\(label) (\(total))"
+    }
+
     /// Fixed, non-cycled color per group — traditional astrological element/cross colors,
     /// distinct enough for the two pie charts (Elements: fire/earth/air/water; Crosses: cardinal/fixed/mutable).
     static func groupColor(_ group: CrossElementGroup) -> Color {

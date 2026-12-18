@@ -56,14 +56,12 @@ struct SecondaryResults: View {
                         .foregroundStyle(.secondary)
                         .font(.callout)
                 } else {
-                    Picker("", selection: $selectedTab) {
+                    WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(SecondaryKeys.tabPositions)).tag(SecondaryResultTab.positions)
                         Text(t(SecondaryKeys.tabMatches)).tag(SecondaryResultTab.matches)
                         Text(t(SecondaryKeys.tabMidpoints)).tag(SecondaryResultTab.midpoints)
                         Text(t(SecondaryKeys.tabDualWheel)).tag(SecondaryResultTab.dualWheel)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 650)
 
                     tabContent
                 }

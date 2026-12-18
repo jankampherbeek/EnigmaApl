@@ -32,12 +32,10 @@ struct ParansResultsScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let result = paranModel.result {
                 VStack(alignment: .leading, spacing: 0) {
-                    Picker("", selection: $selectedTab) {
+                    WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(ParansKeys.tabPositions)).tag(ParansTab.positions)
                         Text(t(ParansKeys.tabMatches)).tag(ParansTab.matches)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 280)
                     .padding([.horizontal, .top])
 
                     Divider().padding(.top, 8)

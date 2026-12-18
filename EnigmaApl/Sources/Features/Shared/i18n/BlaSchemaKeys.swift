@@ -33,6 +33,7 @@ nonisolated struct BlaSchemaKeys {
     static let configUseChiron = "view.blaschemascreen.config.usechiron"
     static let configUseCeres = "view.blaschemascreen.config.useceres"
     static let configUseDecanates = "view.blaschemascreen.config.usedecanates"
+    static let configUseTrueNode = "view.blaschemascreen.config.usetruenode"
     static let configBlackMoonCorrectionType = "view.blaschemascreen.config.blackmooncorrectiontype"
 
     // Positions
@@ -52,6 +53,7 @@ nonisolated struct BlaSchemaKeys {
     static let colSplit = "view.blaschemascreen.col.split"
     static let colIndirect = "view.blaschemascreen.col.indirect"
     static let colDecanate = "view.blaschemascreen.col.decanate"
+    static let colDecanateShort = "view.blaschemascreen.col.decanateshort"
 
     // Counts
     static let elementsTitle = "view.blaschemascreen.counts.elements.title"
