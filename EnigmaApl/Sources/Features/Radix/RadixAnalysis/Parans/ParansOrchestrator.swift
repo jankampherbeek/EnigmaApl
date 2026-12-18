@@ -76,8 +76,7 @@ public nonisolated struct ParansOrchestrator {
         let allTimes = factorTimes + starTimes
 
         let orbDays = fixStarConfig.paranTimeOrb / 1440.0
-        let matches = findMatches(allTimes: allTimes, factorTimes: factorTimes,
-                                  starTimes: starTimes, orbDays: orbDays)
+        let matches = findMatches(factorTimes: factorTimes, starTimes: starTimes, orbDays: orbDays)
 
         return ParansResult(allTimes: allTimes, matches: matches)
     }
@@ -139,21 +138,20 @@ public nonisolated struct ParansOrchestrator {
         )
     }
 
-    /// Finds paran matches: star+factor or factor+factor pairs whose transit times for ANY
+    /// Finds paran matches: factor+factor or factor+star pairs whose transit times for ANY
     /// combination of event types (rising, setting, culmination, anti-culmination) differ
-    /// by no more than `orbDays`. Star+star combinations are excluded.
+    /// by no more than `orbDays`. Every pair is checked once: the first body is always a factor,
+    /// the second body is a factor that comes later in the list, or a fixed star.
+    /// Star+star combinations are excluded.
     private static func findMatches(
-        allTimes: [ParanTimesForBody],
         factorTimes: [ParanTimesForBody],
         starTimes: [ParanTimesForBody],
         orbDays: Double
     ) -> [ParanMatch] {
         var matches: [ParanMatch] = []
 
-        for b1 in allTimes {
-            for b2 in factorTimes {
-                guard b1.body != b2.body else { continue }
-                if case .star = b1.body, case .star = b2.body { continue }
+        for (index, b1) in factorTimes.enumerated() {
+            for b2 in factorTimes.dropFirst(index + 1) + starTimes {
 
                 for type1 in ParanType.allCases {
                     guard let t1 = b1.time(for: type1) else { continue }

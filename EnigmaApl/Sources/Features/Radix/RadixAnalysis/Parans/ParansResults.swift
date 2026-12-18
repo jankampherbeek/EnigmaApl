@@ -62,13 +62,13 @@ public nonisolated struct ParanTimesForBody {
 
 /// Two bodies whose transit times (of potentially different event types) fall within the configured time orb.
 public nonisolated struct ParanMatch {
-    /// The first body (a fixed star, or a factor). Never a star when body2 is also a star.
+    /// The first body (always a factor).
     public let body1: ParanBody
     /// Event type for body1.
     public let type1: ParanType
     /// Actual transit time of body1 (JD UT).
     public let time1: Double
-    /// The second body (always a factor).
+    /// The second body (a factor or a fixed star).
     public let body2: ParanBody
     /// Event type for body2.
     public let type2: ParanType

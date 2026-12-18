@@ -31,6 +31,7 @@ struct ParansResultsScreen: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let result = paranModel.result {
+                let offsetHours = chartSession.selected?.timeZoneOffsetHours ?? 0.0
                 VStack(alignment: .leading, spacing: 0) {
                     WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(ParansKeys.tabPositions)).tag(ParansTab.positions)
@@ -41,8 +42,8 @@ struct ParansResultsScreen: View {
                     Divider().padding(.top, 8)
 
                     switch selectedTab {
-                    case .positions: ParansPositionsTab(allTimes: result.allTimes)
-                    case .matches:   ParansMatchesTab(matches: result.matches)
+                    case .positions: ParansPositionsTab(allTimes: result.allTimes, offsetHours: offsetHours)
+                    case .matches:   ParansMatchesTab(matches: result.matches, offsetHours: offsetHours)
                     }
                 }
             }
@@ -68,6 +69,8 @@ private enum ParansTab { case positions, matches }
 
 private struct ParansPositionsTab: View {
     let allTimes: [ParanTimesForBody]
+    /// Offset of the chart's time type from UT in decimal hours (DST included).
+    let offsetHours: Double
 
     private let nameW: CGFloat = 160
     private let timeW: CGFloat = 82
@@ -147,7 +150,7 @@ private struct ParansPositionsTab: View {
     @ViewBuilder
     private func timeText(_ jd: Double?) -> some View {
         if let jd {
-            Text(formatTime(jd))
+            Text(formatTime(jd, offsetHours: offsetHours))
                 .monospacedDigit()
                 .font(.callout)
         } else {
@@ -161,6 +164,8 @@ private struct ParansPositionsTab: View {
 
 private struct ParansMatchesTab: View {
     let matches: [ParanMatch]
+    /// Offset of the chart's time type from UT in decimal hours (DST included).
+    let offsetHours: Double
 
     private let body1W: CGFloat = 120
     private let type1W: CGFloat = 75
@@ -219,7 +224,7 @@ private struct ParansMatchesTab: View {
                 .frame(width: type1W, alignment: .leading)
                 .lineLimit(1)
                 .font(.callout)
-            Text(formatTime(match.time1))
+            Text(formatTime(match.time1, offsetHours: offsetHours))
                 .frame(width: time1W, alignment: .trailing)
                 .monospacedDigit()
                 .font(.callout)
@@ -229,7 +234,7 @@ private struct ParansMatchesTab: View {
                 .frame(width: type2W, alignment: .leading)
                 .lineLimit(1)
                 .font(.callout)
-            Text(formatTime(match.time2))
+            Text(formatTime(match.time2, offsetHours: offsetHours))
                 .frame(width: time2W, alignment: .trailing)
                 .monospacedDigit()
                 .font(.callout)
@@ -272,9 +277,13 @@ private struct ParansMatchesTab: View {
 
 // MARK: - Shared formatting helpers
 
-private func formatTime(_ jd: Double) -> String {
-    let dt = SEWrapper().dateFromJulianDay(jd)
-    return String(format: "%02d:%02d:%02d", dt.Time.Hour, dt.Time.Minute, dt.Time.Second)
+/// Formats a JD (UT) as a time of day in the time type that was used to calculate the chart:
+/// the UT Julian Day corrected with the chart's offset from UT, rounded to whole seconds.
+private func formatTime(_ jd: Double, offsetHours: Double) -> String {
+    let localJulianDay = jd + offsetHours / 24.0
+    let dayFraction = localJulianDay + 0.5 - (localJulianDay + 0.5).rounded(.down)
+    let totalSeconds = Int((dayFraction * 86_400.0).rounded()) % 86_400
+    return String(format: "%02d:%02d:%02d", totalSeconds / 3600, totalSeconds % 3600 / 60, totalSeconds % 60)
 }
 
 private func formatOrb(_ minutes: Double) -> String {
