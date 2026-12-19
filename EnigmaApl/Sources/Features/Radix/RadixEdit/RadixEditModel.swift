@@ -70,8 +70,7 @@ final class RadixEditModel: ObservableObject {
 
         // Date/time from preferred dateTime's originalInput
         let preferredDT = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first
-        if let originalInput = preferredDT?.originalInput,
-           var parsed = Self.parseOriginalInput(originalInput) {
+        if var parsed = Self.parsedInput(for: preferredDT) {
             if let julianDate = preferredDT?.julianDate {
                 Self.applyOffset(to: &parsed, julianDay: julianDate)
             }
@@ -159,6 +158,60 @@ final class RadixEditModel: ObservableObject {
         var offsetMinute: Int
     }
 
+    /// The entered date and time of a date/time record: from the original input in the current format, else in
+    /// the legacy format, else from the Julian Day itself (as UT, offset 0). Nil only without a date/time record.
+    private static func parsedInput(for dateTime: HoroscopeDateTimeModel?) -> ParsedInput? {
+        guard let dateTime else { return nil }
+        if let originalInput = dateTime.originalInput,
+           let parsed = parseOriginalInput(originalInput) ?? parseLegacyInput(originalInput) {
+            return parsed
+        }
+        return parsedFromJulianDay(dateTime.julianDate)
+    }
+
+    /// Parses originalInput strings in the legacy format of older Enigma versions,
+    /// e.g. "[jun] 1953, 22 [g] 01:30:00 [1 No DST]": month, year, day, calendar (g/j), time, offset in hours and DST.
+    /// The exact offset is derived afterwards from the Julian Day, see applyOffset(to:julianDay:).
+    private static func parseLegacyInput(_ s: String) -> ParsedInput? {
+        let pattern = #"^\[(\w{3})\]\s*(-?\d+),\s*(\d{1,2})\s*\[([gj])\]\s*(\d{1,2}):(\d{2}):(\d{2})\s*\[([+-]?[\d.]+)\s*([^\]]*)\]"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+              let match = regex.firstMatch(in: s, range: NSRange(s.startIndex..., in: s)) else { return nil }
+        func group(_ i: Int) -> String {
+            guard let range = Range(match.range(at: i), in: s) else { return "" }
+            return String(s[range])
+        }
+        let months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+        guard let monthIndex = months.firstIndex(of: group(1).lowercased()),
+              let year = Int(group(2)), let day = Int(group(3)),
+              let hour = Int(group(5)), let minute = Int(group(6)), let second = Int(group(7)),
+              let offsetHours = Double(group(8)) else { return nil }
+        let dstText = group(9).lowercased()
+        let dstOption: DSTOption = (dstText.contains("dst") && !dstText.contains("no")) ? .dst : .noDST
+        let offsetMinutes = Int((abs(offsetHours) * 60).rounded())
+        return ParsedInput(
+            yearText: String(year), yearCount: year > 0 ? .ce : .astronomical,
+            month: monthIndex + 1, day: day,
+            hour: hour, minute: minute, second: second,
+            calendarStyle: group(4).lowercased() == "j" ? .julian : .gregorian,
+            utOffsetDirection: offsetHours < 0 ? .earlier : .later,
+            dstOption: dstOption,
+            offsetHour: offsetMinutes / 60, offsetMinute: offsetMinutes % 60
+        )
+    }
+
+    /// Date and time from the Julian Day as UT (Gregorian, offset 0), for records without a readable original input.
+    private static func parsedFromJulianDay(_ julianDay: Double) -> ParsedInput {
+        let dt = SEWrapper().dateFromJulianDay(julianDay, gregorian: true)
+        let year = dt.Date.Year
+        return ParsedInput(
+            yearText: String(year), yearCount: year > 0 ? .ce : .astronomical,
+            month: dt.Date.Month, day: dt.Date.Day,
+            hour: dt.Time.Hour, minute: dt.Time.Minute, second: dt.Time.Second,
+            calendarStyle: .gregorian, utOffsetDirection: .later, dstOption: .noDST,
+            offsetHour: 0, offsetMinute: 0
+        )
+    }
+
     /// Parses originalInput strings formatted by RadixInputScreen.originalInputString().
     /// Format: "{year[ CE| BC]} {mm}-{dd} {HH}:{mm}:{ss} (UT{sign}{HH}:{mm}[ DST]) {Cal.}"
     private static func parseOriginalInput(_ s: String) -> ParsedInput? {
@@ -243,8 +296,7 @@ final class RadixEditModel: ObservableObject {
     /// horoscope, derived from the original input and the Julian Day. Nil when the original input cannot be read.
     static func timeZoneOffsetHours(for horoscope: HoroscopeModel) -> Double? {
         guard let dateTime = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first,
-              let originalInput = dateTime.originalInput,
-              let parsed = parseOriginalInput(originalInput) else { return nil }
+              let parsed = parsedInput(for: dateTime) else { return nil }
         return totalOffsetHours(parsed, julianDay: dateTime.julianDate)
     }
 
