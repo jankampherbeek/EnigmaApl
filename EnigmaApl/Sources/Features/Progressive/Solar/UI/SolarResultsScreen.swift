@@ -371,6 +371,12 @@ struct SolarResultsScreen: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+
+            if solarReturnModel.useParallax {
+                Text(t(SolarReturnKeys.detailsParallax))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 

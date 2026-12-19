@@ -22,6 +22,7 @@ final class SolarReturnModel: ObservableObject {
     // Input parameters retained for display in results
     private(set) var age: Int = 0
     private(set) var useSidereal: Bool = false
+    private(set) var useParallax: Bool = false
     private(set) var geoLong: Double = 0.0
     private(set) var geoLat: Double = 0.0
 
@@ -31,6 +32,10 @@ final class SolarReturnModel: ObservableObject {
     /// - Parameters:
     ///   - age: Age in whole years.
     ///   - useSidereal: True for sidereal return (Fagan ayanamsha).
+    ///   - useParallax: True to search the return with the topocentric Sun (corrected for parallax).
+    ///   - birthLong: Longitude of the birth location (negative = West).
+    ///   - birthLat: Latitude of the birth location (negative = South).
+    ///   - birthHeight: Height of the birth location in metres.
     ///   - geoLong: Geographic longitude (negative = West).
     ///   - geoLat: Geographic latitude (negative = South).
     ///   - chart: The radix FullChart.
@@ -39,6 +44,10 @@ final class SolarReturnModel: ObservableObject {
     func calculate(
         age: Int,
         useSidereal: Bool,
+        useParallax: Bool,
+        birthLong: Double,
+        birthLat: Double,
+        birthHeight: Double,
         geoLong: Double,
         geoLat: Double,
         chart: FullChart,
@@ -48,6 +57,7 @@ final class SolarReturnModel: ObservableObject {
         errorMessage = nil
         self.age = age
         self.useSidereal = useSidereal
+        self.useParallax = useParallax
         self.geoLong = geoLong
         self.geoLat = geoLat
 
@@ -61,6 +71,10 @@ final class SolarReturnModel: ObservableObject {
             birthJd:           chart.JulianDay,
             age:               age,
             useSidereal:       useSidereal,
+            useParallax:       useParallax,
+            birthLong:         birthLong,
+            birthLat:          birthLat,
+            birthHeight:       birthHeight,
             geoLong:           geoLong,
             geoLat:            geoLat,
             factors:           factors,

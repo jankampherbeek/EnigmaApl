@@ -43,7 +43,6 @@ struct SolarReturnConfigTests {
     @Test("SolarLocation: raw values are correct")
     func testSolarLocationRawValues() {
         #expect(SolarLocation.birth.rawValue == 0)
-        #expect(SolarLocation.relocateBirthDay.rawValue == 1)
         #expect(SolarLocation.relocateResidence.rawValue == 2)
     }
 
@@ -55,5 +54,20 @@ struct SolarReturnConfigTests {
         #expect(decoded.orb == original.orb)
         #expect(decoded.method == original.method)
         #expect(decoded.location == original.location)
+    }
+
+    @Test("SolarLocation: obsolete raw value 1 (relocate birthday) is read as birth")
+    func testObsoleteLocationDecodesAsBirth() throws {
+        let json = #"{"orb":1.0,"method":0,"location":1}"#.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(SolarReturnConfig.self, from: json)
+        #expect(decoded.location == .birth)
+    }
+
+    @Test("SolarMethod: sidereal and parallax flags")
+    func testSolarMethodFlags() {
+        #expect(!SolarMethod.tropicalParallax.isSidereal && SolarMethod.tropicalParallax.usesParallax)
+        #expect(!SolarMethod.tropicalNoParallax.isSidereal && !SolarMethod.tropicalNoParallax.usesParallax)
+        #expect(SolarMethod.siderealParallax.isSidereal && SolarMethod.siderealParallax.usesParallax)
+        #expect(SolarMethod.siderealNoParallax.isSidereal && !SolarMethod.siderealNoParallax.usesParallax)
     }
 }

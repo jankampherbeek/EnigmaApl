@@ -17,12 +17,17 @@ struct SolarInputScreen: View {
 
     @State private var ageText: String = ""
     @State private var useSidereal: Bool = false
+    @State private var useParallax: Bool = false
     @State private var geoLongText: String = ""
     @State private var geoLatText: String = ""
     @State private var longDirection: Int = 0   // 0 = East, 1 = West
     @State private var latDirection: Int = 0    // 0 = North, 1 = South
     @State private var showHelp = false
     @State private var validationError: String?
+    /// True once the defaults from the configuration have been applied to the input fields.
+    @State private var didApplyConfig = false
+    /// True when the configuration asks for the residence, but no default location is set.
+    @State private var residenceMissing = false
 
     private var hasChart: Bool { chartSession.selectedChart != nil }
 
@@ -38,6 +43,7 @@ struct SolarInputScreen: View {
                 form
             }
         }
+        .onAppear(perform: applyConfigDefaults)
         .navigationTitle(t(SolarReturnKeys.title))
         .columnToolbar {
             Button { showHelp = true } label: {
@@ -62,7 +68,14 @@ struct SolarInputScreen: View {
 
                 ageSection
                 siderealSection
+                parallaxSection
                 relocationSection
+
+                if residenceMissing {
+                    Text(t(SolarReturnKeys.residenceMissing))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
 
                 if let error = validationError {
                     Text(error)
@@ -97,7 +110,14 @@ struct SolarInputScreen: View {
 
     private var siderealSection: some View {
         Toggle(t(SolarReturnKeys.siderealLabel), isOn: $useSidereal)
-            .frame(maxWidth: 300)
+            .frame(maxWidth: 300, alignment: .leading)
+    }
+
+    // MARK: - Parallax toggle
+
+    private var parallaxSection: some View {
+        Toggle(t(SolarReturnKeys.parallaxLabel), isOn: $useParallax)
+            .frame(maxWidth: 300, alignment: .leading)
     }
 
     // MARK: - Relocation
@@ -167,7 +187,7 @@ struct SolarInputScreen: View {
         guard let chart = chartSession.selectedChart else { return }
         let config = activeConfigs.first
 
-        // Parse relocation; fall back to birth location (0,0) when both fields empty
+        // Parse relocation; fall back to the birth location when both fields are empty
         let geoLong: Double
         let geoLat: Double
         let longEmpty = geoLongText.trimmingCharacters(in: .whitespaces).isEmpty
@@ -194,6 +214,10 @@ struct SolarInputScreen: View {
         solarReturnModel.calculate(
             age:               ageValue,
             useSidereal:       useSidereal,
+            useParallax:       useParallax,
+            birthLong:         chartSession.selected?.baseRequest.Longitude ?? 0.0,
+            birthLat:          chartSession.selected?.baseRequest.Latitude  ?? 0.0,
+            birthHeight:       chartSession.selected?.baseRequest.Height    ?? 0.0,
             geoLong:           geoLong,
             geoLat:            geoLat,
             chart:             chart,
@@ -202,7 +226,38 @@ struct SolarInputScreen: View {
         )
     }
 
+    // MARK: - Defaults from the configuration
+
+    /// Sets the input fields once from the solar return configuration: method (sidereal, parallax) and location.
+    /// With 'relocation to residence' the relocation fields get the default location from Settings.
+    /// The fields can still be changed for each calculation.
+    private func applyConfigDefaults() {
+        guard !didApplyConfig, let config = activeConfigs.first else { return }
+        didApplyConfig = true
+        let solarConfig = config.progressionsConfig.solarReturn
+        useSidereal = solarConfig.method.isSidereal
+        // Parallax only makes sense with topocentric positions: default it on only when the configuration uses them.
+        useParallax = solarConfig.method.usesParallax
+            && config.calculationConfig.observerPosition == .topoCentric
+        residenceMissing = false
+        guard solarConfig.location == .relocateResidence else { return }
+        guard let residence = DefaultLocation.stored() else {
+            residenceMissing = true
+            return
+        }
+        geoLongText   = formatDms(abs(residence.longitude))
+        geoLatText    = formatDms(abs(residence.latitude))
+        longDirection = residence.longitude < 0 ? 1 : 0
+        latDirection  = residence.latitude  < 0 ? 1 : 0
+    }
+
     // MARK: - Helpers
+
+    /// Formats a positive decimal value as "d:mm:ss", the format of the relocation fields.
+    private func formatDms(_ value: Double) -> String {
+        let totalSeconds = Int((value * 3600.0).rounded())
+        return String(format: "%d:%02d:%02d", totalSeconds / 3600, totalSeconds % 3600 / 60, totalSeconds % 60)
+    }
 
     private func parseDms(_ text: String) -> Double? {
         let parts = text.trimmingCharacters(in: .whitespaces).split(separator: ":").map { String($0) }

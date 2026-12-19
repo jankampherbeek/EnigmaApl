@@ -8,6 +8,7 @@ private let TROPICAL_YEAR_IN_DAYS: Double = ProgressiveConstants.TROPICAL_YEAR
 private let SE_SUN: Int = 0
 private let SE_FLAGS_TROPICAL: Int = 2 + 256     // SEFLG_SWIEPH + SEFLG_SPEED
 private let SE_FLAGS_SIDEREAL: Int = 2 + 256 + 65536  // + SEFLG_SIDEREAL
+private let SE_FLAG_TOPOCENTRIC: Int = 32768           // SEFLG_TOPOCTR
 private let FAGAN_AYANAMSHA_ID: Int = 0
 private let MAX_ITERATIONS: Int = 1000
 private let TARGET_PRECISION: Double = 1e-8   // ~0.01 arc-second
@@ -32,15 +33,26 @@ struct SolarReturnOrchestrator {
     /// - Parameters:
     ///   - birthJd: Julian Day of birth.
     ///   - age: The year of life for which the solar return is calculated.
-    ///   - useSidereal: If true, Fagan ayanamsha is applied.
-    ///   - geoLong: Longitude of the location (negative = West).
-    ///   - geoLat: Latitude of the location (negative = South).
+    ///   - useSidereal: If true, the moment of the return is searched with the sidereal Sun (Fagan ayanamsha),
+    ///     both at birth and at the return. The positions at that moment still follow the calculation config:
+    ///     tropical, unless the configuration itself is sidereal.
+    ///   - useParallax: If true, the return is searched with the topocentric Sun (corrected for parallax):
+    ///     the Sun at birth as seen from the birth location, the Sun at the return as seen from the solar location.
+    ///   - birthLong: Longitude of the birth location (negative = West), used for the parallax of the radix Sun.
+    ///   - birthLat: Latitude of the birth location (negative = South), used for the parallax of the radix Sun.
+    ///   - birthHeight: Height of the birth location in metres, used for the parallax of the radix Sun.
+    ///   - geoLong: Longitude of the location of the solar return (negative = West).
+    ///   - geoLat: Latitude of the location of the solar return (negative = South).
     ///   - factors: Factors (planets, etc.) to calculate at the solar return.
     ///   - calculationConfig: The active calculation config.
     static func calculate(
         birthJd: Double,
         age: Int,
         useSidereal: Bool,
+        useParallax: Bool = false,
+        birthLong: Double = 0.0,
+        birthLat: Double = 0.0,
+        birthHeight: Double = 0.0,
         geoLong: Double,
         geoLat: Double,
         factors: [Factors],
@@ -52,9 +64,17 @@ struct SolarReturnOrchestrator {
             seWrapper.setAyanamsha(idAyanamsha: FAGAN_AYANAMSHA_ID)
         }
 
-        let flags = useSidereal ? SE_FLAGS_SIDEREAL : SE_FLAGS_TROPICAL
+        var flags = useSidereal ? SE_FLAGS_SIDEREAL : SE_FLAGS_TROPICAL
+        if useParallax {
+            flags |= SE_FLAG_TOPOCENTRIC
+            seWrapper.setTopocentric(geoLon: birthLong, geoLat: birthLat, height: birthHeight)
+        }
         let radixSunLong = seWrapper.calculateFactorPosition(
             julianDay: birthJd, factor: SE_SUN, flags: flags)?.mainPos ?? 0.0
+
+        if useParallax {
+            seWrapper.setTopocentric(geoLon: geoLong, geoLat: geoLat, height: 0.0)
+        }
 
         let estimatedJd = birthJd + Double(age) * TROPICAL_YEAR_IN_DAYS
         let solarJd = findSolarReturnJd(
@@ -73,7 +93,6 @@ struct SolarReturnOrchestrator {
             geoLat: geoLat,
             factors: factors,
             calculationConfig: calculationConfig,
-            useSidereal: useSidereal,
             seWrapper: seWrapper
         )
 
@@ -154,25 +173,10 @@ struct SolarReturnOrchestrator {
         geoLat: Double,
         factors: [Factors],
         calculationConfig: CalculationConfig,
-        useSidereal: Bool,
         seWrapper: SEWrapper
     ) -> ([Factors: ProgressivePosition], FullChart) {
-        let effectiveConfig: CalculationConfig
-        if useSidereal {
-            effectiveConfig = CalculationConfig(
-                houseSystem:          calculationConfig.houseSystem,
-                ayanamsha:            .fagan,
-                observerPosition:     calculationConfig.observerPosition,
-                projectionType:       calculationConfig.projectionType,
-                lunarNodeType:        calculationConfig.lunarNodeType,
-                lotsType:             calculationConfig.lotsType,
-                stationaryPercentage: calculationConfig.stationaryPercentage,
-                slowPercentage:       calculationConfig.slowPercentage
-            )
-        } else {
-            effectiveConfig = calculationConfig
-        }
-
+        // The positions follow the calculation config (tropical unless the config is sidereal),
+        // also for a sidereal return: only the moment of the return is based on the sidereal Sun.
         let request = CalcRequest(
             JulianDay:         jd,
             FactorsToUse:      factors,
@@ -180,7 +184,7 @@ struct SolarReturnOrchestrator {
             Latitude:          geoLat,
             Longitude:         geoLong,
             Height:            0.0,
-            calculationConfig: effectiveConfig
+            calculationConfig: calculationConfig
         )
 
         let fullChart = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper)

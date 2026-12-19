@@ -18,6 +18,6 @@
 "view.settingsscreen.location.latitude"               = "Latitude";
 "view.settingsscreen.location.longitudehemisphere"    = "East or west";
 "view.settingsscreen.location.latitudehemisphere"     = "North or south";
-"view.settingsscreen.location.help"                   = "At startup Enigma calculates a chart for the current moment at your current location. This location is used when your current location is not available, e.g. because access to Location Services was not granted.";
+"view.settingsscreen.location.help"                   = "At startup Enigma calculates a chart for the current moment at your current location. This location is used when your current location is not available, e.g. because access to Location Services was not granted. This location is also used as the place of residence for the solar return, if 'Relocation to residence' is chosen in the configuration.";
 "view.settingsscreen.error.location.incomplete"       = "Enter both longitude and latitude; the location has not been saved.";
 "view.settingsscreen.error.location.invalid"          = "Longitude must be at most 180° and latitude less than 90°; the location has not been saved.";

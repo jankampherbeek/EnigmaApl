@@ -18,19 +18,30 @@ public nonisolated enum SolarMethod: Int, CaseIterable, Codable, Sendable {
         case .siderealNoParallax:  return "enum.solarmethod.siderealnoparallax"
         }
     }
+
+    /// True for a sidereal return (Fagan ayanamsha).
+    var isSidereal: Bool { self == .siderealParallax || self == .siderealNoParallax }
+
+    /// True when the return is searched with the topocentric Sun (corrected for parallax).
+    var usesParallax: Bool { self == .tropicalParallax || self == .siderealParallax }
 }
 
+/// Default location for a solar return. Raw value 1 (formerly 'relocate birthday', identical to the birth location)
+/// is no longer used; stored configurations with that value are read as `.birth`.
 public nonisolated enum SolarLocation: Int, CaseIterable, Codable, Sendable {
     case birth = 0
-    case relocateBirthDay = 1
     case relocateResidence = 2
 
     var rbKey: String {
         switch self {
         case .birth:              return "enum.solarlocation.birth"
-        case .relocateBirthDay:   return "enum.solarlocation.relocatebirthday"
         case .relocateResidence:  return "enum.solarlocation.relocateresidence"
         }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let rawValue = try decoder.singleValueContainer().decode(Int.self)
+        self = SolarLocation(rawValue: rawValue) ?? .birth
     }
 }
 

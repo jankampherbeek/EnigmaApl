@@ -241,7 +241,6 @@
 "enum.solarmethod.siderealparallax" = "Sidéral avec parallaxe";
 "enum.solarmethod.siderealnoparallax" = "Sidéral sans parallaxe";
 "enum.solarlocation.birth" = "Lieu de naissance";
-"enum.solarlocation.relocatebirthday" = "Sans relocation";
 "enum.solarlocation.relocateresidence" = "Relocation au lieu de résidence";
 // Lunar node types
 "enum.lunarnodetypes.mean" = "Nœud lunaire moyen";

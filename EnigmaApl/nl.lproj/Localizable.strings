@@ -241,7 +241,6 @@
 "enum.solarmethod.siderealparallax" = "Siderisch met parallax";
 "enum.solarmethod.siderealnoparallax" = "Siderisch zonder parallax";
 "enum.solarlocation.birth" = "Geboorteplaats";
-"enum.solarlocation.relocatebirthday" = "Geen relocatie";
 "enum.solarlocation.relocateresidence" = "Relocatie naar woonplaats";
 // Lunar node types
 "enum.lunarnodetypes.mean" = "Gemiddelde maanknoop";

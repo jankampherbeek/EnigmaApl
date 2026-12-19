@@ -12,6 +12,8 @@ nonisolated struct SolarReturnKeys {
     static let ageLabel         = "view.solarreturn.age.label"
     static let agePlaceholder   = "view.solarreturn.age.placeholder"
     static let siderealLabel    = "view.solarreturn.sidereal.label"
+    static let parallaxLabel    = "view.solarreturn.parallax.label"
+    static let residenceMissing = "view.solarreturn.residence.missing"
     static let relocationHeader = "view.solarreturn.relocation.header"
     static let longitudeLabel   = "view.solarreturn.longitude.label"
     static let latitudeLabel    = "view.solarreturn.latitude.label"
@@ -52,6 +54,7 @@ nonisolated struct SolarReturnKeys {
     static let detailsSolarSun       = "view.solarreturn.details.solar.sun"
     static let detailsSolarLocation  = "view.solarreturn.details.solar.location"
     static let detailsSidereal       = "view.solarreturn.details.sidereal"
+    static let detailsParallax       = "view.solarreturn.details.parallax"
 
     // Help
     static let helpResults      = "view.solarreturn.results.help"
