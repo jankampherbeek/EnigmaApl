@@ -225,7 +225,7 @@
 "enum.primarymethod.placidus" = "Placidus";
 "enum.primarymethod.regiomontanus" = "Regiomontanus";
 "enum.primaryapproach.mundane" = "Mundane";
-"enum.primaryapproach.ecliptical" = "Ecliptical";
+"enum.primaryapproach.ecliptical" = "Zodiacal";
 "enum.primarytimekey.placidus" = "Placidus";
 "enum.primarytimekey.naibod" = "Naibod";
 "enum.primarytimekey.brahe" = "Brahe";

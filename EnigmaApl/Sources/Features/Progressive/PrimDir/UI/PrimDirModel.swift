@@ -20,6 +20,9 @@ final class PrimDirModel: ObservableObject {
     @Published private(set) var eventTitle: String = ""
     @Published private(set) var eventDateTxt: String = ""
 
+    /// Margin in days before the birth moment (UT) within which a start date still counts as the birth date.
+    static let birthDateMargin: Double = 2.0
+
     var hasResults: Bool { !hits.isEmpty }
     var isEventMode: Bool { !eventTitle.isEmpty }
 
@@ -45,7 +48,10 @@ final class PrimDirModel: ObservableObject {
             inputErrorMessage = NSLocalizedString(PrimDirKeys.errorInvalidEndDate, tableName: "PrimDir", bundle: .main, comment: "")
             return
         }
-        guard startJD > natalJD else {
+        // The start date is entered without a time (0h UT), so the birth date itself lies before the birth
+        // moment. Accept every start date that can be the birth date in any time zone: up to two days before
+        // the birth moment in UT. No direction can be exact before birth, so this adds no extra hits.
+        guard startJD > natalJD - PrimDirModel.birthDateMargin else {
             inputErrorMessage = NSLocalizedString(PrimDirKeys.errorStartBeforeBirth, tableName: "PrimDir", bundle: .main, comment: "")
             return
         }
