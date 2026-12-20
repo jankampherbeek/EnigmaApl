@@ -105,18 +105,18 @@ struct VspDiagramView: View {
             Button { app.ui.blackWhite.toggle() } label: {
                 Image(systemName: app.ui.blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
-            .accessibilityLabel(app.ui.blackWhite ? "Switch to color" : "Switch to black and white")
+            .accessibilityLabel(nv(app.ui.blackWhite ? NavigationKeys.menuSwitchToColor : NavigationKeys.menuSwitchToBlackWhite))
             .disabled(chartSession.selectedChart == nil)
             Button { app.ui.hideTime.toggle() } label: {
                 Image(systemName: "clock")
                     .foregroundStyle(app.ui.hideTime ? .secondary : .primary)
             }
-            .accessibilityLabel(app.ui.hideTime ? "Show time" : "Hide time")
+            .accessibilityLabel(nv(app.ui.hideTime ? NavigationKeys.menuShowTime : NavigationKeys.menuHideTime))
             .disabled(chartSession.selectedChart == nil)
             Button { showExport = true } label: {
                 Image(systemName: "square.and.arrow.up")
             }
-            .accessibilityLabel("Export")
+            .accessibilityLabel(nv(NavigationKeys.export))
             .disabled(vspModel.positions.isEmpty)
         }
         .sheet(isPresented: $showExport) {
@@ -179,5 +179,9 @@ struct VspDiagramView: View {
 
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "Vsp", bundle: .main, comment: "")
+    }
+
+    private func nv(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "Navigation", bundle: .main, comment: "")
     }
 }

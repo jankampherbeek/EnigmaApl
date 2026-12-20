@@ -47,6 +47,8 @@ struct VspWheelCanvas: View {
                                  theme: theme, radiusFraction: fraction)
                     drawVspPoints(&ctx, center: center, outerRadius: outerRadius, items: vspItems,
                                   theme: theme, radiusFraction: fraction)
+                    drawVspTexts(&ctx, center: center, outerRadius: outerRadius, items: vspItems,
+                                 theme: theme, radiusFraction: fraction)
                 }
                 return
             }
@@ -74,6 +76,7 @@ struct VspWheelCanvas: View {
             if vspItems.count >= 5 {
                 drawVspLines(&ctx, center: center, outerRadius: outerRadius, items: vspItems, theme: theme)
                 drawVspPoints(&ctx, center: center, outerRadius: outerRadius, items: vspItems, theme: theme)
+                drawVspTexts(&ctx, center: center, outerRadius: outerRadius, items: vspItems, theme: theme)
             }
             // House numbers on top of VSP circles
             if plotData.hasTime {
@@ -222,5 +225,44 @@ private func drawVspPoints(_ ctx: inout GraphicsContext,
             .font(.system(size: numFS, weight: .bold, design: .rounded))
             .foregroundColor(numColor)
         ctx.draw(ctx.resolve(numText), at: pt, anchor: .center)
+    }
+}
+
+// MARK: - VSP position texts
+
+/// Draws the position within the sign ("15°23'") of each VSP point, radially inward from its circle,
+/// between the two pentagram lines that meet at the point.
+private func drawVspTexts(_ ctx: inout GraphicsContext,
+                           center: CGPoint, outerRadius: Double,
+                           items: [VspWheelItem], theme: WheelTheme,
+                           radiusFraction: Double = WheelMetrics.vsp) {
+    let circleR  = outerRadius * 0.045
+    let r        = outerRadius * radiusFraction - circleR - outerRadius * 0.02
+    let fontSize = WheelMetrics.fontSize(WheelMetrics.positionTextFraction, outerRadius: outerRadius)
+
+    for item in items {
+        let pa = item.mundaneAngle
+        let pt = WheelGeometry.point(angleDeg: pa, radius: r, center: center)
+        let text = Text(item.dmsText)
+            .font(.system(size: fontSize))
+            .foregroundColor(theme.planetText)
+
+        // Same orientation as the planet position texts. Angles run counterclockwise from the top,
+        // so pa < 180 is the left half: there the text must start at pt (leading) to run inward.
+        let rotDeg: Double
+        let anchor: UnitPoint
+        if pa < 180.0 {
+            rotDeg = 90.0 - pa
+            anchor = .leading
+        } else {
+            rotDeg = 270.0 - pa
+            anchor = .trailing
+        }
+
+        ctx.drawLayer { layerCtx in
+            layerCtx.translateBy(x: pt.x, y: pt.y)
+            layerCtx.rotate(by: .degrees(rotDeg))
+            layerCtx.draw(layerCtx.resolve(text), at: .zero, anchor: anchor)
+        }
     }
 }
