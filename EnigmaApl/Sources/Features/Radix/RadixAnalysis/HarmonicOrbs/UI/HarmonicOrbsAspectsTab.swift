@@ -88,8 +88,7 @@ struct HarmonicOrbsAspectsTab: View {
     private var activeConfigs: [UserConfiguration]
 
     // Column widths for the list table
-    private let glyphW: CGFloat = 36
-    private let nameW: CGFloat  = 120
+    private let glyphW: CGFloat = 60
     private let orbW: CGFloat   = 70
     private let exactW: CGFloat = 100
 
@@ -183,12 +182,9 @@ struct HarmonicOrbsAspectsTab: View {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 8) {
-                        Spacer().frame(width: glyphW)
-                        Text(t(HarmonicOrbsKeys.colFactor1)).frame(width: nameW, alignment: .leading)
-                        Spacer().frame(width: glyphW)
-                        Text(t(HarmonicOrbsKeys.colAspect)).frame(width: nameW, alignment: .leading)
-                        Spacer().frame(width: glyphW)
-                        Text(t(HarmonicOrbsKeys.colFactor2)).frame(width: nameW, alignment: .leading)
+                        Text(t(HarmonicOrbsKeys.colFactor1)).frame(width: glyphW, alignment: .center)
+                        Text(t(HarmonicOrbsKeys.colAspect)).frame(width: glyphW, alignment: .center)
+                        Text(t(HarmonicOrbsKeys.colFactor2)).frame(width: glyphW, alignment: .center)
                         Text(t(HarmonicOrbsKeys.colOrb)).frame(width: orbW, alignment: .trailing)
                         Text(t(HarmonicOrbsKeys.colExactness)).frame(width: exactW, alignment: .trailing)
                     }
@@ -203,22 +199,19 @@ struct HarmonicOrbsAspectsTab: View {
                         HStack(spacing: 8) {
                             Text(row.factor1Glyph)
                                 .font(.custom("EnigmaAstrology3", size: 18))
-                                .frame(width: glyphW, alignment: .leading)
-                            Text(row.factor1Name)
-                                .frame(width: nameW, alignment: .leading)
-                                .lineLimit(1)
+                                .frame(width: glyphW, alignment: .center)
+                                .help(row.factor1Name)
+                                .accessibilityLabel(row.factor1Name)
                             Text(row.aspectGlyph)
                                 .font(.custom("EnigmaAstrology3", size: 18))
-                                .frame(width: glyphW, alignment: .leading)
-                            Text(row.aspectName)
-                                .frame(width: nameW, alignment: .leading)
-                                .lineLimit(1)
+                                .frame(width: glyphW, alignment: .center)
+                                .help(row.aspectName)
+                                .accessibilityLabel(row.aspectName)
                             Text(row.factor2Glyph)
                                 .font(.custom("EnigmaAstrology3", size: 18))
-                                .frame(width: glyphW, alignment: .leading)
-                            Text(row.factor2Name)
-                                .frame(width: nameW, alignment: .leading)
-                                .lineLimit(1)
+                                .frame(width: glyphW, alignment: .center)
+                                .help(row.factor2Name)
+                                .accessibilityLabel(row.factor2Name)
                             Text(row.orbText)
                                 .frame(width: orbW, alignment: .trailing)
                                 .foregroundStyle(.secondary)
