@@ -13,6 +13,7 @@ private enum ZodiacDivisionsTab { case positions, wheel }
 
 private struct ZodiacDivisionRow: Identifiable {
     let id           = UUID()
+    let factor:       Factors
     let factorGlyph:  String
     let positionDms:  String        // e.g. "23°14'"
     let positionSign: Signs?        // sign of the longitude, for astrological-font rendering
@@ -107,7 +108,8 @@ struct ZodiacDivisionsResultsView: View {
     // MARK: - Positions tab
 
     private var positionsTab: some View {
-        let rows = computedRows
+        // The table shows the factors in the standard order; the wheel uses the order of the angles.
+        let rows = computedRows.sorted { $0.factor.rawValue < $1.factor.rawValue }
         return Group {
             if rows.isEmpty {
                 Text(t(ZodiacDivisionsKeys.noResults))
@@ -245,6 +247,7 @@ struct ZodiacDivisionsResultsView: View {
             let (dms, posSign, valid) = PositionInDegreesConversion.DoubleToDmsSign(longitude)
 
             return ZodiacDivisionRow(
+                factor:        factor,
                 factorGlyph:   GlyphSelector.getGlyphForFactor(factor),
                 positionDms:   valid ? dms : DecimalFormat.fixed(longitude, 4) + "°",
                 positionSign:  valid ? posSign : nil,
