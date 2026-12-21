@@ -13,7 +13,7 @@
 "view.zodiacdivisionsinput.bounds.header"           = "Bounds";
 "view.zodiacdivisionsinput.bounds.egyptian"         = "Egyptian";
 "view.zodiacdivisionsinput.bounds.ptolemy"          = "Ptolemy";
-"view.zodiacdivisionsinput.help"                    = "Select which variant you want to use for decans (decanates), dodecatemoria (dwads) and bounds (terms).\n\nThe result is shown in the middle part of the screen. When you change one of the options, the result updates automatically.\n\nSee the Factsheet for an explanation of the different variants.";
+"view.zodiacdivisionsinput.help"                    = "Select which variant you want to use for decans (decanates), dodecatemoria (dwads) and bounds (terms).\n\nThe result is shown in the right part of the screen. When you change one of the options, the result updates automatically.\n\nSee the Factsheet for an explanation of the different variants.";
 
 // ZodiacDivisionsResultsView
 "view.zodiacdivisionsresults.title"                 = "Zodiacal Divisions";

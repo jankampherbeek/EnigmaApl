@@ -141,12 +141,12 @@ struct HouseSystemsTests {
     @Test("HouseSystems: localizedName - pullen systems")
     func testLocalizedNamePullen() {
         #expect(HouseSystems.pullenSd.localizedName == "enum.housesystem.pullen_sin_diff")
-        #expect(HouseSystems.pullenSr.localizedName == "enum.housesys.pullen_sin_ratio")
+        #expect(HouseSystems.pullenSr.localizedName == "enum.housesystem.pullen_sin_ratio")
     }
     
     @Test("HouseSystems: localizedName - sripati")
     func testLocalizedNameSripati() {
-        #expect(HouseSystems.sripati.localizedName == "enum.housesys.sripati")
+        #expect(HouseSystems.sripati.localizedName == "enum.housesystem.sripati")
     }
     
     @Test("HouseSystems: localizedName - all systems have localization keys")

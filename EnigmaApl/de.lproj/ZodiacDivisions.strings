@@ -13,7 +13,7 @@
 "view.zodiacdivisionsinput.bounds.header"           = "Grenzen";
 "view.zodiacdivisionsinput.bounds.egyptian"         = "Ägyptisch";
 "view.zodiacdivisionsinput.bounds.ptolemy"          = "Ptolemäus";
-"view.zodiacdivisionsinput.help"                    = "Wählen Sie, welche Variante Sie für Dekane (Dekanate), Dodekatemorion (Dwads) und Grenzen (Terme) verwenden möchten.\n\nDas Ergebnis erscheint im mittleren Teil des Bildschirms. Wenn Sie eine der Optionen ändern, wird das Ergebnis automatisch aktualisiert.\n\nWeitere Erläuterungen zu den verschiedenen Varianten finden Sie im Factsheet.";
+"view.zodiacdivisionsinput.help"                    = "Wählen Sie, welche Variante Sie für Dekane (Dekanate), Dodekatemorion (Dwads) und Grenzen (Terme) verwenden möchten.\n\nDas Ergebnis erscheint im rechten Teil des Bildschirms. Wenn Sie eine der Optionen ändern, wird das Ergebnis automatisch aktualisiert.\n\nWeitere Erläuterungen zu den verschiedenen Varianten finden Sie im Factsheet.";
 
 // ZodiacDivisionsResultsView
 "view.zodiacdivisionsresults.title"                 = "Zodiakale Einteilungen";

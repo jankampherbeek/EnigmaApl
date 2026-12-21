@@ -51,4 +51,23 @@ final class RadixSearchModel: ObservableObject {
         let chart = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper)
         return (chart, request)
     }
+
+    /// Offset of the local time from UT in decimal hours for the preferred (or first) datetime of a horoscope.
+    /// Derived from the original input; falls back to the stored timezone identifier (e.g. "+01:00").
+    static func timeZoneOffsetHours(for horoscope: HoroscopeModel) -> Double {
+        if let offset = RadixEditModel.timeZoneOffsetHours(for: horoscope) { return offset }
+        let preferredDT = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first
+        return parseTimeZoneOffset(preferredDT?.timeZoneIdentifier ?? "+00:00")
+    }
+
+    /// Parses a timezone identifier string like "+01:00" or "-05:30" into decimal hours.
+    static func parseTimeZoneOffset(_ identifier: String) -> Double {
+        guard identifier.count >= 6 else { return 0.0 }
+        let sign: Double = identifier.first == "-" ? -1.0 : 1.0
+        let parts = identifier.dropFirst().split(separator: ":")
+        guard parts.count >= 2,
+              let hours = Double(parts[0]),
+              let minutes = Double(parts[1]) else { return 0.0 }
+        return sign * (hours + minutes / 60.0)
+    }
 }

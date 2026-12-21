@@ -30,8 +30,8 @@ nonisolated struct HouseSystemKeys {
         .sunShine:        "enum.housesystem.sunshine",
         .sunShineTreindl: "enum.housesystem.sunshine_treindl",
         .pullenSd:        "enum.housesystem.pullen_sin_diff",
-        .pullenSr:        "enum.housesys.pullen_sin_ratio",
-        .sripati:         "enum.housesys.sripati",
+        .pullenSr:        "enum.housesystem.pullen_sin_ratio",
+        .sripati:         "enum.housesystem.sripati",
     ]
 
     static func key(for system: HouseSystems) -> String {

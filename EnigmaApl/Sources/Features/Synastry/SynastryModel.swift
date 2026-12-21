@@ -40,10 +40,13 @@ final class SynastryModel: ObservableObject {
         }
     }
 
-    /// Calculates the FullChart for the preferred (or first) datetime of the given horoscope
-    /// and adds it to the selection. Does nothing when the horoscope has no datetime/location,
-    /// and does not add a duplicate of an already-selected chart.
-    func addChart(from horoscope: HoroscopeModel, factorsToUse: [Factors], calculationConfig: CalculationConfig) {
+    /// Calculates the FullChart for the preferred (or first) datetime of the given horoscope,
+    /// adds it to the chart session (the overview) and to the selection. A chart that is already in
+    /// the session (same name and Julian Day) is reused, so it stays available after removal from
+    /// the selection. The chart that is selected in the session does not change.
+    /// Does nothing when the horoscope has no datetime/location.
+    func addChart(from horoscope: HoroscopeModel, factorsToUse: [Factors], calculationConfig: CalculationConfig,
+                  chartSession: ChartSession) {
         guard let dateTime = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first,
               let latitude = horoscope.latitude,
               let longitude = horoscope.longitude else { return }
@@ -57,9 +60,18 @@ final class SynastryModel: ObservableObject {
             Height: 0.0,
             calculationConfig: calculationConfig
         )
+        if let existing = chartSession.charts.first(where: { $0.name == horoscope.name && $0.chart.JulianDay == request.JulianDay }) {
+            addFromSession(existing)
+            return
+        }
         let chart = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper)
-        let named = NamedChart(name: horoscope.name, chart: chart, baseRequest: request)
-        addFromSession(named)
+        let previousSelection = chartSession.selected
+        chartSession.add(name: horoscope.name, chart: chart, baseRequest: request,
+                         timeZoneOffsetHours: RadixSearchModel.timeZoneOffsetHours(for: horoscope),
+                         horoscopeId: horoscope.id,
+                         gregorian: NamedChart.isGregorian(originalInput: dateTime.originalInput))
+        if let previousSelection { chartSession.select(previousSelection) }
+        if let added = chartSession.charts.last { addFromSession(added) }
     }
 
     /// Adds an already-calculated chart (e.g. from the current ChartSession) to the selection.

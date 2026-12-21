@@ -28,7 +28,7 @@ struct ProgressiveMidpointsTab: View {
 
     private let glyphW: CGFloat = 28
     private let posW:   CGFloat = 140
-    private let orbW:   CGFloat = 70
+    private let orbW:   CGFloat = 90
     private let exactW: CGFloat = 100
 
     var body: some View {
@@ -193,8 +193,11 @@ struct ProgressiveMidpointsTab: View {
     }
 
     private func orbText(_ orb: Double) -> String {
-        let totalMin = Int(abs(orb) * 60)
-        return "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
+        let totalSec = Int(abs(orb) * 3600)
+        let deg = totalSec / 3600
+        let min = (totalSec % 3600) / 60
+        let sec = totalSec % 60
+        return "\(deg)°\(String(format: "%02d", min))'\(String(format: "%02d", sec))\""
     }
 
     private func exactness(_ match: MidpointMatch) -> Int {

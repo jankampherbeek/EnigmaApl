@@ -235,6 +235,8 @@ struct SynastryInputScreen: View {
 
     private func addFromSearch(_ horoscope: HoroscopeModel) {
         let factors = configFactors.isEmpty ? [Factors.sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn, .uranus, .neptune, .pluto] : configFactors
-        synastryModel.addChart(from: horoscope, factorsToUse: factors, calculationConfig: activeConfigs.first?.calculationConfig ?? CalculationConfig())
+        synastryModel.addChart(from: horoscope, factorsToUse: factors,
+                               calculationConfig: activeConfigs.first?.calculationConfig ?? CalculationConfig(),
+                               chartSession: chartSession)
     }
 }
