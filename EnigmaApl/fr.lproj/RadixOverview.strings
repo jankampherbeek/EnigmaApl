@@ -16,6 +16,7 @@
 "view.radixoverviewscreen.delete.message" = "Voulez-vous vraiment supprimer '%@' ? Cette action est irréversible.";
 "view.radixoverviewscreen.delete.confirm" = "Oui, supprimer";
 "view.radixoverviewscreen.delete.cancel" = "Annuler";
+"view.radixoverviewscreen.delete.events" = "Nombre d'événements liés qui seront aussi supprimés : %d.";
 "view.radixoverviewscreen.delete.failed" = "L'horoscope n'a pas pu être supprimé.";
 "view.radixoverviewscreen.notfound" = "L'horoscope '%@' n'a pas été trouvé dans la base de données.";
 "view.radixoverviewscreen.save" = "Enregistrer";

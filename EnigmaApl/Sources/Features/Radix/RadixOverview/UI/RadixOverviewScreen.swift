@@ -12,11 +12,13 @@ private func ro(_ key: String) -> String {
 struct RadixOverviewScreen: View {
     @EnvironmentObject private var chartSession: ChartSession
     @EnvironmentObject private var radixNav: RadixNavigator
+    @EnvironmentObject private var progressiveSession: ProgressiveSession
     @Environment(\.modelContext) private var modelContext
     @StateObject private var model = RadixOverviewModel()
     @State private var showHelp = false
     @State private var chartToDelete: NamedChart? = nil
     @State private var horoscopeToDelete: HoroscopeModel? = nil
+    @State private var eventsToDeleteCount = 0
     @State private var showDeleteConfirmation = false
     @State private var errorMessage: String? = nil
 
@@ -62,7 +64,8 @@ struct RadixOverviewScreen: View {
                 horoscopeToDelete = nil
             }
         } message: { horoscope in
-            Text(String(format: ro(RadixOverviewKeys.deleteMessage), horoscope.name))
+            Text(String(format: ro(RadixOverviewKeys.deleteMessage), horoscope.name)
+                 + (eventsToDeleteCount == 0 ? "" : "\n\n" + String(format: ro(RadixOverviewKeys.deleteEvents), eventsToDeleteCount)))
         }
     }
 
@@ -212,6 +215,7 @@ struct RadixOverviewScreen: View {
         }
         chartToDelete = named
         horoscopeToDelete = horoscope
+        eventsToDeleteCount = HoroscopeRepository(context: modelContext).exclusiveEvents(of: horoscope).count
         showDeleteConfirmation = true
     }
 
@@ -220,6 +224,8 @@ struct RadixOverviewScreen: View {
         chartToDelete = nil
         horoscopeToDelete = nil
         do {
+            progressiveSession.prepareForHoroscopeDeletion(
+                events: HoroscopeRepository(context: modelContext).exclusiveEvents(of: horoscope))
             try model.delete(horoscope, context: modelContext)
             if let named { chartSession.remove(named) }
         } catch {

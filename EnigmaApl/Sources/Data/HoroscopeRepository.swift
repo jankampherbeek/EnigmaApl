@@ -52,7 +52,14 @@ final class HoroscopeRepository {
         try context.save()
     }
 
+    /// The events that are linked to this horoscope and to no other horoscope.
+    func exclusiveEvents(of horoscope: HoroscopeModel) -> [EventModel] {
+        horoscope.events.filter { $0.horoscopes.count == 1 }
+    }
+
+    /// Deletes the horoscope, together with the events that are linked to no other horoscope.
     func delete(_ horoscope: HoroscopeModel) throws {
+        exclusiveEvents(of: horoscope).forEach { context.delete($0) }
         context.delete(horoscope)
         try context.save()
     }

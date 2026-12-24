@@ -10,6 +10,7 @@
 "view.importexport.enigma.export.button" = "Export…";
 "view.importexport.enigma.import.button" = "Import…";
 "view.importexport.enigma.export.success" = "Exported %d charts and %d events.";
+"view.importexport.enigma.import.eventnocharts" = "Event '%@' is not linked to any chart in the file or in the database and was skipped.";
 "view.importexport.enigma.import.success" = "Imported %d charts and %d events (skipped %d charts and %d events already present).";
 
 

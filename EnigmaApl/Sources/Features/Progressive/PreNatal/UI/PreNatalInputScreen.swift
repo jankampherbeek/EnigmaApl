@@ -336,12 +336,12 @@ struct PreNatalInputScreen: View {
     // MARK: - SwiftData events loading
 
     private func loadHoroscope() {
-        guard let name = chartSession.selected?.name else {
+        guard let horoscopeId = chartSession.selected?.horoscopeId else {
             currentHoroscope = nil
             displayEvents = []
             return
         }
-        let desc = FetchDescriptor<HoroscopeModel>(predicate: #Predicate { $0.name == name })
+        let desc = FetchDescriptor<HoroscopeModel>(predicate: #Predicate { $0.id == horoscopeId })
         currentHoroscope = (try? modelContext.fetch(desc))?.first
         reloadEvents()
     }

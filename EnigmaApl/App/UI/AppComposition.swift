@@ -114,5 +114,15 @@ final class AppComposition: ObservableObject {
         self.paranModel = ParansModel()
         self.harmonicOrbsModel = HarmonicOrbsModel()
         self.lotsModel = LotsModel()
+        removeOrphanedEventsOnce()
+    }
+
+    /// One-time clean-up: earlier versions kept the events of a deleted horoscope, without any link to a horoscope.
+    private func removeOrphanedEventsOnce() {
+        let key = "orphanedEventsRemoved"
+        guard !AppEnvironment.usesInMemoryStore, !UserDefaults.standard.bool(forKey: key) else { return }
+        // On failure the flag is not set, so it is tried again at the next start.
+        guard (try? eventRepository.deleteWithoutHoroscope()) != nil else { return }
+        UserDefaults.standard.set(true, forKey: key)
     }
 }

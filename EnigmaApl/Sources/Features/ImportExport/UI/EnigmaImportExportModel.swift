@@ -58,7 +58,9 @@ final class EnigmaImportExportModel: ObservableObject {
                 format: t(ImportExportKeys.enigmaImportSuccess),
                 result.chartsImported, result.eventsImported, result.chartsSkipped, result.eventsSkipped
             )
-            errorMessage = nil
+            errorMessage = result.eventsWithoutChart.isEmpty ? nil : result.eventsWithoutChart
+                .map { String(format: t(ImportExportKeys.enigmaEventNoCharts), $0) }
+                .joined(separator: "\n")
         } catch {
             errorMessage = error.localizedDescription
         }

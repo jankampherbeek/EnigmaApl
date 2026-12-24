@@ -29,6 +29,14 @@ final class TransitModel: ObservableObject {
     func setSession(_ session: ProgressiveSession) {
         progressiveSession = session
         selectedEvent = session.selectedEvent
+        session.horoscopeWillBeDeleted
+            .sink { [weak self] in
+                self?.horoscope = nil
+                self?.events = []
+                self?.selectedEvent = self?.progressiveSession?.selectedEvent
+                self?.results = [:]
+            }
+            .store(in: &cancellables)
         session.$selectedEvent
             .dropFirst()
             .receive(on: RunLoop.main)
@@ -39,15 +47,15 @@ final class TransitModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    /// Finds the persisted HoroscopeModel whose name matches the given session chart
+    /// Finds the persisted HoroscopeModel the given session chart was calculated from (none if it is not stored)
     /// and refreshes the linked event list.
     func loadHoroscope(matching namedChart: NamedChart) {
         guard let context = modelContext else { return }
         let repo = HoroscopeRepository(context: context)
         do {
             let all = try repo.fetchAll()
-            let newHoroscope = all.first(where: { $0.name == namedChart.name })
-            if let current = horoscope, let new = newHoroscope, current.id != new.id {
+            let newHoroscope = all.first(where: { $0.id == namedChart.horoscopeId })
+            if let current = horoscope, current.id != newHoroscope?.id {
                 progressiveSession?.clearSelection()
                 results = [:]
             }

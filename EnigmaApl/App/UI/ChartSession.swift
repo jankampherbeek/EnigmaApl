@@ -137,13 +137,9 @@ final class ChartSession: ObservableObject {
         selected = nil
     }
 
-    func removeFromSession(horoscope: HoroscopeModel) {
-        let preferredDT = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first
-        let julianDate = preferredDT?.julianDate
-        charts.removeAll { named in
-            named.name == horoscope.name &&
-            (julianDate == nil || true) // match by name; julian date not tracked in NamedChart
-        }
+    /// Removes all session charts that were calculated from the stored horoscope with the given id.
+    func removeFromSession(horoscopeId: UUID) {
+        charts.removeAll { $0.horoscopeId == horoscopeId }
         if let sel = selected, !charts.contains(where: { $0.id == sel.id }) {
             selected = charts.last
         }

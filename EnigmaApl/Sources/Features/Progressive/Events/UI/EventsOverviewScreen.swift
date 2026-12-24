@@ -139,20 +139,20 @@ struct EventsOverviewScreen: View {
     @ViewBuilder
     private var eventsSection: some View {
         if model.horoscope == nil && !chartSession.charts.isEmpty {
-            EmptyView()
+            Text(t(EventsOverviewKeys.notStored))
+                .foregroundStyle(.secondary)
+                .font(.callout)
         } else if model.events.isEmpty {
             Text(t(EventsOverviewKeys.empty))
                 .foregroundStyle(.secondary)
                 .font(.callout)
         } else {
             GroupBox(t(EventsOverviewKeys.eventsHeader)) {
-                ScrollView(.horizontal, showsIndicators: true) {
-                    VStack(spacing: 0) {
-                        columnHeaders
-                        Divider()
-                        ForEach(Array(model.events.enumerated()), id: \.element.id) { index, event in
-                            eventRow(event, index: index)
-                        }
+                VStack(spacing: 0) {
+                    columnHeaders
+                    Divider()
+                    ForEach(Array(model.events.enumerated()), id: \.element.id) { index, event in
+                        eventRow(event, index: index)
                     }
                 }
             }
@@ -161,12 +161,17 @@ struct EventsOverviewScreen: View {
 
     private var columnHeaders: some View {
         HStack(spacing: 12) {
-            Text(t(EventsOverviewKeys.columnTitle))
-                .frame(width: titleWidth, alignment: .leading)
-            Text(t(EventsOverviewKeys.columnDateTime))
-                .frame(width: dateTimeWidth, alignment: .leading)
-            Text(t(EventsOverviewKeys.columnLocation))
-                .frame(width: locationWidth, alignment: .leading)
+            FlowLayout(spacing: 12, lineSpacing: 2) {
+                Text(t(EventsOverviewKeys.columnTitle))
+                    .frame(width: titleWidth, alignment: .leading)
+                Text(t(EventsOverviewKeys.columnDateTime))
+                    .frame(width: dateTimeWidth, alignment: .leading)
+                Text(t(EventsOverviewKeys.columnLocation))
+                    .frame(width: locationWidth, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Invisible copy of the row buttons, so the header columns line up with the rows.
+            rowButtons(for: nil).hidden()
         }
         .font(.caption.weight(.semibold))
         .foregroundStyle(.secondary)
@@ -174,37 +179,43 @@ struct EventsOverviewScreen: View {
         .padding(.vertical, 4)
     }
 
+    /// One row: the event information wraps when the column is narrow; the buttons at the end always stay visible.
     private func eventRow(_ event: EventModel, index: Int) -> some View {
         let isSelected = model.selectedEvent?.id == event.id
         return HStack(spacing: 12) {
-            HStack(spacing: 4) {
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(Color.accentColor)
-                        .imageScale(.small)
+            FlowLayout(spacing: 12, lineSpacing: 2) {
+                HStack(spacing: 4) {
+                    if isSelected {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(Color.accentColor)
+                            .imageScale(.small)
+                    }
+                    Text(event.title)
+                        .lineLimit(1)
                 }
-                Text(event.title)
+                .frame(width: titleWidth, alignment: .leading)
+
+                Text(event.originalInput ?? DecimalFormat.fixed(event.julianDate, 4))
+                    .frame(width: dateTimeWidth, alignment: .leading)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+
+                Text(event.placeName ?? "–")
+                    .frame(width: locationWidth, alignment: .leading)
+                    .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
-            .frame(width: titleWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                model.select(event)
+            }
 
-            Text(event.originalInput ?? DecimalFormat.fixed(event.julianDate, 4))
-                .frame(width: dateTimeWidth, alignment: .leading)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-
-            Text(event.placeName ?? "–")
-                .frame(width: locationWidth, alignment: .leading)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+            rowButtons(for: event)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
-        .contentShape(Rectangle())
-        .onTapGesture {
-            model.select(event)
-        }
         .contextMenu {
             Button {
                 model.select(event)
@@ -218,11 +229,30 @@ struct EventsOverviewScreen: View {
             }
             Divider()
             Button(role: .destructive) {
-                eventToDelete = event
-                showDeleteConfirmation = true
+                startDelete(event)
             } label: {
                 Label(t(EventsOverviewKeys.delete), systemImage: "trash")
             }
         }
+    }
+
+    private func rowButtons(for event: EventModel?) -> some View {
+        HStack(spacing: 6) {
+            Button(t(EventsOverviewKeys.edit)) {
+                eventToEdit = event
+            }
+            Button(t(EventsOverviewKeys.delete), role: .destructive) {
+                if let event { startDelete(event) }
+            }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .fixedSize()
+        .layoutPriority(1)
+    }
+
+    private func startDelete(_ event: EventModel) {
+        eventToDelete = event
+        showDeleteConfirmation = true
     }
 }

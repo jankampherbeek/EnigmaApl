@@ -11,6 +11,7 @@ nonisolated struct EventsOverviewKeys {
     static let noSession       = "view.eventsoverviewscreen.nosession"
     static let eventsHeader    = "view.eventsoverviewscreen.eventsheader"
     static let empty           = "view.eventsoverviewscreen.empty"
+    static let notStored       = "view.eventsoverviewscreen.notstored"
     static let create          = "view.eventsoverviewscreen.create"
     static let columnTitle     = "view.eventsoverviewscreen.column.title"
     static let columnDateTime  = "view.eventsoverviewscreen.column.datetime"

@@ -16,6 +16,7 @@
 "view.radixoverviewscreen.delete.message" = "Are you sure you want to delete '%@'? This cannot be undone.";
 "view.radixoverviewscreen.delete.confirm" = "Yes, delete";
 "view.radixoverviewscreen.delete.cancel" = "Cancel";
+"view.radixoverviewscreen.delete.events" = "Number of linked events that will also be deleted: %d.";
 "view.radixoverviewscreen.delete.failed" = "The horoscope could not be deleted.";
 "view.radixoverviewscreen.notfound" = "The horoscope '%@' was not found in the database.";
 "view.radixoverviewscreen.save" = "Save";

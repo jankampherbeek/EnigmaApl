@@ -13,6 +13,9 @@ import Combine
 final class ProgressiveSession: ObservableObject {
     @Published var selectedEvent: EventModel?
 
+    /// Sent just before a stored horoscope is deleted: models that hold horoscopes or events must release them.
+    let horoscopeWillBeDeleted = PassthroughSubject<Void, Never>()
+
     func select(_ event: EventModel) {
         selectedEvent = event
     }
@@ -23,5 +26,11 @@ final class ProgressiveSession: ObservableObject {
 
     func clearIfDeleted(_ event: EventModel) {
         if selectedEvent?.id == event.id { selectedEvent = nil }
+    }
+
+    /// Call before deleting a horoscope together with the given events.
+    func prepareForHoroscopeDeletion(events: [EventModel]) {
+        events.forEach(clearIfDeleted)
+        horoscopeWillBeDeleted.send()
     }
 }

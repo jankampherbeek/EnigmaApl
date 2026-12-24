@@ -32,6 +32,7 @@ private struct RadixSearchHelpView: View {
 struct RadixSearchScreen: View {
     @EnvironmentObject private var chartSession: ChartSession
     @EnvironmentObject private var radixNav: RadixNavigator
+    @EnvironmentObject private var progressiveSession: ProgressiveSession
     @Environment(\.modelContext) private var modelContext
     @StateObject private var searchModel = RadixSearchModel()
     @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
@@ -40,6 +41,7 @@ struct RadixSearchScreen: View {
     @State private var query = ""
     @State private var showHelp = false
     @State private var horoscopeToDelete: HoroscopeModel? = nil
+    @State private var eventsToDeleteCount = 0
     @State private var showDeleteConfirmation = false
     @State private var showDeleteError = false
 
@@ -104,7 +106,8 @@ struct RadixSearchScreen: View {
             }
             Button(rs("view.radixsearchscreen.delete.cancel"), role: .cancel) { }
         } message: { horoscope in
-            Text(String(format: rs("view.radixsearchscreen.delete.message"), horoscope.name))
+            Text(String(format: rs("view.radixsearchscreen.delete.message"), horoscope.name)
+                 + (eventsToDeleteCount == 0 ? "" : "\n\n" + String(format: rs("view.radixsearchscreen.delete.events"), eventsToDeleteCount)))
         }
     }
 
@@ -115,59 +118,87 @@ struct RadixSearchScreen: View {
     @ViewBuilder
     private func resultsTable(_ results: [HoroscopeModel]) -> some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: true) {
-                VStack(spacing: 0) {
-                    HStack(spacing: 12) {
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    FlowLayout(spacing: 12, lineSpacing: 2) {
                         Text(rs("view.radixsearchscreen.column.name")).frame(width: nameWidth, alignment: .leading)
                         Text(rs("view.radixsearchscreen.column.datetime")).frame(width: dateTimeWidth, alignment: .leading)
                         Text(rs("view.radixsearchscreen.column.location")).frame(width: locationWidth, alignment: .leading)
                     }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Invisible copy of the row buttons, so the header columns line up with the rows.
+                    rowButtons(for: nil).hidden()
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
 
-                    Divider()
+                Divider()
 
-                    ForEach(Array(results.enumerated()), id: \.element.id) { index, horoscope in
-                        HStack(spacing: 12) {
-                            Text(horoscope.name)
-                                .frame(width: nameWidth, alignment: .leading)
-                                .lineLimit(1)
-                            Text(preferredDateTimeLabel(for: horoscope))
-                                .frame(width: dateTimeWidth, alignment: .leading)
-                                .foregroundStyle(.secondary)
-                            Text(horoscope.placeName ?? "–")
-                                .frame(width: locationWidth, alignment: .leading)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 6)
-                        .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
-                        .contentShape(Rectangle())
-                        .onTapGesture { select(horoscope) }
-                        .contextMenu {
-                            Button {
-                                select(horoscope)
-                            } label: {
-                                Label(rs("view.radixsearchscreen.select"), systemImage: "checkmark.circle")
-                            }
-                            Button {
-                                editHoroscope(horoscope)
-                            } label: {
-                                Label(rs("view.radixsearchscreen.edit"), systemImage: "pencil")
-                            }
-                            Divider()
-                            Button(role: .destructive) {
-                                startDelete(horoscope)
-                            } label: {
-                                Label(rs("view.radixsearchscreen.delete"), systemImage: "trash")
-                            }
-                        }
-                    }
+                ForEach(Array(results.enumerated()), id: \.element.id) { index, horoscope in
+                    resultRow(horoscope, index: index)
                 }
             }
         }
+    }
+
+    /// One row: the horoscope information wraps when the column is narrow; the buttons at the end always stay visible.
+    private func resultRow(_ horoscope: HoroscopeModel, index: Int) -> some View {
+        HStack(spacing: 12) {
+            FlowLayout(spacing: 12, lineSpacing: 2) {
+                Text(horoscope.name)
+                    .frame(width: nameWidth, alignment: .leading)
+                    .lineLimit(1)
+                Text(preferredDateTimeLabel(for: horoscope))
+                    .frame(width: dateTimeWidth, alignment: .leading)
+                    .foregroundStyle(.secondary)
+                Text(horoscope.placeName ?? "–")
+                    .frame(width: locationWidth, alignment: .leading)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture { select(horoscope) }
+
+            rowButtons(for: horoscope)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
+        .contextMenu {
+            Button {
+                select(horoscope)
+            } label: {
+                Label(rs("view.radixsearchscreen.select"), systemImage: "checkmark.circle")
+            }
+            Button {
+                editHoroscope(horoscope)
+            } label: {
+                Label(rs("view.radixsearchscreen.edit"), systemImage: "pencil")
+            }
+            Divider()
+            Button(role: .destructive) {
+                startDelete(horoscope)
+            } label: {
+                Label(rs("view.radixsearchscreen.delete"), systemImage: "trash")
+            }
+        }
+    }
+
+    private func rowButtons(for horoscope: HoroscopeModel?) -> some View {
+        HStack(spacing: 6) {
+            Button(rs("view.radixsearchscreen.edit")) {
+                if let horoscope { editHoroscope(horoscope) }
+            }
+            Button(rs("view.radixsearchscreen.delete"), role: .destructive) {
+                if let horoscope { startDelete(horoscope) }
+            }
+        }
+        .buttonStyle(.bordered)
+        .controlSize(.small)
+        .fixedSize()
+        .layoutPriority(1)
     }
 
     private func preferredDateTimeLabel(for horoscope: HoroscopeModel) -> String {
@@ -197,14 +228,17 @@ struct RadixSearchScreen: View {
 
     private func startDelete(_ horoscope: HoroscopeModel) {
         horoscopeToDelete = horoscope
+        eventsToDeleteCount = HoroscopeRepository(context: modelContext).exclusiveEvents(of: horoscope).count
         showDeleteConfirmation = true
     }
 
     private func confirmDelete(_ horoscope: HoroscopeModel) {
         do {
             let repository = HoroscopeRepository(context: modelContext)
+            let horoscopeId = horoscope.id
+            progressiveSession.prepareForHoroscopeDeletion(events: repository.exclusiveEvents(of: horoscope))
             try repository.delete(horoscope)
-            chartSession.removeFromSession(horoscope: horoscope)
+            chartSession.removeFromSession(horoscopeId: horoscopeId)
             performSearch()
         } catch {
             showDeleteError = true
@@ -213,7 +247,8 @@ struct RadixSearchScreen: View {
 
     private func editHoroscope(_ horoscope: HoroscopeModel) {
         chartSession.editingHoroscope = horoscope
-        chartSession.editingNamedChart = nil
+        // If the horoscope is also open in the session, that chart is updated when the changes are saved.
+        chartSession.editingNamedChart = chartSession.charts.first { $0.horoscopeId == horoscope.id }
         radixNav.setInspector(.editChart)
     }
 }

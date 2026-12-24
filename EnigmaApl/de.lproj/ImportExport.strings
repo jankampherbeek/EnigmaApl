@@ -10,6 +10,7 @@
 "view.importexport.enigma.export.button" = "Exportieren…";
 "view.importexport.enigma.import.button" = "Importieren…";
 "view.importexport.enigma.export.success" = "%d Horoskope und %d Ereignisse exportiert.";
+"view.importexport.enigma.import.eventnocharts" = "Ereignis '%@' ist mit keinem Horoskop in der Datei oder in der Datenbank verknüpft und wurde übersprungen.";
 "view.importexport.enigma.import.success" = "%d Horoskope und %d Ereignisse importiert (%d Horoskope und %d Ereignisse übersprungen, bereits vorhanden).";
 
 

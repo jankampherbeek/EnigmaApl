@@ -132,13 +132,4 @@ struct EventsOrchestrator {
     func delete(_ event: EventModel) throws {
         try dao.delete(event)
     }
-
-    /// Deletes every event that is linked exclusively to the given chart.
-    /// Events shared with other charts are left untouched.
-    /// Call this before deleting the chart itself to avoid leaving orphaned events.
-    func deleteOrphans(for chartId: UUID) throws {
-        let chart = try dao.fetchChart(id: chartId)
-        let orphans = chart.events.filter { $0.horoscopes.count == 1 }
-        try dao.deleteAll(orphans)
-    }
 }

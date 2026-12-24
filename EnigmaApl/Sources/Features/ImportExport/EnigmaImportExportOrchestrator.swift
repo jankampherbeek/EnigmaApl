@@ -12,6 +12,8 @@ struct EnigmaImportResult {
     var chartsSkipped = 0
     var eventsImported = 0
     var eventsSkipped = 0
+    /// Titles of the events that were not imported because none of their charts is in the file or in the database.
+    var eventsWithoutChart: [String] = []
 }
 
 /// Builds and applies the Enigma JSON import/export format for charts and events.
@@ -89,6 +91,7 @@ struct EnigmaImportExportOrchestrator {
 
     /// Imports charts and events from the given file. A chart or event whose id
     /// already exists locally is skipped; existing local data is never overwritten.
+    /// An event must be linked to at least one chart; an event without a known chart is not imported.
     func importFile(_ file: EnigmaExportFile) throws -> EnigmaImportResult {
         var result = EnigmaImportResult()
 
@@ -137,6 +140,11 @@ struct EnigmaImportExportOrchestrator {
                 result.eventsSkipped += 1
                 continue
             }
+            let linkedCharts = eventDTO.chartIds.compactMap { chartsById[$0] }
+            guard !linkedCharts.isEmpty else {
+                result.eventsWithoutChart.append(eventDTO.title)
+                continue
+            }
             let event = EventModel(
                 title: eventDTO.title,
                 eventDescription: eventDTO.eventDescription,
@@ -150,7 +158,7 @@ struct EnigmaImportExportOrchestrator {
                 location: eventDTO.location
             )
             event.id = eventDTO.id
-            event.horoscopes = eventDTO.chartIds.compactMap { chartsById[$0] }
+            event.horoscopes = linkedCharts
             context.insert(event)
             result.eventsImported += 1
         }

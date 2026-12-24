@@ -58,10 +58,4 @@ struct EventDao {
         context.delete(event)
         try context.save()
     }
-
-    /// Deletes all given events in a single save round-trip.
-    func deleteAll(_ events: [EventModel]) throws {
-        events.forEach { context.delete($0) }
-        try context.save()
-    }
 }

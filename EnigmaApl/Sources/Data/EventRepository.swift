@@ -62,6 +62,14 @@ final class EventRepository {
         try context.save()
     }
 
+    /// Deletes the events that are not linked to any horoscope.
+    func deleteWithoutHoroscope() throws {
+        let orphans = try fetchAll().filter { $0.horoscopes.isEmpty }
+        guard !orphans.isEmpty else { return }
+        orphans.forEach { context.delete($0) }
+        try context.save()
+    }
+
     func fetchAll() throws -> [EventModel] {
         let descriptor = FetchDescriptor<EventModel>(
             sortBy: [SortDescriptor(\.julianDate)]

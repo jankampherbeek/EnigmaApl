@@ -241,7 +241,7 @@ struct PrimDirInputScreen: View {
         let repo = HoroscopeRepository(context: modelContext)
         do {
             let all = try repo.fetchAll()
-            if let horoscope = all.first(where: { $0.name == named.name }) {
+            if let horoscope = all.first(where: { $0.id == named.horoscopeId }) {
                 events = horoscope.events.sorted { $0.julianDate < $1.julianDate }
             } else {
                 events = []

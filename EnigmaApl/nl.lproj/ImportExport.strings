@@ -10,6 +10,7 @@
 "view.importexport.enigma.export.button" = "Exporteren…";
 "view.importexport.enigma.import.button" = "Importeren…";
 "view.importexport.enigma.export.success" = "%d horoscopen en %d gebeurtenissen geëxporteerd.";
+"view.importexport.enigma.import.eventnocharts" = "Gebeurtenis '%@' is niet gekoppeld aan een horoscoop in het bestand of in de database en is overgeslagen.";
 "view.importexport.enigma.import.success" = "%d horoscopen en %d gebeurtenissen geïmporteerd (%d horoscopen en %d gebeurtenissen overgeslagen, want al aanwezig).";
 
 

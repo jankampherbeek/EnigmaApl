@@ -48,6 +48,14 @@ final class SecondaryModel: ObservableObject {
     func setSession(_ session: ProgressiveSession) {
         progressiveSession = session
         selectedEvent = session.selectedEvent
+        session.horoscopeWillBeDeleted
+            .sink { [weak self] in
+                self?.horoscope = nil
+                self?.events = []
+                self?.selectedEvent = self?.progressiveSession?.selectedEvent
+                self?.clearResults()
+            }
+            .store(in: &cancellables)
         session.$selectedEvent
             .dropFirst()
             .receive(on: RunLoop.main)
@@ -63,8 +71,8 @@ final class SecondaryModel: ObservableObject {
         let repo = HoroscopeRepository(context: context)
         do {
             let all = try repo.fetchAll()
-            let newHoroscope = all.first(where: { $0.name == namedChart.name })
-            if let current = horoscope, let new = newHoroscope, current.id != new.id {
+            let newHoroscope = all.first(where: { $0.id == namedChart.horoscopeId })
+            if let current = horoscope, current.id != newHoroscope?.id {
                 progressiveSession?.clearSelection()
                 clearResults()
             }

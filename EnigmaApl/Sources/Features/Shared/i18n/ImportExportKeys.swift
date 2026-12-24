@@ -18,6 +18,7 @@ nonisolated struct ImportExportKeys {
     static let enigmaExportButton  = "view.importexport.enigma.export.button"
     static let enigmaImportButton  = "view.importexport.enigma.import.button"
     static let enigmaExportSuccess = "view.importexport.enigma.export.success"
+    static let enigmaEventNoCharts = "view.importexport.enigma.import.eventnocharts"
     static let enigmaImportSuccess = "view.importexport.enigma.import.success"
 
     // MARK: - QckImportExportScreen

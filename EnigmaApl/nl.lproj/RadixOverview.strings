@@ -16,6 +16,7 @@
 "view.radixoverviewscreen.delete.message" = "Weet je zeker dat je '%@' wilt verwijderen? Dit kan niet ongedaan worden gemaakt.";
 "view.radixoverviewscreen.delete.confirm" = "Ja, verwijder";
 "view.radixoverviewscreen.delete.cancel" = "Annuleer";
+"view.radixoverviewscreen.delete.events" = "Aantal gekoppelde gebeurtenissen dat ook wordt verwijderd: %d.";
 "view.radixoverviewscreen.delete.failed" = "De horoscoop kon niet worden verwijderd.";
 "view.radixoverviewscreen.notfound" = "De horoscoop '%@' is niet gevonden in de database.";
 "view.radixoverviewscreen.save" = "Bewaar";
