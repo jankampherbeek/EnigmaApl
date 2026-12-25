@@ -24,7 +24,8 @@ public nonisolated enum ResultsBinaryFileError: Error {
 //  20      4     recordSize: UInt32
 //  24      4     factorCount: UInt32
 //  28      4     coordinateFlags: UInt32  bit0=ecliptical, bit1=equatorial, bit2=horizontal
-//  32      4*N   factorIds: UInt32 array (N = factorCount, max 56 = (256-32)/4)
+//  32      4*N   factorIds: UInt32 array (the first 56 = (256-32)/4 at most; for information
+//                only, the record layout is always taken from the ResearchConfig)
 //  ...     pad   zero-filled to 256 bytes
 
 private nonisolated let kMagic: [UInt8] = Array("ENIGMARS".utf8)
@@ -33,6 +34,7 @@ private nonisolated let kHeaderSize = 256
 
 // Per enabled coordinate system we store 5 Doubles (8 bytes each = 40 bytes):
 //   mainPos, deviation, distance, speedMain, speedDeviation
+// NaN marks a position that is not available, e.g. outside the calculable period of the factor.
 private nonisolated let kDoublesPerCoordSystem = 5
 private nonisolated let kBytesPerCoordSystem = kDoublesPerCoordSystem * 8
 
@@ -111,7 +113,7 @@ public final nonisolated class ResultsBinaryFile {
         var cf32 = coordFlags.littleEndian
         withUnsafeMutableBytes(of: &cf32) { header.replaceSubrange(28..<32, with: $0) }
         // factor id array
-        for (i, factor) in factors.enumerated() {
+        for (i, factor) in factors.prefix((kHeaderSize - 32) / 4).enumerated() {
             let off = 32 + i * 4
             var fid = UInt32(factor.rawValue).littleEndian
             withUnsafeMutableBytes(of: &fid) { header.replaceSubrange(off..<off+4, with: $0) }

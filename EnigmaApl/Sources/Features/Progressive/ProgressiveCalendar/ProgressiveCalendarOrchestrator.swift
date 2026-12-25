@@ -128,7 +128,10 @@ nonisolated struct ProgressiveCalendarOrchestrator {
             seWrapper.setAyanamsha(idAyanamsha: ayanamsha.seId)
         }
 
-        for selection in selections {
+        for requested in selections {
+            let selection = Selection(technique: requested.technique,
+                                      factors: calculableFactors(requested, startJD: startJD, endJD: endJD),
+                                      symbolicKey: requested.symbolicKey, cuspMethod: requested.cuspMethod)
             let provider = techniqueProvider(for: selection)
             let step = Self.stepSizeInDays(technique: selection.technique, factors: selection.factors,
                                            cuspMethod: selection.cuspMethod)
@@ -181,6 +184,20 @@ nonisolated struct ProgressiveCalendarOrchestrator {
             events: events.sorted { $0.jd < $1.jd },
             episodes: episodes.sorted { ($0.enterJD ?? $0.exactJD) < ($1.enterJD ?? $1.exactJD) }
         )
+    }
+
+    /// The selected factors that can be calculated for all moments this technique uses.
+    private func calculableFactors(_ selection: Selection, startJD: Double, endJD: Double) -> [Factors] {
+        let moments: [Double]
+        switch selection.technique {
+        case .transit:
+            moments = [startJD, endJD]
+        case .secondaryDirection:
+            moments = [startJD, endJD].map { natalJD + ($0 - natalJD) / Self.TROPICAL_YEAR_IN_DAYS }
+        case .symbolicDirection:
+            moments = [natalJD]
+        }
+        return selection.factors.filter { factor in moments.allSatisfy { factor.isCalculable(at: $0) } }
     }
 
     // MARK: - Position providers

@@ -400,7 +400,7 @@ struct SolarResultsScreen: View {
     }
 
     private func solarTransitItems(ascLong: Double) -> [WheelPlotItem] {
-        let items = solarReturnModel.positions.map { factor, position -> WheelPlotItem in
+        let items = solarReturnModel.positions.filter { FactorDisplaySelector.shouldDraw($0.key) }.map { factor, position -> WheelPlotItem in
             let mundane = WheelGeometry.mundaneAngle(longitude: position.longitude,
                                                       ascendantLongitude: ascLong)
             return WheelPlotItem(

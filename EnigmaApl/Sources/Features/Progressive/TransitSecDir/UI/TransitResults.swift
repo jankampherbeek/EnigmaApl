@@ -350,7 +350,7 @@ struct TransitResults: View {
     }
 
     private func resolvedTransitItems(ascLong: Double) -> [WheelPlotItem] {
-        let items: [WheelPlotItem] = transitModel.results.map { factor, position in
+        let items: [WheelPlotItem] = transitModel.results.filter { FactorDisplaySelector.shouldDraw($0.key) }.map { factor, position in
             let mundane = WheelGeometry.mundaneAngle(
                 longitude: position.longitude,
                 ascendantLongitude: ascLong

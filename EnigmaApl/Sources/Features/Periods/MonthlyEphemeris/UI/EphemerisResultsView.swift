@@ -116,7 +116,7 @@ struct EphemerisResultsView: View {
                 .accessibilityLabel("Help")
             }
             .sheet(isPresented: $showHelp) {
-                WheelHelpSheet(helpText: e(EphemerisKeys.help))
+                WheelHelpSheet(helpText: e(EphemerisKeys.helpResults))
             }
     }
 

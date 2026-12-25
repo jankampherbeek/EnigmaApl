@@ -314,7 +314,7 @@ struct SymbolicResults: View {
     }
 
     private func resolvedDirectedItems(ascLong: Double) -> [WheelPlotItem] {
-        let items: [WheelPlotItem] = symbolicModel.results.map { factor, position in
+        let items: [WheelPlotItem] = symbolicModel.results.filter { FactorDisplaySelector.shouldDraw($0.key) }.map { factor, position in
             let mundane = WheelGeometry.mundaneAngle(
                 longitude: position.longitude,
                 ascendantLongitude: ascLong

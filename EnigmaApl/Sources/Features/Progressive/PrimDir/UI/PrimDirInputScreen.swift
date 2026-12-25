@@ -107,13 +107,10 @@ struct PrimDirInputScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(t(PrimDirKeys.modeLabel))
                 .font(.subheadline.weight(.medium))
-            Picker("", selection: $inputMode) {
+            WrappingSegmentedPicker(selection: $inputMode) {
                 Text(t(PrimDirKeys.modeDateRange)).tag(PrimDirInputMode.dateRange)
                 Text(t(PrimDirKeys.modeEvent)).tag(PrimDirInputMode.event)
             }
-            .pickerStyle(.segmented)
-            .frame(maxWidth: 300)
-            .labelsHidden()
         }
     }
 

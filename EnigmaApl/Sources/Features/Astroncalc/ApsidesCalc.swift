@@ -12,7 +12,7 @@ public nonisolated struct ApsidesCalc {
     /// Calculate apsides factors
     /// - Parameters:
     ///   - calcRequest: The CalcRequest containing calculation parameters
-    ///   - flags ; SE flags for ecliptical calculations
+    ///   - flags: SE flags for tropical ecliptical calculations
     ///   - seWrapper: SEWrapper instance for calculations
     /// - Returns: A dictionary of factor positions
     public func calculateApsidesFactors(calcRequest: CalcRequest, obliquity: Double, ayanamshaOffset: Double, flags: Int, seWrapper: SEWrapper) -> [Factors: FullFactorPosition] {
@@ -69,12 +69,13 @@ public nonisolated struct ApsidesCalc {
             }
             
             let fullPosition = fullPositionCalc.createFullPositionFromLongitude(
-                longitude: longitude - ayanamshaOffset,
+                longitude: longitude,
                 julianDay: julianDay,
                 observerLatitude: calcRequest.Latitude,
                 observerLongitude: calcRequest.Longitude,
                 obliquity: obliquity,
                 eclipticalLatitude: latitude,
+                ayanamshaOffset: ayanamshaOffset,
                 seWrapper: seWrapper
             )
             

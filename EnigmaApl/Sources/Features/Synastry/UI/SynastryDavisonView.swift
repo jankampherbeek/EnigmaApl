@@ -87,14 +87,12 @@ struct SynastryDavisonView: View {
     private var settingsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             FieldBlock(t(SynastryKeys.combineMethodLabel)) {
-                Picker(t(SynastryKeys.combineMethodLabel), selection: $method) {
+                // Always has its natural width: a segmented picker squeezed into a maximum width shifts sideways.
+                WrappingSegmentedPicker(selection: $method) {
                     ForEach(DavisonLocationMethodOption.allCases) { option in
                         Text(t(option.labelKey)).tag(option)
                     }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(maxWidth: 500)
             }
 
             if method == .referenceLocation {

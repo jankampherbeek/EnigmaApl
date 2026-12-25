@@ -29,15 +29,15 @@ struct WavesScreen: View {
 
     private let seWrapper = SEWrapper()
 
-    @State private var startYearText  = "2000"
-    @State private var startMonth     = 1
-    @State private var startDay       = 1
+    @State private var startYearText  = ""
+    @State private var startMonth: Int? = nil
+    @State private var startDay: Int? = nil
     @State private var startCalendar: CalendarStyle = .gregorian
     @State private var startYearCount: YearCount    = .ce
 
-    @State private var endYearText = "2100"
-    @State private var endMonth    = 12
-    @State private var endDay      = 31
+    @State private var endYearText = ""
+    @State private var endMonth: Int? = nil
+    @State private var endDay: Int? = nil
     @State private var endCalendar: CalendarStyle = .gregorian
     @State private var endYearCount: YearCount    = .ce
 
@@ -68,19 +68,15 @@ struct WavesScreen: View {
     }
 
     private var startDateValidation: DateComponentsValidationResult {
-        guard let y = startAstrYear else {
-            return DateComponentsValidationResult(isValid: false, message: w(WavesKeys.invalidYear))
-        }
-        return AstronomicalDateValidation.validateDateComponents(
-            year: y, month: startMonth, day: startDay, gregorian: startCalendar == .gregorian)
+        AstronomicalDateValidation.validateEnteredDate(
+            yearText: startYearText, astronomicalYear: startAstrYear, month: startMonth, day: startDay,
+            gregorian: startCalendar == .gregorian, invalidYearMessage: w(WavesKeys.invalidYear))
     }
 
     private var endDateValidation: DateComponentsValidationResult {
-        guard let y = endAstrYear else {
-            return DateComponentsValidationResult(isValid: false, message: w(WavesKeys.invalidYear))
-        }
-        return AstronomicalDateValidation.validateDateComponents(
-            year: y, month: endMonth, day: endDay, gregorian: endCalendar == .gregorian)
+        AstronomicalDateValidation.validateEnteredDate(
+            yearText: endYearText, astronomicalYear: endAstrYear, month: endMonth, day: endDay,
+            gregorian: endCalendar == .gregorian, invalidYearMessage: w(WavesKeys.invalidYear))
     }
 
     private var availableCoordinates: [Coordinates] {
@@ -92,7 +88,8 @@ struct WavesScreen: View {
 
     private var endDateIsAfterStart: Bool {
         guard startDateValidation.isValid, endDateValidation.isValid,
-              let startYear = startAstrYear, let endYear = endAstrYear else { return true }
+              let startYear = startAstrYear, let endYear = endAstrYear,
+              let startMonth, let startDay, let endMonth, let endDay else { return true }
         let midnight = AstronomicalTime(HourDecimal: 0.0)
         let jdStart = seWrapper.julianDay(
             date: AstronomicalDate(Year: startYear, Month: startMonth, Day: startDay, Gregorian: startCalendar == .gregorian),
@@ -206,8 +203,8 @@ struct WavesScreen: View {
     @ViewBuilder
     private func dateInputRow(
         yearText: Binding<String>,
-        month: Binding<Int>,
-        day: Binding<Int>,
+        month: Binding<Int?>,
+        day: Binding<Int?>,
         calendar: Binding<CalendarStyle>,
         yearCount: Binding<YearCount>,
         validation: DateComponentsValidationResult
@@ -254,7 +251,8 @@ struct WavesScreen: View {
     // MARK: - Calculate
 
     private func calculate() {
-        guard let startYear = startAstrYear, let endYear = endAstrYear else { return }
+        guard let startYear = startAstrYear, let endYear = endAstrYear,
+              let startMonth, let startDay, let endMonth, let endDay else { return }
         let midnight = AstronomicalTime(HourDecimal: 0.0)
         let jdStart = seWrapper.julianDay(
             date: AstronomicalDate(Year: startYear, Month: startMonth, Day: startDay,

@@ -83,14 +83,12 @@ struct SynastryCompositeView: View {
     private var settingsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             FieldBlock(t(SynastryKeys.compositeMethodLabel)) {
-                Picker(t(SynastryKeys.compositeMethodLabel), selection: $method) {
+                // Always has its natural width: a segmented picker squeezed into a maximum width shifts sideways.
+                WrappingSegmentedPicker(selection: $method) {
                     ForEach(CompositeHouseMethodOption.allCases) { option in
                         Text(t(option.labelKey)).tag(option)
                     }
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(maxWidth: 400)
             }
 
             if method == .referenceLocation {

@@ -36,16 +36,16 @@ public nonisolated struct SECalculation {
                 flags: flagsEquatorial
             )
 
+            // Without a position the factor is left out: a position of 0 degrees would look like a real one
+            guard let eclipticalPos else {
+                omittedFactors.append(factor)
+                continue
+            }
+
             // Create arrays for FullPosition
             // Each FullPosition contains arrays, so we wrap single positions in arrays
-            let eclipticalArray: [MainAstronomicalPosition]
-            if let pos = eclipticalPos {
-                eclipticalArray = [pos]
-            } else {
-                omittedFactors.append(factor)
-                eclipticalArray = [MainAstronomicalPosition(mainPos: 0.0, deviation: 0.0, distance: 0.0)]
-            }
-            
+            let eclipticalArray = [eclipticalPos]
+
             let equatorialArray: [MainAstronomicalPosition]
             var horizontalArray: [HorizontalPosition]
             

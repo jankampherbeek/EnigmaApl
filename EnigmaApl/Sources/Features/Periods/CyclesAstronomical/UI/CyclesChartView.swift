@@ -151,24 +151,17 @@ struct CyclesChartView: View {
     private struct PositionRow: Identifiable {
         let id: Int
         let julianDay: Double
-        let values: [Double]
+        let values: [Double?]
     }
 
+    /// One row for each date in any of the series; a value is nil if there is none for that date.
     private var positionRows: [PositionRow] {
-        if model.isPairs {
-            guard let firstSeries = model.pairResults.first else { return [] }
-            return firstSeries.indices.map { i in
-                let jd = firstSeries[i].julianDay
-                let values = model.pairResults.map { $0.count > i ? $0[i].difference : 0.0 }
-                return PositionRow(id: i, julianDay: jd, values: values)
-            }
-        } else {
-            guard let firstResult = model.singleResults.first else { return [] }
-            return firstResult.series.indices.map { i in
-                let jd = firstResult.series[i].julianDay
-                let values = model.singleResults.map { $0.series.count > i ? $0.series[i].position : 0.0 }
-                return PositionRow(id: i, julianDay: jd, values: values)
-            }
+        let series: [[Double: Double]] = model.isPairs
+            ? model.pairResults.map { Dictionary($0.map { ($0.julianDay, $0.difference) }, uniquingKeysWith: { first, _ in first }) }
+            : model.singleResults.map { Dictionary($0.series.map { ($0.julianDay, $0.position) }, uniquingKeysWith: { first, _ in first }) }
+        let julianDays = Set(series.flatMap(\.keys)).sorted()
+        return julianDays.enumerated().map { index, jd in
+            PositionRow(id: index, julianDay: jd, values: series.map { $0[jd] })
         }
     }
 
@@ -244,7 +237,7 @@ struct CyclesChartView: View {
                                 Text(DecimalFormat.fixed(row.julianDay, 4))
                                     .frame(width: jdColWidth, alignment: .leading)
                                 ForEach(row.values.indices, id: \.self) { i in
-                                    Text(formatValue(row.values[i]))
+                                    Text(row.values[i].map { formatValue($0) } ?? "—")
                                         .frame(width: valueColWidth, alignment: .trailing)
                                 }
                             }
@@ -264,7 +257,7 @@ struct CyclesChartView: View {
             .map { csvEscape($0) }.joined(separator: ",")
         let dataLines = positionRows.map { row in
             ([jdToDateString(row.julianDay), DecimalFormat.fixed(row.julianDay, 4)]
-                + row.values.map { formatValue($0) })
+                + row.values.map { $0.map { formatValue($0) } ?? "" })
                 .map { csvEscape($0) }.joined(separator: ",")
         }
         return ([headers] + dataLines).joined(separator: "\n")
@@ -553,13 +546,11 @@ struct CyclesChartView: View {
     }()
 
     private var periodDays: Double {
-        if model.isPairs {
-            guard let s = model.pairResults.first, let first = s.first, let last = s.last else { return 365 }
-            return last.julianDay - first.julianDay
-        } else {
-            guard let r = model.singleResults.first, let first = r.series.first, let last = r.series.last else { return 365 }
-            return last.julianDay - first.julianDay
-        }
+        let ends = model.isPairs
+            ? model.pairResults.compactMap { s in s.first.flatMap { f in s.last.map { (f.julianDay, $0.julianDay) } } }
+            : model.singleResults.compactMap { r in r.series.first.flatMap { f in r.series.last.map { (f.julianDay, $0.julianDay) } } }
+        guard let first = ends.map(\.0).min(), let last = ends.map(\.1).max() else { return 365 }
+        return last - first
     }
 
     private var xAxisStrideDays: Int { max(1, Int(round(periodDays / 60.0))) }

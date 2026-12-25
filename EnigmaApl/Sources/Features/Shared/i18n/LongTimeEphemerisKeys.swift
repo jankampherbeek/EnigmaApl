@@ -34,6 +34,7 @@ nonisolated struct LongTimeEphemerisKeys {
     static let endDateOrder     = "view.ltephemeris.validation.enddateorder"
     static let intervalZero     = "view.ltephemeris.validation.intervalzero"
     static let help             = "view.ltephemeris.help"
+    static let helpResults      = "view.ltephemeris.help.results"
     static let exportCsv        = "view.ltephemeris.exportcsv"
     static let estimatedRows    = "view.ltephemeris.estimatedrows"
     static let tooManyRows      = "view.ltephemeris.toomanyrows"

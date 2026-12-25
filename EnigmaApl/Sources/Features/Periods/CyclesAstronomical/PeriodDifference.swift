@@ -28,13 +28,16 @@ public struct PeriodDifference {
         seWrapper: SEWrapper
     ) -> [[(julianDay: Double, difference: Double)]] {
 
-        let config = CalculationConfig(houseSystem: .noHouses, observerPosition: request.ObserverPosition)
+        let config = CalculationConfig(houseSystem: .noHouses, ayanamsha: request.Ayanamsha,
+                                       observerPosition: request.ObserverPosition)
         var results: [[(julianDay: Double, difference: Double)]] =
             Array(repeating: [], count: request.FactorPairs.count)
 
         var jd = request.JdStart
         while jd <= request.JdEnd {
-            for (index, pair) in request.FactorPairs.enumerated() {
+            // Leave out the dates for which one of the factors cannot be calculated
+            for (index, pair) in request.FactorPairs.enumerated()
+            where pair.factor1.isCalculable(at: jd) && pair.factor2.isCalculable(at: jd) {
                 let pos1 = calculatePosition(
                     factor: pair.factor1, jd: jd,
                     coordinate: request.Coordinate, config: config, seWrapper: seWrapper)

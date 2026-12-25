@@ -83,7 +83,7 @@
 "enum.ayanamsha.sscitra" = "Ss Citra";
 "enum.ayanamsha.ssrevati" = "Ss Revati";
 "enum.ayanamsha.suryasiddhanta" = "Surya Siddhanta";
-"enum.ayanamsha.suryasiddhantameansun" = "Surya Siddhante gemiddelde Zon";
+"enum.ayanamsha.suryasiddhantameansun" = "Surya Siddhanta gemiddelde Zon";
 "enum.ayanamsha.tropical" = "Tropisch: geen ayanamsha";
 "enum.ayanamsha.truecitrapaksha" = "Ware Citrapaksha";
 "enum.ayanamsha.truemula" = "Ware Mula";
@@ -394,8 +394,8 @@
 // CyclesSection
 "enum.cyclessection.astronomicalcycles" = "Astronomische cycli";
 "enum.cyclessection.waves" = "Golven";
-"enum.cyclessection.ephemeris" = "Maandelijkse ephemeride";
-"enum.cyclessection.longtimeephemeris" = "Lange-termijn ephemeride";
+"enum.cyclessection.ephemeris" = "Maandelijkse efemeride";
+"enum.cyclessection.longtimeephemeris" = "Lange-termijn efemeride";
 "enum.cyclessection.eclipses" = "Eclipsen";
 
 // ImportExportSection

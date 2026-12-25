@@ -135,15 +135,14 @@ struct ProgressiveCalendarInputScreen: View {
                 }
 
                 if model.useSecondaryDirections {
-                    LabeledContent(t(ProgressiveCalendarKeys.secondaryCuspMethodLabel)) {
-                        Picker("", selection: $model.secondaryCuspMethod) {
+                    // Label above the options, so the options can use the full width before they wrap.
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(t(ProgressiveCalendarKeys.secondaryCuspMethodLabel))
+                        WrappingSegmentedPicker(selection: $model.secondaryCuspMethod) {
                             ForEach(SecondaryCuspMethods.allCases, id: \.self) { method in
                                 Text(NSLocalizedString(method.rbKey, comment: "")).tag(method)
                             }
                         }
-                        .labelsHidden()
-                        .pickerStyle(.segmented)
-                        .frame(maxWidth: 420)
                     }
                 }
 

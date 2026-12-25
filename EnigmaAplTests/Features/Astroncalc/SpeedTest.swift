@@ -192,11 +192,12 @@ struct SpeedTest {
                 altSpeed: 0.0,
                 radvSpeed: 0.0
             ),
+             // Opposite to the mean apogee: the speeds in latitude and declination have the opposite sign
              .priapus: (
                 longSpeed: 0.1120177663867687,
-                latSpeed: -0.0024122917388121876,
+                latSpeed: 0.0024122917388121876,
                 raSpeed: 0.12052620651690671,
-                declSpeed: -0.025262148525997726,
+                declSpeed: 0.025262148525997726,
                 aziSpeed: 0.0,
                 altSpeed: 0.0,
                 radvSpeed: 0.0

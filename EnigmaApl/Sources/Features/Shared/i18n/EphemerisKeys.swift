@@ -26,6 +26,7 @@ nonisolated struct EphemerisKeys {
     static let coordSpeedLon      = "view.ephemeris.coord.speedlon"
     static let coordSpeedDec      = "view.ephemeris.coord.speeddec"
     static let help               = "view.ephemeris.help"
+    static let helpResults        = "view.ephemeris.help.results"
     static let exportPDF          = "view.ephemeris.export.pdf"
     static let exportPNG          = "view.ephemeris.export.png"
 

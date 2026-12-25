@@ -6,6 +6,15 @@ import Foundation
 
 /// Calculates the flags for a calculation via the Swiss Ephemeris
 public nonisolated struct SEFlags {
+
+    /// Flag for sidereal longitudes (SEFLG_SIDEREAL)
+    private static let sidereal = 64 * 1024
+
+    /// Flags for tropical ecliptical positions, also if the configuration uses a sidereal zodiac.
+    /// For calculations that subtract the ayanamsha themselves, or that need the tropical longitude.
+    public static func tropicalEclipticalFlags(calculationConfig: CalculationConfig) -> Int {
+        defineFlags(calculationConfig: calculationConfig, coordSystem: .ecliptical) & ~sidereal
+    }
     
     /// Define flags based on coordinate system, observer position, and zodiac type
     /// - Parameters:
@@ -25,7 +34,7 @@ public nonisolated struct SEFlags {
             flags += 8  // use heliocentric positions
         }
         if calculationConfig.ayanamsha != .tropical && coordSystem == .ecliptical {
-            flags += (64 * 1024)  // use sidereal zodiac
+            flags += sidereal  // use sidereal zodiac
         }
 
         return flags

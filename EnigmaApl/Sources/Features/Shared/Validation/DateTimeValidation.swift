@@ -61,6 +61,21 @@ public struct AstronomicalDateValidation {
         return DateComponentsValidationResult(isValid: true)
     }
 
+    /// Validates a date that is being entered. An empty year, month or day makes the date incomplete:
+    /// it is not valid, but there is no message because the user did not enter anything wrong.
+    /// - Parameter astronomicalYear: The year derived from yearText, nil if yearText does not contain a valid year.
+    public static func validateEnteredDate(yearText: String, astronomicalYear: Int?, month: Int?, day: Int?,
+                                           gregorian: Bool, invalidYearMessage: String) -> DateComponentsValidationResult {
+        if yearText.trimmingCharacters(in: .whitespaces).isEmpty {
+            return DateComponentsValidationResult(isValid: false)
+        }
+        guard let astronomicalYear else {
+            return DateComponentsValidationResult(isValid: false, message: invalidYearMessage)
+        }
+        guard let month, let day else { return DateComponentsValidationResult(isValid: false) }
+        return validateDateComponents(year: astronomicalYear, month: month, day: day, gregorian: gregorian)
+    }
+
     /// Validates an AstronomicalTime using a 24-hour clock.
     public static func validateTime(_ time: AstronomicalTime) -> Bool {
         return time.Hour >= 0 && time.Hour <= 23 &&

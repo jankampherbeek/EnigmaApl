@@ -7,18 +7,10 @@ import Foundation
 struct EphemerisCalculator {
     private init() {}
 
-    private static let helioExcluded: Set<Factors> = [
-        .sun, .moon, .northNode, .apogeeMean, .apogeeKoch, .apogeeDuval, .apogeeInterpolated,
-        .priapus, .priapusKoch, .priapusDuval, .priapusInterpolated,
-        .dragon, .beast, .southNode, .blackSun, .diamond
-    ]
-
     private static let alwaysExcluded: Set<Factors> = [.logTimeScale, .agePoint]
 
     static func availableFactors(for observerPosition: ObserverPositions) -> [Factors] {
-        let positionExcluded: Set<Factors> = observerPosition == .helioCentric
-            ? helioExcluded
-            : [.earth]
+        let positionExcluded = AstronCalcOrchestrator.notApplicableFactors(for: observerPosition)
         return Factors.allCases.filter { factor in
             guard !alwaysExcluded.contains(factor) else { return false }
             guard !positionExcluded.contains(factor) else { return false }

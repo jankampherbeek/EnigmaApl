@@ -84,7 +84,7 @@ public nonisolated struct FactorsInHousesWorker {
             for (fi, layout) in layouts.enumerated() {
                 guard layout.hasEcliptical else { continue }
                 let byteOffset = layout.byteOffset
-                guard let longitude = readDouble(from: regionData, at: byteOffset) else { skipped += 1; continue }
+                guard let longitude = readDouble(from: regionData, at: byteOffset) else { continue }
                 var normalised = ((longitude.truncatingRemainder(dividingBy: 360)) + 360)
                     .truncatingRemainder(dividingBy: 360)
                 // The Ascendant defines the 1st house cusp and the MC defines the 10th house cusp,

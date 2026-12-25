@@ -74,6 +74,9 @@ nonisolated struct PreNatalOrchestrator: Sendable {
         let baseConceptionJD = natalJD - Self.CONCEPTION_PERIOD
         let endJD = baseConceptionJD + Self.MAX_LIFETIME_IN_PRENATAL_DAYS
 
+        // Leave out factors that cannot be calculated for the whole period
+        let selectedFactors = selectedFactors.filter { $0.isCalculable(at: startJD) && $0.isCalculable(at: endJD) }
+
         var moments: [PreNatalMoment] = []
 
         if useEclipses {

@@ -50,7 +50,7 @@ struct LongTimeEphemerisResultsView: View {
                 .accessibilityLabel("Help")
             }
             .sheet(isPresented: $showHelp) {
-                WheelHelpSheet(helpText: lte(LongTimeEphemerisKeys.help))
+                WheelHelpSheet(helpText: lte(LongTimeEphemerisKeys.helpResults))
             }
     }
 

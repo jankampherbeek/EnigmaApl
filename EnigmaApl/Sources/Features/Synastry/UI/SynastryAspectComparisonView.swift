@@ -20,9 +20,10 @@ struct SynastryAspectComparisonView: View {
     @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
     private var activeConfigs: [UserConfiguration]
 
+    private let factorW: CGFloat = 68
     private let glyphW: CGFloat = 32
     private let orbW:   CGFloat = 80
-    private let minTableWidth: CGFloat = 260
+    private let minTableWidth: CGFloat = 288
     private let sectionSpacing: CGFloat = 24
 
     @State private var availableWidth: CGFloat = 0
@@ -36,16 +37,16 @@ struct SynastryAspectComparisonView: View {
 
             if sideBySide {
                 HStack(alignment: .top, spacing: sectionSpacing) {
-                    aspectSection(ownerName: first.name, matches: matches)
+                    aspectSection(ownerName: first.name, isFirst: true, matches: matches)
                         .frame(minWidth: minTableWidth, alignment: .leading)
-                    aspectSection(ownerName: second.name, matches: matches.map { $0.reversed })
+                    aspectSection(ownerName: second.name, isFirst: false, matches: matches.map { $0.reversed })
                         .frame(minWidth: minTableWidth, alignment: .leading)
                 }
             } else {
                 VStack(alignment: .leading, spacing: 20) {
-                    aspectSection(ownerName: first.name, matches: matches)
+                    aspectSection(ownerName: first.name, isFirst: true, matches: matches)
                     Divider()
-                    aspectSection(ownerName: second.name, matches: matches.map { $0.reversed })
+                    aspectSection(ownerName: second.name, isFirst: false, matches: matches.map { $0.reversed })
                 }
             }
         }
@@ -84,7 +85,7 @@ struct SynastryAspectComparisonView: View {
     // MARK: - Section
 
     @ViewBuilder
-    private func aspectSection(ownerName: String, matches: [AspectRow], scrollable: Bool = true) -> some View {
+    private func aspectSection(ownerName: String, isFirst: Bool, matches: [AspectRow], scrollable: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(ownerName)
                 .font(.title3.weight(.semibold))
@@ -94,7 +95,9 @@ struct SynastryAspectComparisonView: View {
                     .foregroundStyle(.secondary)
                     .font(.callout)
             } else {
-                table(matches: matches.sorted { $0.ownFactor.rawValue < $1.ownFactor.rawValue }, scrollable: scrollable)
+                table(isFirst: isFirst, matches: matches.sorted {
+                    ($0.ownFactor.rawValue, $0.otherFactor.rawValue) < ($1.ownFactor.rawValue, $1.otherFactor.rawValue)
+                }, scrollable: scrollable)
             }
         }
     }
@@ -105,15 +108,15 @@ struct SynastryAspectComparisonView: View {
     /// the wrong (near-zero) height when snapshotted off-screen by ImageRenderer for
     /// PDF export, silently cutting off every row below the header.
     @ViewBuilder
-    private func table(matches: [AspectRow], scrollable: Bool) -> some View {
+    private func table(isFirst: Bool, matches: [AspectRow], scrollable: Bool) -> some View {
         if scrollable {
             GroupBox {
                 ScrollView(.horizontal, showsIndicators: true) {
-                    tableContent(matches: matches)
+                    tableContent(isFirst: isFirst, matches: matches)
                 }
             }
         } else {
-            tableContent(matches: matches)
+            tableContent(isFirst: isFirst, matches: matches)
                 .overlay(
                     RoundedRectangle(cornerRadius: 6)
                         .stroke(Color.black.opacity(0.15))
@@ -121,15 +124,17 @@ struct SynastryAspectComparisonView: View {
         }
     }
 
+    /// The first column shows the owner's factors: partner 1 in the table of the first chart (`isFirst`),
+    /// partner 2 in the table of the second chart.
     @ViewBuilder
-    private func tableContent(matches: [AspectRow]) -> some View {
+    private func tableContent(isFirst: Bool, matches: [AspectRow]) -> some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Text(t(SynastryKeys.aspectComparisonColRadix))
-                    .frame(width: glyphW, alignment: .center)
+                Text(t(isFirst ? SynastryKeys.aspectComparisonColPartner1 : SynastryKeys.aspectComparisonColPartner2))
+                    .frame(width: factorW, alignment: .center)
                 Spacer().frame(width: glyphW)
-                Text(t(SynastryKeys.aspectComparisonColPartner))
-                    .frame(width: glyphW, alignment: .center)
+                Text(t(isFirst ? SynastryKeys.aspectComparisonColPartner2 : SynastryKeys.aspectComparisonColPartner1))
+                    .frame(width: factorW, alignment: .center)
                 Text(t(SynastryKeys.aspectComparisonColOrb))
                     .frame(width: orbW, alignment: .trailing)
             }
@@ -151,7 +156,7 @@ struct SynastryAspectComparisonView: View {
         HStack(spacing: 8) {
             Text(GlyphSelector.getGlyphForFactor(row.ownFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
-                .frame(width: glyphW, alignment: .center)
+                .frame(width: factorW, alignment: .center)
                 .accessibilityLabel(row.ownFactor.localizedName)
 
             Text(GlyphSelector.getGlyphForAspect(row.aspect))
@@ -160,7 +165,7 @@ struct SynastryAspectComparisonView: View {
 
             Text(GlyphSelector.getGlyphForFactor(row.otherFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
-                .frame(width: glyphW, alignment: .center)
+                .frame(width: factorW, alignment: .center)
                 .accessibilityLabel(row.otherFactor.localizedName)
 
             Text(orbText(row.orb))
@@ -216,8 +221,8 @@ struct SynastryAspectComparisonView: View {
                 .font(.title2.weight(.semibold))
 
             HStack(alignment: .top, spacing: sectionSpacing) {
-                aspectSection(ownerName: first.name, matches: matches, scrollable: false)
-                aspectSection(ownerName: second.name, matches: matches.map { $0.reversed }, scrollable: false)
+                aspectSection(ownerName: first.name, isFirst: true, matches: matches, scrollable: false)
+                aspectSection(ownerName: second.name, isFirst: false, matches: matches.map { $0.reversed }, scrollable: false)
             }
         }
         .padding(24)

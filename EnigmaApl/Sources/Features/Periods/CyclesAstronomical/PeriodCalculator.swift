@@ -17,17 +17,24 @@ public struct PeriodCalculator {
     ///                Ephemeris. For production use the app-level instance; for tests use
     ///                SEWrapperTestCoordinator.shared.getSEWrapper().
     /// - Returns: A list of (julianDay, position) tuples in chronological order, one entry
-    ///            per step from JdStart up to and including JdEnd.
+    ///            per step from JdStart up to and including JdEnd. Dates outside the calculable
+    ///            period of the factor are left out.
     public static func PerformCalculation(
         _ request: PeriodCalculatorRequest,
         seWrapper: SEWrapper
     ) -> [(julianDay: Double, position: Double)] {
 
-        let config = CalculationConfig(houseSystem: .noHouses, observerPosition: request.ObserverPosition)
+        let config = CalculationConfig(houseSystem: .noHouses, ayanamsha: request.Ayanamsha,
+                                       observerPosition: request.ObserverPosition)
         var results: [(julianDay: Double, position: Double)] = []
         var jd = request.JdStart
 
         while jd <= request.JdEnd {
+            // Leave out the dates for which this factor cannot be calculated
+            guard request.Factor.isCalculable(at: jd) else {
+                jd += request.Interval
+                continue
+            }
             let calcRequest = CalcRequest(
                 JulianDay: jd,
                 FactorsToUse: [request.Factor],

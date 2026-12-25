@@ -25,10 +25,10 @@ struct SynastryMidpointComparisonView: View {
     @State private var dialType: MidpointDialType = .dial360
     @State private var showHelp = false
 
-    private let glyphW: CGFloat = 28
+    private let factorW: CGFloat = 52
+    private let radixW: CGFloat = 36
     private let posW:   CGFloat = 140
     private let orbW:   CGFloat = 90
-    private let exactW: CGFloat = 100
 
     private func mp(_ key: String) -> String {
         NSLocalizedString(key, tableName: "Midpoints", bundle: .main, comment: "")
@@ -36,14 +36,12 @@ struct SynastryMidpointComparisonView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 12) {
-                Picker("", selection: $dialType) {
+            FlowLayout(spacing: 12) {
+                WrappingSegmentedPicker(selection: $dialType) {
                     Text(mp(MidpointsKeys.dial360)).tag(MidpointDialType.dial360)
                     Text(mp(MidpointsKeys.dial90)).tag(MidpointDialType.dial90)
                     Text(mp(MidpointsKeys.dial45)).tag(MidpointDialType.dial45)
                 }
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 300)
 
                 exportButton
                 helpButton
@@ -91,7 +89,7 @@ struct SynastryMidpointComparisonView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 8)
                 Divider()
-                matchesTable(matches: matches, scrollable: scrollable)
+                matchesTable(matches: SynastryMidpointsOrchestrator.inStandardOrder(matches), scrollable: scrollable)
             }
         }
     }
@@ -123,17 +121,15 @@ struct SynastryMidpointComparisonView: View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Text(t(SynastryKeys.midpointComparisonColPartner1))
-                    .frame(width: glyphW, alignment: .center)
+                    .frame(width: factorW, alignment: .center)
                 Text(t(SynastryKeys.midpointComparisonColPartner2))
-                    .frame(width: glyphW, alignment: .center)
+                    .frame(width: factorW, alignment: .center)
                 Text(mp(MidpointsKeys.colMidpoint))
                     .frame(width: posW, alignment: .trailing)
                 Text(t(SynastryKeys.midpointComparisonColRadix))
-                    .frame(width: glyphW, alignment: .center)
+                    .frame(width: radixW, alignment: .center)
                 Text(mp(MidpointsKeys.colOrb))
                     .frame(width: orbW, alignment: .trailing)
-                Text(mp(MidpointsKeys.colExactness))
-                    .frame(width: exactW, alignment: .trailing)
             }
             .font(.caption.weight(.semibold))
             .foregroundStyle(.secondary)
@@ -153,12 +149,12 @@ struct SynastryMidpointComparisonView: View {
         HStack(spacing: 8) {
             Text(GlyphSelector.getGlyphForFactor(match.factor1))
                 .font(.custom("EnigmaAstrology3", size: 18))
-                .frame(width: glyphW, alignment: .center)
+                .frame(width: factorW, alignment: .center)
                 .accessibilityLabel(match.factor1.localizedName)
 
             Text(GlyphSelector.getGlyphForFactor(match.factor2))
                 .font(.custom("EnigmaAstrology3", size: 18))
-                .frame(width: glyphW, alignment: .center)
+                .frame(width: factorW, alignment: .center)
                 .accessibilityLabel(match.factor2.localizedName)
 
             positionText(match.midpointPosition)
@@ -166,15 +162,11 @@ struct SynastryMidpointComparisonView: View {
 
             Text(GlyphSelector.getGlyphForFactor(match.matchingFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
-                .frame(width: glyphW, alignment: .center)
+                .frame(width: radixW, alignment: .center)
                 .accessibilityLabel(match.matchingFactor.localizedName)
 
             Text(orbText(match.actualOrb))
                 .frame(width: orbW, alignment: .trailing)
-                .foregroundStyle(.secondary)
-
-            Text("\(exactness(match))%")
-                .frame(width: exactW, alignment: .trailing)
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 8)
@@ -232,11 +224,6 @@ struct SynastryMidpointComparisonView: View {
         let min = (totalSec % 3600) / 60
         let sec = totalSec % 60
         return "\(deg)°\(String(format: "%02d", min))'\(String(format: "%02d", sec))\""
-    }
-
-    private func exactness(_ match: MidpointMatch) -> Int {
-        guard match.maxOrb > 0 else { return 100 }
-        return max(0, min(100, Int((1.0 - match.actualOrb / match.maxOrb) * 100)))
     }
 
     // MARK: - PDF export

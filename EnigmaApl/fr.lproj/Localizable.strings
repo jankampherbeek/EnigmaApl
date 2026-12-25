@@ -83,13 +83,13 @@
 "enum.ayanamsha.sscitra" = "Ss Citra";
 "enum.ayanamsha.ssrevati" = "Ss Revati";
 "enum.ayanamsha.suryasiddhanta" = "Surya Siddhanta";
-"enum.ayanamsha.suryasiddhantameansun" = "Surya Siddhante Soleil moyen";
+"enum.ayanamsha.suryasiddhantameansun" = "Surya Siddhanta Soleil moyen";
 "enum.ayanamsha.tropical" = "Tropical: pas d'ayanamsha";
 "enum.ayanamsha.truecitrapaksha" = "Vrai Citrapaksha";
 "enum.ayanamsha.truemula" = "Vrai Mula";
 "enum.ayanamsha.truepushya" = "Vrai Pushya";
 "enum.ayanamsha.truerevati" = "Vrai Revati";
-"enum.ayanamsha.ushashashi" = "Vrai Shashi";
+"enum.ayanamsha.ushashashi" = "Usha Shashi";
 "enum.ayanamsha.yukteshwar" = "Yukteshwar";
 // Black Moon correction type
 "enum.blackmooncorrectiontype.duval" = "Max Duval/Cees Jansen";

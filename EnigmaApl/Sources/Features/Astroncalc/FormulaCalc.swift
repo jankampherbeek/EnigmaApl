@@ -62,7 +62,7 @@ public nonisolated struct FormulaCalc {
                 break;
             }
                     
-            let longitudeSpeed = longitudeNext - longitudePrevious
+            let longitudeSpeed = RangeUtil.valueToRange(longitudeNext - longitudePrevious, lowerLimit: -180.0, upperLimit: 180.0)
                         
             let eclipticalPos = MainAstronomicalPosition(
                 mainPos: RangeUtil.valueToRange(longitude - ayanamshaOffset, lowerLimit: 0.0, upperLimit: 360.0),

@@ -11,12 +11,13 @@ public nonisolated struct FullPositionFromLongitude {
     
     /// Create full position from ecliptical longitude
     /// - Parameters:
-    ///   - longitude: Ecliptical longitude in degrees
+    ///   - longitude: Ecliptical longitude in degrees (tropical)
     ///   - julianDay: Julian day for UT
     ///   - observerLatitude: Observer latitude in degrees
     ///   - observerLongitude: Observer longitude in degrees (for horizontal coordinates)
     ///   - obliquity: Obliquity of the ecliptic in degrees
     ///   - eclipticalLatitude: Optional ecliptical latitude in degrees (defaults to 0.0)
+    ///   - ayanamshaOffset: Subtracted from the ecliptical longitude in the result only (defaults to 0.0)
     ///   - seWrapper: SEWrapper instance for calculations
     /// - Returns: FullFactorPosition with all coordinate systems
     public func createFullPositionFromLongitude(
@@ -26,10 +27,11 @@ public nonisolated struct FullPositionFromLongitude {
         observerLongitude: Double,
         obliquity: Double,
         eclipticalLatitude: Double = 0.0,
+        ayanamshaOffset: Double = 0.0,
         seWrapper: SEWrapper
     ) -> FullFactorPosition {
         let eclipticalPos = MainAstronomicalPosition(
-            mainPos: longitude,
+            mainPos: RangeUtil.valueToRange(longitude - ayanamshaOffset, lowerLimit: 0.0, upperLimit: 360.0),
             deviation: eclipticalLatitude,
             distance: 0.0,
             mainPosSpeed: 0.0,

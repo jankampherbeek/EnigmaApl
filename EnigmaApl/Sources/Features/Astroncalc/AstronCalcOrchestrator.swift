@@ -42,19 +42,22 @@ public nonisolated struct AstronCalcOrchestrator {
         
         // Skip factors that have no meaningful position for the observer position
         let isHelio = request.calculationConfig.observerPosition == .helioCentric
-        let notApplicable = isHelio ? Self.geocentricOnlyFactors : Self.heliocentricOnlyFactors
+        let notApplicable = Self.notApplicableFactors(for: request.calculationConfig.observerPosition)
         let skippedFactors = request.FactorsToUse.filter { notApplicable.contains($0) }
         if !skippedFactors.isEmpty {
             let observer = isHelio ? "heliocentric" : "geocentric/topocentric"
             Logger.log.warning("AstronCalcOrchestrator: \(observer) position requested for \(skippedFactors) — not applicable, skipping")
         }
 
+        // Factors without ephemeris data for this date are left out of the chart and reported as omitted
+        let applicableFactors = request.FactorsToUse.filter { !notApplicable.contains($0) }
+
         // Group factors by calculation type
-        let factorsByType = Dictionary(grouping: request.FactorsToUse.filter { !notApplicable.contains($0) }) { $0.calculationType }
+        let factorsByType = Dictionary(grouping: applicableFactors.filter { $0.isCalculable(at: julianDay) }) { $0.calculationType }
 
         // Calculate factors for each calculation type
         var allCoordinates: [Factors: FullFactorPosition] = [:]
-        var omittedFactors: [Factors] = []
+        var omittedFactors = applicableFactors.filter { !$0.isCalculable(at: julianDay) }
 
         // Handle CommonSe factors
         if let commonSeFactors = factorsByType[.CommonSe], !commonSeFactors.isEmpty {
@@ -195,7 +198,7 @@ public nonisolated struct AstronCalcOrchestrator {
                 Height: request.Height,
                 calculationConfig: request.calculationConfig
             )
-            let apsidesCoordinates = apsidesCalc.calculateApsidesFactors(calcRequest: apsidesRequest, obliquity: obliquity, ayanamshaOffset: ayanamshaOffset, flags: seFlagsEcliptical, seWrapper: seWrapper)
+            let apsidesCoordinates = apsidesCalc.calculateApsidesFactors(calcRequest: apsidesRequest, obliquity: obliquity, ayanamshaOffset: ayanamshaOffset, flags: SEFlags.tropicalEclipticalFlags(calculationConfig: request.calculationConfig), seWrapper: seWrapper)
             allCoordinates.merge(apsidesCoordinates) { (_, new) in new }
         }
         
@@ -304,8 +307,8 @@ public nonisolated struct AstronCalcOrchestrator {
     ///                use SEWrapperTestCoordinator.shared.getSEWrapper().
     /// - Returns: A tuple of (julianDay, position) where position is the value for the
     ///            requested coordinate in degrees (or AU for Distance). Returns (julianDay, 0.0)
-    ///            when FactorsToUse is empty, the calculation type is unsupported, or the
-    ///            underlying calculation fails.
+    ///            when FactorsToUse is empty, the calculation type is unsupported, the date is outside
+    ///            the calculable period of the factor, or the underlying calculation fails.
     public static func PerformSingleCoordinateCalculation(
         _ request: CalcRequest,
         coordinate: Coordinates,
@@ -315,6 +318,10 @@ public nonisolated struct AstronCalcOrchestrator {
         let julianDay = request.JulianDay
 
         guard let factor = request.FactorsToUse.first else {
+            return (julianDay, 0.0)
+        }
+
+        guard factor.isCalculable(at: julianDay) else {
             return (julianDay, 0.0)
         }
 
@@ -377,12 +384,11 @@ public nonisolated struct AstronCalcOrchestrator {
 
         case .Apsides:
             let obliquity = calculateObliquity(julianDay: julianDay, seWrapper: seWrapper)
-            let seFlagsEcliptical = SEFlags.defineFlags(
-                calculationConfig: request.calculationConfig, coordSystem: .ecliptical)
+            let tropicalFlags = SEFlags.tropicalEclipticalFlags(calculationConfig: request.calculationConfig)
             let apsidesCalc = ApsidesCalc()
             let results = apsidesCalc.calculateApsidesFactors(
                 calcRequest: request, obliquity: obliquity, ayanamshaOffset: ayanamshaOffset,
-                flags: seFlagsEcliptical, seWrapper: seWrapper)
+                flags: tropicalFlags, seWrapper: seWrapper)
             return (julianDay, extractCoordinateFromFullPosition(coordinate, results[factor]))
 
         case .Lots:
@@ -413,6 +419,11 @@ public nonisolated struct AstronCalcOrchestrator {
     /// Factors that only have a meaningful heliocentric position. When observer position is geocentric
     /// or topocentric, calculations for these factors are skipped and zero positions are returned instead.
     private static let heliocentricOnlyFactors: Set<Factors> = [.earth]
+
+    /// Factors without a meaningful position for the given observer position.
+    static func notApplicableFactors(for observerPosition: ObserverPositions) -> Set<Factors> {
+        observerPosition == .helioCentric ? geocentricOnlyFactors : heliocentricOnlyFactors
+    }
 
     /// Calculates the obliquity of the ecliptic using Swiss Ephemeris (SE id -1).
     private static func calculateObliquity(julianDay: Double, seWrapper: SEWrapper) -> Double {

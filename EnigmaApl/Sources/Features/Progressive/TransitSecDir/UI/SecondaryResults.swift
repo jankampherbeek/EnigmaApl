@@ -383,7 +383,7 @@ struct SecondaryResults: View {
     }
 
     private func resolvedSecondaryItems(ascLong: Double) -> [WheelPlotItem] {
-        let items: [WheelPlotItem] = secondaryModel.aspectPositions.map { factor, position in
+        let items: [WheelPlotItem] = secondaryModel.aspectPositions.filter { FactorDisplaySelector.shouldDraw($0.key) }.map { factor, position in
             let mundane = WheelGeometry.mundaneAngle(
                 longitude: position.longitude,
                 ascendantLongitude: ascLong

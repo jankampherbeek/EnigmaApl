@@ -64,6 +64,25 @@ struct ProgressiveCalendarSiderealTests {
         )
     }
 
+    @Test("A factor without ephemeris data for the period is left out")
+    func testFactorOutsideItsCalculablePeriod() {
+        let jd = 1757584.5 // 100 CE
+        let seWrapper = SEWrapperTestCoordinator.shared.getSEWrapper()
+        let request = CalcRequest(JulianDay: jd, FactorsToUse: [.sun], HouseSystem: houseSystemId, Latitude: geoLat,
+                                  Longitude: geoLon, Height: 0.0, calculationConfig: CalculationConfig(ayanamsha: .lahiri))
+        let radix = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper)
+        let factors: [Factors] = [.sun, .chiron]
+        let result = ProgressiveCalendarOrchestrator(natalJD: jd, radixChart: radix, seWrapper: seWrapper, radixRequest: request)
+            .findEvents(startJD: jd, endJD: jd + 400.0,
+                        selections: [.init(technique: .transit, factors: factors),
+                                     .init(technique: .secondaryDirection, factors: factors),
+                                     .init(technique: .symbolicDirection, factors: factors)],
+                        radixFactors: factors, aspects: [.conjunction], aspectOrb: 1.0, parallelOrb: 1.0, cuspOrb: 1.0,
+                        toggles: .init())
+        #expect(!result.episodes.isEmpty)
+        #expect(!"\(result.episodes) \(result.events)".contains("chiron"))
+    }
+
     @Test("Sidereal radix: the transiting Sun returns to the radix Sun after one sidereal year")
     func testSiderealSolarReturn() {
         let result = run(.transit, startJD: natalJD + 10.0, endJD: natalJD + 400.0)

@@ -68,8 +68,8 @@ nonisolated struct SynastryKeys {
     // MARK: - Aspect comparison
     static let aspectComparisonNoAspects  = "view.synastry.aspectcomparison.noaspects"
     static let aspectComparisonColOrb     = "view.synastry.aspectcomparison.colorb"
-    static let aspectComparisonColRadix   = "view.synastry.aspectcomparison.col.radix"
-    static let aspectComparisonColPartner = "view.synastry.aspectcomparison.col.partner"
+    static let aspectComparisonColPartner1 = "view.synastry.aspectcomparison.col.partner1"
+    static let aspectComparisonColPartner2 = "view.synastry.aspectcomparison.col.partner2"
 
     // MARK: - Midpoint comparison
     static let midpointComparisonNoMatches = "view.synastry.midpointcomparison.nomatches"
@@ -80,8 +80,8 @@ nonisolated struct SynastryKeys {
     // MARK: - Declination comparison
     static let declinationComparisonNoMatches = "view.synastry.declinationcomparison.nomatches"
     static let declinationComparisonColOrb     = "view.synastry.declinationcomparison.colorb"
-    static let declinationComparisonColRadix   = "view.synastry.declinationcomparison.col.radix"
-    static let declinationComparisonColPartner = "view.synastry.declinationcomparison.col.partner"
+    static let declinationComparisonColPartner1 = "view.synastry.declinationcomparison.col.partner1"
+    static let declinationComparisonColPartner2 = "view.synastry.declinationcomparison.col.partner2"
 
     // MARK: - Help
     static let helpInput                 = "view.synastry.help.input"

@@ -20,6 +20,7 @@ struct LongTimeEphemerisInputScreen: View {
     private var activeConfigs: [UserConfiguration]
 
     private let seWrapper = SEWrapper()
+    @State private var showHelp = false
 
 
     // MARK: - Available factors
@@ -51,33 +52,28 @@ struct LongTimeEphemerisInputScreen: View {
     // MARK: - Validation
 
     private var startDateValidation: DateComponentsValidationResult {
-        guard let y = startAstrYear else {
-            return DateComponentsValidationResult(isValid: false, message: lte(LongTimeEphemerisKeys.invalidYear))
-        }
-        return AstronomicalDateValidation.validateDateComponents(
-            year: y, month: model.startMonth, day: model.startDay,
-            gregorian: model.startCalendarStyle == .gregorian)
+        AstronomicalDateValidation.validateEnteredDate(
+            yearText: model.startYearText, astronomicalYear: startAstrYear, month: model.startMonth, day: model.startDay,
+            gregorian: model.startCalendarStyle == .gregorian, invalidYearMessage: lte(LongTimeEphemerisKeys.invalidYear))
     }
 
     private var endDateValidation: DateComponentsValidationResult {
-        guard let y = endAstrYear else {
-            return DateComponentsValidationResult(isValid: false, message: lte(LongTimeEphemerisKeys.invalidYear))
-        }
-        return AstronomicalDateValidation.validateDateComponents(
-            year: y, month: model.endMonth, day: model.endDay,
-            gregorian: model.endCalendarStyle == .gregorian)
+        AstronomicalDateValidation.validateEnteredDate(
+            yearText: model.endYearText, astronomicalYear: endAstrYear, month: model.endMonth, day: model.endDay,
+            gregorian: model.endCalendarStyle == .gregorian, invalidYearMessage: lte(LongTimeEphemerisKeys.invalidYear))
     }
 
     private var endDateIsAfterStart: Bool {
         guard startDateValidation.isValid, endDateValidation.isValid,
-              let startYear = startAstrYear, let endYear = endAstrYear else { return true }
+              let startYear = startAstrYear, let endYear = endAstrYear,
+              let startMonth = model.startMonth, let startDay = model.startDay, let endMonth = model.endMonth, let endDay = model.endDay else { return true }
         let midnight = AstronomicalTime(HourDecimal: 0.0)
         let jdStart = seWrapper.julianDay(
-            date: AstronomicalDate(Year: startYear, Month: model.startMonth, Day: model.startDay,
+            date: AstronomicalDate(Year: startYear, Month: startMonth, Day: startDay,
                                    Gregorian: model.startCalendarStyle == .gregorian),
             time: midnight)
         let jdEnd = seWrapper.julianDay(
-            date: AstronomicalDate(Year: endYear, Month: model.endMonth, Day: model.endDay,
+            date: AstronomicalDate(Year: endYear, Month: endMonth, Day: endDay,
                                    Gregorian: model.endCalendarStyle == .gregorian),
             time: midnight)
         return jdEnd > jdStart
@@ -90,14 +86,15 @@ struct LongTimeEphemerisInputScreen: View {
     private var estimatedRowCount: Int? {
         guard startDateValidation.isValid, endDateValidation.isValid,
               endDateIsAfterStart, intervalIsPositive,
-              let startYear = startAstrYear, let endYear = endAstrYear else { return nil }
+              let startYear = startAstrYear, let endYear = endAstrYear,
+              let startMonth = model.startMonth, let startDay = model.startDay, let endMonth = model.endMonth, let endDay = model.endDay else { return nil }
         let midnight = AstronomicalTime(HourDecimal: 0.0)
         let jdStart = seWrapper.julianDay(
-            date: AstronomicalDate(Year: startYear, Month: model.startMonth, Day: model.startDay,
+            date: AstronomicalDate(Year: startYear, Month: startMonth, Day: startDay,
                                    Gregorian: model.startCalendarStyle == .gregorian),
             time: midnight)
         let jdEnd = seWrapper.julianDay(
-            date: AstronomicalDate(Year: endYear, Month: model.endMonth, Day: model.endDay,
+            date: AstronomicalDate(Year: endYear, Month: endMonth, Day: endDay,
                                    Gregorian: model.endCalendarStyle == .gregorian),
             time: midnight)
         let intervalInDays = Double(model.intervalDays) + Double(model.intervalHours) / 24.0
@@ -218,13 +215,10 @@ struct LongTimeEphemerisInputScreen: View {
                 }
 
                 FieldBlock(lte(LongTimeEphemerisKeys.format)) {
-                    Picker("", selection: $model.displayFormat) {
+                    WrappingSegmentedPicker(selection: $model.displayFormat) {
                         Text(lte(LongTimeEphemerisKeys.formatDms)).tag(LongTimeEphemerisDisplayFormat.dms)
                         Text(lte(LongTimeEphemerisKeys.formatDecimal)).tag(LongTimeEphemerisDisplayFormat.decimal)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(maxWidth: 200)
-                    .labelsHidden()
                 }
 
                 FieldBlock(lte(LongTimeEphemerisKeys.factors)) {
@@ -296,6 +290,15 @@ struct LongTimeEphemerisInputScreen: View {
         }
         .controlSize(.small)
         .navigationTitle(lte(LongTimeEphemerisKeys.title))
+        .columnToolbar {
+            Button { showHelp = true } label: {
+                Image(systemName: "questionmark.circle")
+            }
+            .accessibilityLabel("Help")
+        }
+        .sheet(isPresented: $showHelp) {
+            WheelHelpSheet(helpText: lte(LongTimeEphemerisKeys.help))
+        }
         .onAppear {
             if model.selectedFactors.isEmpty, let config = activeConfigs.first {
                 model.selectedFactors = config.factorConfig.factorSettings
@@ -311,8 +314,8 @@ struct LongTimeEphemerisInputScreen: View {
     @ViewBuilder
     private func dateInputRow(
         yearText: Binding<String>,
-        month: Binding<Int>,
-        day: Binding<Int>,
+        month: Binding<Int?>,
+        day: Binding<Int?>,
         calendar: Binding<CalendarStyle>,
         yearCount: Binding<YearCount>,
         validation: DateComponentsValidationResult
@@ -367,14 +370,15 @@ struct LongTimeEphemerisInputScreen: View {
     }
 
     private func calculate() {
-        guard let startYear = startAstrYear, let endYear = endAstrYear else { return }
+        guard let startYear = startAstrYear, let endYear = endAstrYear,
+              let startMonth = model.startMonth, let startDay = model.startDay, let endMonth = model.endMonth, let endDay = model.endDay else { return }
         let midnight = AstronomicalTime(HourDecimal: 0.0)
         let jdStart = seWrapper.julianDay(
-            date: AstronomicalDate(Year: startYear, Month: model.startMonth, Day: model.startDay,
+            date: AstronomicalDate(Year: startYear, Month: startMonth, Day: startDay,
                                    Gregorian: model.startCalendarStyle == .gregorian),
             time: midnight)
         let jdEnd = seWrapper.julianDay(
-            date: AstronomicalDate(Year: endYear, Month: model.endMonth, Day: model.endDay,
+            date: AstronomicalDate(Year: endYear, Month: endMonth, Day: endDay,
                                    Gregorian: model.endCalendarStyle == .gregorian),
             time: midnight)
         model.startCalculation(jdStart: jdStart, jdEnd: jdEnd)

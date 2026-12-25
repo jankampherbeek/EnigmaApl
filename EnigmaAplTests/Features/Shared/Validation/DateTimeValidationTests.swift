@@ -209,5 +209,35 @@ struct DateTimeValidationTests {
         // 14.5125 = 14:30:45
         #expect(AstronomicalDateValidation.validateTime(time) == true)
     }
+
+    // MARK: - validateEnteredDate Tests
+
+    private func entered(_ yearText: String, _ year: Int?, _ month: Int?, _ day: Int?) -> DateComponentsValidationResult {
+        AstronomicalDateValidation.validateEnteredDate(
+            yearText: yearText, astronomicalYear: year, month: month, day: day,
+            gregorian: true, invalidYearMessage: "invalid year")
+    }
+
+    @Test("validateEnteredDate: missing fields are not valid but give no message")
+    func testValidateEnteredDateIncomplete() {
+        for result in [entered("", nil, nil, nil), entered(" ", nil, 1, 1),
+                       entered("2024", 2024, nil, 1), entered("2024", 2024, 1, nil)] {
+            #expect(!result.isValid)
+            #expect(result.message == nil)
+        }
+    }
+
+    @Test("validateEnteredDate: invalid input gives a message")
+    func testValidateEnteredDateInvalid() {
+        #expect(entered("abc", nil, nil, nil).message == "invalid year")
+        let result = entered("2023", 2023, 2, 29)
+        #expect(!result.isValid)
+        #expect(result.message != nil)
+    }
+
+    @Test("validateEnteredDate: complete date is valid")
+    func testValidateEnteredDateValid() {
+        #expect(entered("2024", 2024, 2, 29).isValid)
+    }
 }
 

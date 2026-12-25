@@ -35,17 +35,49 @@ struct SynastryMidpointsOrchestrator {
         )
     }
 
+    /// Returns the matches in the standard order of the factors: by the two factors that form the midpoint,
+    /// then by the factor of the other chart. Within a pair the factors are in standard order as well.
+    static func inStandardOrder(_ matches: [MidpointMatch]) -> [MidpointMatch] {
+        matches
+            .map { match in
+                guard match.factor1.rawValue > match.factor2.rawValue else { return match }
+                return MidpointMatch(
+                    factor1: match.factor2,
+                    factor2: match.factor1,
+                    midpointPosition: match.midpointPosition,
+                    matchingFactor: match.matchingFactor,
+                    matchingPosition: match.matchingPosition,
+                    actualOrb: match.actualOrb,
+                    maxOrb: match.maxOrb
+                )
+            }
+            .sorted {
+                ($0.factor1.rawValue, $0.factor2.rawValue, $0.matchingFactor.rawValue)
+                    < ($1.factor1.rawValue, $1.factor2.rawValue, $1.matchingFactor.rawValue)
+            }
+    }
+
     // MARK: - Private helpers
 
+    /// Returns (factor, ecliptic longitude) for all used factors. Ascendant, MC, East Point and Vertex are taken
+    /// from the house positions, so they are included even if they were not part of the chart's calculation.
     private static func activePositions(
         chart: FullChart,
         factorConfig: FactorConfig
     ) -> [(Factors, Double)] {
-        let usedFactors = Set(factorConfig.factorSettings.filter { $0.isUsed }.map { $0.factor })
-        return chart.Coordinates.compactMap { factor, position in
-            guard usedFactors.contains(factor),
-                  let longitude = position.ecliptical.first?.mainPos else { return nil }
-            return (factor, longitude)
+        factorConfig.factorSettings.filter { $0.isUsed }.compactMap { setting in
+            guard let longitude = longitude(of: setting.factor, in: chart) else { return nil }
+            return (setting.factor, longitude)
+        }
+    }
+
+    private static func longitude(of factor: Factors, in chart: FullChart) -> Double? {
+        switch factor {
+        case .ascendant: return chart.HousePositions.ascendant.longitude
+        case .mc:        return chart.HousePositions.midheaven.longitude
+        case .eastPoint: return chart.HousePositions.eastpoint.longitude
+        case .vertex:    return chart.HousePositions.vertex.longitude
+        default:         return chart.Coordinates[factor]?.ecliptical.first?.mainPos
         }
     }
 

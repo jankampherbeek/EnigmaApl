@@ -78,7 +78,7 @@ public nonisolated struct ElementsCalc {
                 observerPosition: observerPosition,
                 calcHelioPos: &calcHelioPos
             )
-            let longSpeed = nextPosition.longitude - previousPosition.longitude
+            let longSpeed = RangeUtil.valueToRange(nextPosition.longitude - previousPosition.longitude, lowerLimit: -180.0, upperLimit: 180.0)
             let latSpeed = nextPosition.latitude - previousPosition.latitude
             let radvSpeed = nextPosition.distance - previousPosition.distance
             
@@ -102,7 +102,7 @@ public nonisolated struct ElementsCalc {
             let (nextRightAscension, nextDeclination) = seWrapper.eclipticToEquatorial(
                 eclipticCoordinates: [nextPosition.longitude, nextPosition.latitude],
                 obliquity: obliquity)
-            let raSpeed = nextRightAscension - previousRightAscension
+            let raSpeed = RangeUtil.valueToRange(nextRightAscension - previousRightAscension, lowerLimit: -180.0, upperLimit: 180.0)
             let declinationSpeed = nextDeclination - previousDeclination
                 
             

@@ -199,11 +199,42 @@ public nonisolated enum Factors: Int, CaseIterable, Codable, Sendable {
         }
     }
     
+    /// Period (Julian Day for UT) for which the position of this factor can be calculated, given the Swiss Ephemeris
+    /// data files that are part of the application. `nil` if there is no limit, because the ephemeris is not used.
+    /// The limits are rounded inwards, so all coordinates can be calculated within the period.
+    var calculablePeriod: ClosedRange<Double>? {
+        switch self {
+        case .chiron:
+            return 1967602.0...3419437.0         // 675 CE - 4649 CE
+        case .pholus:
+            return 640648.0...4390616.0          // 2960 BCE - 7308 CE
+        case .eris, .nessus, .huya, .varuna, .ixion, .quaoar, .haumea, .orcus, .makemake, .sedna,
+             .hygieia, .astraea:
+            return 625385.0...2816292.0          // 3001 BCE - 2998 CE
+        case .apogeeInterpolated, .priapusInterpolated:
+            return 625000.0...2818000.0          // 3002 BCE - 3003 CE
+        case .persephoneRam, .hermesRam, .demeterRam, .persephoneCarteret, .vulcanusCarteret,
+             .ascendant, .mc, .eastPoint, .vertex, .zeroAries, .logTimeScale, .agePoint:
+            return nil
+        default:
+            return -3026600.0...7857120.0        // 13000 BCE - 16799 CE
+        }
+    }
+
+    /// `true` if the position of this factor can be calculated for the given Julian Day.
+    func isCalculable(at julianDay: Double) -> Bool { calculablePeriod?.contains(julianDay) ?? true }
+
     var localizedName: String { FactorKeys.key(for: self) }
 
     /// Factors that are internal to a specific Progressive feature (LogTimeScale, AgePoint)
     /// and must not appear in general factor-selection UI (config screens, pickers, etc.).
     static let selectableCases: [Factors] = allCases.filter { $0 != .logTimeScale && $0 != .agePoint }
+
+    /// Returns the given factors in the standard order: the order of this enum.
+    static func inStandardOrder(_ factors: [Factors]) -> [Factors] {
+        let selected = Set(factors)
+        return allCases.filter { selected.contains($0) }
+    }
 
     /// Factors that by definition have no astronomical (ecliptic) latitude: they lie on the ecliptic.
     /// For these factors an out-of-bounds analysis is meaningless.

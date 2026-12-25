@@ -446,7 +446,7 @@ public nonisolated class SEWrapper {
                         Logger.log.error("Failed to get valid pointers for fixed star calculation")
                         return
                     }
-                    returnCode = swe_fixstar2_ut(starPtr, jdUt, Int32(flags), resultPtr, errorPtr)
+                    returnCode = SEWrapper.locked { swe_fixstar2_ut(starPtr, jdUt, Int32(flags), resultPtr, errorPtr) }
                     if returnCode < 0 {
                         errorMessage = String(cString: errorPtr)
                     }
@@ -505,7 +505,7 @@ public nonisolated class SEWrapper {
                     Logger.log.error("Failed to get valid pointers for fixed star magnitude calculation")
                     return
                 }
-                returnCode = swe_fixstar2_mag(starPtr, &magnitude, errorPtr)
+                returnCode = SEWrapper.locked { swe_fixstar2_mag(starPtr, &magnitude, errorPtr) }
                 if returnCode < 0 {
                     errorMessage = String(cString: errorPtr)
                 }

@@ -33,13 +33,11 @@ struct ProgressiveMidpointsTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Picker("", selection: $dialType) {
+            WrappingSegmentedPicker(selection: $dialType) {
                 Text(t(MidpointsKeys.dial360)).tag(MidpointDialType.dial360)
                 Text(t(MidpointsKeys.dial90)).tag(MidpointDialType.dial90)
                 Text(t(MidpointsKeys.dial45)).tag(MidpointDialType.dial45)
             }
-            .pickerStyle(.segmented)
-            .frame(maxWidth: 300)
 
             midpointsSection(title: radixSectionTitle, matches: radixMatches)
 

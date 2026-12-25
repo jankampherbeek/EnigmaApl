@@ -96,9 +96,7 @@ public nonisolated struct FactorsInSignsWorker {
                 // mainPos (longitude) is the first Double in the ecliptical block,
                 // which is the first block in the factor's data region.
                 let byteOffset = layout.byteOffset  // offset within the data region
-                guard let lonDouble = readDouble(from: regionData, at: byteOffset) else {
-                    skipped += 1; continue
-                }
+                guard let lonDouble = readDouble(from: regionData, at: byteOffset) else { continue }
 
                 // Normalise to 0 ..< 360 (guard against tiny negatives from rounding)
                 let normalised = ((lonDouble.truncatingRemainder(dividingBy: 360)) + 360)

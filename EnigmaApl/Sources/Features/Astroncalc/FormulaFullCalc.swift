@@ -29,12 +29,13 @@ public nonisolated struct FormulaFullCalc {
         let julianDay = calcRequest.JulianDay
         let julianDayPrevious = julianDay - 0.5
         let julianDayNext = julianDay + 0.5
-        let flagsEcliptical = SEFlags.defineFlags(calculationConfig: configData, coordSystem: .ecliptical)
+        // Tropical: the ayanamsha is subtracted from the resulting longitudes
+        let flagsEcliptical = SEFlags.tropicalEclipticalFlags(calculationConfig: configData)
         let flagsEquatorial = SEFlags.defineFlags(calculationConfig: configData, coordSystem: .equatorial)
         
         let seIdMoon = Factors.moon.seId
         let orbitalElements = seWrapper.calcOrbitalElements(julianDay: julianDay, planet: seIdMoon, flags: flagsEcliptical)
-        let inclination = orbitalElements!.inclination
+        let lunarInclination = orbitalElements?.inclination
         
         for factor in calcRequest.FactorsToUse {
             switch factor {
@@ -76,7 +77,7 @@ public nonisolated struct FormulaFullCalc {
                 if nodeRaPos >= 360.0 { nodeRaPos -= 360.0 }
                 let nodeRaSpeed = nodePos.equatorial.first?.mainPosSpeed ?? 0.0
                 let nodeDeclPos = -(nodePos.equatorial.first?.deviation ?? 0.0)
-                let nodeDeclSpeed = nodePos.equatorial.first?.deviationSpeed ?? 0.0
+                let nodeDeclSpeed = -(nodePos.equatorial.first?.deviationSpeed ?? 0.0)
                 
                 let raPosSpeed = MainAstronomicalPosition(
                     mainPos: nodeRaPos,
@@ -111,12 +112,12 @@ public nonisolated struct FormulaFullCalc {
                     let longitude = apogeeCalc.calcApogeeDuval(julianDay: julianDay, seWrapper: seWrapper, calculationConfig: configData)
                     let longitudePrevious = apogeeCalc.calcApogeeDuval(julianDay: julianDayPrevious, seWrapper: seWrapper, calculationConfig: configData)
                     let longitudeNext = apogeeCalc.calcApogeeDuval(julianDay: julianDayNext, seWrapper: seWrapper, calculationConfig: configData)
-                    let longitudeSpeed = longitudeNext - longitudePrevious
+                    let longitudeSpeed = RangeUtil.valueToRange(longitudeNext - longitudePrevious, lowerLimit: -180.0, upperLimit: 180.0)
                     let zeroPos = MainAstronomicalPosition(mainPos: 0.0, deviation: 0.0, distance: 0.0)
                     let zeroHor = HorizontalPosition(azimuth: 0.0, altitude: 0.0)
                     fullPointPosApogee = FullFactorPosition(
                         ecliptical: [MainAstronomicalPosition(
-                            mainPos: RangeUtil.valueToRange(longitude - ayanamshaOffset, lowerLimit: 0.0, upperLimit: 360.0),
+                            mainPos: longitude,
                             deviation: 0.0, distance: 0.0, mainPosSpeed: longitudeSpeed, deviationSpeed: 0.0, distanceSpeed: 0.0)],
                         equatorial: [zeroPos],
                         horizontal: [zeroHor]
@@ -152,7 +153,7 @@ public nonisolated struct FormulaFullCalc {
                     deviation: -(apogeePos.ecliptical.first?.deviation ?? 0.0),
                     distance: 0.0,
                     mainPosSpeed: apogeePos.ecliptical.first?.mainPosSpeed ?? 0.0,
-                    deviationSpeed: apogeePos.ecliptical.first?.deviationSpeed ?? 0.0,
+                    deviationSpeed: -(apogeePos.ecliptical.first?.deviationSpeed ?? 0.0),
                     distanceSpeed: 0.0
                 )
                 
@@ -164,7 +165,7 @@ public nonisolated struct FormulaFullCalc {
                     deviation: -(apogeePos.equatorial.first?.deviation ?? 0.0),
                     distance: 0.0,
                     mainPosSpeed: apogeePos.equatorial.first?.mainPosSpeed ?? 0.0,
-                    deviationSpeed: apogeePos.equatorial.first?.deviationSpeed ?? 0.0,
+                    deviationSpeed: -(apogeePos.equatorial.first?.deviationSpeed ?? 0.0),
                     distanceSpeed: 0.0
                 )
                 
@@ -184,6 +185,8 @@ public nonisolated struct FormulaFullCalc {
                 coordinates[factor] = priapusFullPos
                 
             case .dragon, .beast:
+                guard let inclination = lunarInclination else { continue }
+
                 // Calculate Dragon/Beast from node with 90/-90 degree offset and inclination for ra etc.
                 // Use seId 10 for mean node, 11 for true node
                 let nodeSeId = configData.lunarNodeType == .trueNode ? 11 : 10
@@ -214,13 +217,13 @@ public nonisolated struct FormulaFullCalc {
                 if longitude >= 360.0 { longitude -= 360.0 }
                 if longitude < 0.0 { longitude += 360.0 }
   
-                let previousLong = eclLongNode - (longSpeedNode / 2.0)
-                let nextLong = eclLongNode + (longSpeedNode / 2.0)
+                let previousLong = longitude - (longSpeedNode / 2.0)
+                let nextLong = longitude + (longSpeedNode / 2.0)
 
                 
                 
                 let (rightAscension, declination) = seWrapper.eclipticToEquatorial(
-                    eclipticCoordinates: [eclLongNode, latitude],
+                    eclipticCoordinates: [longitude, latitude],
                     obliquity: obliquity)
                 let (previousRightAscension, previousDeclination) = seWrapper.eclipticToEquatorial(
                     eclipticCoordinates: [previousLong, latitude],
@@ -228,7 +231,7 @@ public nonisolated struct FormulaFullCalc {
                 let (nextRightAscension, nextDeclination) = seWrapper.eclipticToEquatorial(
                     eclipticCoordinates: [nextLong, latitude],
                     obliquity: obliquity)
-                let raSpeed = nextRightAscension - previousRightAscension
+                let raSpeed = RangeUtil.valueToRange(nextRightAscension - previousRightAscension, lowerLimit: -180.0, upperLimit: 180.0)
                 let declinationSpeed = nextDeclination - previousDeclination
                 
                 

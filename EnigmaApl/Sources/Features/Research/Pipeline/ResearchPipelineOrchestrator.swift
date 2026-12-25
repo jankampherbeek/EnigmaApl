@@ -136,7 +136,7 @@ final class ResearchPipelineOrchestrator: ObservableObject {
 /// Stateless namespace. Runs entirely off the main actor.
 /// Progress callbacks hop to the main actor via `MainActor.run`; the loop awaits each one,
 /// guaranteeing SwiftUI sees every update (200 hops max for any practical dataset).
-private enum PipelineRunner {
+enum PipelineRunner {
 
     typealias ProgressCallback = @Sendable (PipelineProgress) async -> Void
 
@@ -212,6 +212,8 @@ private enum PipelineRunner {
         // Flags derived from config — evaluated once, used per-record.
         let isTopocentric = calcConfig.observerPosition == .topoCentric
         let isSidereal    = calcConfig.ayanamsha != .tropical
+        let notApplicable = AstronCalcOrchestrator.notApplicableFactors(for: calcConfig.observerPosition)
+        let derivedFactors = layouts.map(\.factor).filter { isDerived($0) && !notApplicable.contains($0) }
         // Lunar node: mean node = SE id 10, true node = SE id 11.
         let northNodeSeId = calcConfig.lunarNodeType == .trueNode ? 11 : 10
 
@@ -231,20 +233,26 @@ private enum PipelineRunner {
         let updateInterval = max(100, total / 200)
         var lastPublished  = 0
 
-        // Pre-allocate the byte buffer once and reuse it for every record.
-        // Only the 16-byte prefix is zeroed each iteration; the data region
-        // is always fully overwritten by the factor loop below.
-        var bytes = [UInt8](repeating: 0, count: recordSize)
-
         let kRecordPrefix = 16
+
+        // Every record starts as this empty record: an empty prefix and a data region in which
+        // all positions are marked as not available (NaN).
+        var emptyRecord = [UInt8](repeating: 0, count: recordSize)
+        for offset in stride(from: kRecordPrefix, to: recordSize - 7, by: 8) {
+            withUnsafeBytes(of: Double.nan.bitPattern.littleEndian) {
+                emptyRecord.replaceSubrange(offset..<offset + 8, with: $0)
+            }
+        }
+        var bytes = emptyRecord
+
         let kBytesPerCoord = 40   // 5 Doubles × 8 bytes
         let kHeaderSize    = 256
 
         for (index, record) in inputRecords.enumerated() {
             try Task.checkCancellation()
 
-            // ── Reset header (16 bytes) ───────────────────────────────────────
-            for i in 0..<kRecordPrefix { bytes[i] = 0 }
+            // ── Reset record ──────────────────────────────────────────────────
+            bytes = emptyRecord
             var rid = Int64(record.id).littleEndian
             withUnsafeMutableBytes(of: &rid) { bytes.replaceSubrange(0..<8, with: $0) }
             bytes[8] = record.isData ? 1 : 0
@@ -261,8 +269,16 @@ private enum PipelineRunner {
             }
 
             // ── Per-factor calculation + write ────────────────────────────────
+            let derivedPositions = derivedPositions(
+                derivedFactors.filter { $0.isCalculable(at: julDay) }, julianDay: julDay, record: record,
+                houseSystem: houseSystemInt, config: calcConfig, seWrapper: seWrapper)
             var byteOffset = kRecordPrefix
             for layout in layouts {
+                // Without a position for this date or observer the values stay 'not available'.
+                guard !notApplicable.contains(layout.factor), layout.factor.isCalculable(at: julDay) else {
+                    byteOffset += layout.byteSize
+                    continue
+                }
                 switch layout.factor.calculationType {
 
                 case .CommonSe:
@@ -352,24 +368,30 @@ private enum PipelineRunner {
                         } else { byteOffset += kBytesPerCoord }
                     }
 
-                // ── Future inquiry types: add cases here ──────────────────────
-                // case .Apsides:
-                //     // swe_nod_aps_ut — for BlackSun, Diamond
-                // case .ZodiacFixed:
-                //     // Always 0° longitude — write constant
-                // case .CommonFormulaFull:
-                //     // Priapus, Dragon, Beast, SouthNode — formula-based
                 // Fixed stars (future inquiry):
                 //     // swe_fixstar2_ut — needs star name lookup table
 
                 default:
-                    // Not yet handled in the research pipeline.
-                    // Bytes remain zero (buffer was pre-zeroed at header reset;
-                    // data region carries zeros from the initial allocation for
-                    // the first record, and from previous overwrite thereafter).
-                    // Since layouts always cover the full data region, advancing
-                    // past non-implemented types keeps the offset correct.
-                    byteOffset += layout.byteSize
+                    guard let derived = derivedPositions[layout.factor] else {
+                        byteOffset += layout.byteSize
+                        continue
+                    }
+                    if layout.hasEcliptical {
+                        if let pos = derived.ecliptical.first {
+                            byteOffset = writeCoordBytes(
+                                pos.mainPos, pos.deviation, pos.distance,
+                                pos.mainPosSpeed, pos.deviationSpeed,
+                                into: &bytes, at: byteOffset)
+                        } else { byteOffset += kBytesPerCoord }
+                    }
+                    if layout.hasEquatorial {
+                        if hasEquatorialPosition(layout.factor), let pos = derived.equatorial.first {
+                            byteOffset = writeCoordBytes(
+                                pos.mainPos, pos.deviation, pos.distance,
+                                pos.mainPosSpeed, pos.deviationSpeed,
+                                into: &bytes, at: byteOffset)
+                        } else { byteOffset += kBytesPerCoord }
+                    }
                 }
             }
 
@@ -391,6 +413,37 @@ private enum PipelineRunner {
         }
 
         return PipelineProgress(phase: .completed, recordsDone: total, totalRecords: total)
+    }
+
+    // MARK: - Derived factors
+
+    /// Factors that Swiss Ephemeris or the house calculation do not give directly, e.g. South Node, Priapus,
+    /// Black Sun and Fortuna.
+    private static func isDerived(_ factor: Factors) -> Bool {
+        factor.calculationType != .CommonSe && factor.calculationType != .Mundane
+    }
+
+    /// Longitude-only formulas: latitude is unknown, so there is no right ascension or declination.
+    private static func hasEquatorialPosition(_ factor: Factors) -> Bool {
+        factor != .priapusDuval && factor.calculationType != .CommonFormulaLongitude
+    }
+
+    /// Positions of the selected derived factors, from the same calculation as the charts. Like the other
+    /// factors in research they are always calculated without the oblique longitude projection.
+    private static func derivedPositions(_ derivedFactors: [Factors], julianDay: Double, record: ResearchInputRecord,
+                                         houseSystem: Int, config: CalculationConfig,
+                                         seWrapper: SEWrapper) -> [Factors: FullFactorPosition] {
+        guard !derivedFactors.isEmpty else { return [:] }
+        var factors = derivedFactors
+        // Lots are calculated from the Sun and the Moon.
+        if factors.contains(where: { $0.calculationType == .Lots }) { factors += [.sun, .moon] }
+        let chartConfig = CalculationConfig(
+            houseSystem: config.houseSystem, ayanamsha: config.ayanamsha, observerPosition: config.observerPosition,
+            projectionType: .twoDimensional, lunarNodeType: config.lunarNodeType, lotsType: config.lotsType)
+        return AstronCalcOrchestrator.PerformCalculation(CalcRequest(
+            JulianDay: julianDay, FactorsToUse: factors, HouseSystem: houseSystem,
+            Latitude: record.geoLat, Longitude: record.geoLon, Height: 0.0, calculationConfig: chartConfig
+        ), seWrapper: seWrapper).Coordinates
     }
 
     // MARK: - Byte-writing helper

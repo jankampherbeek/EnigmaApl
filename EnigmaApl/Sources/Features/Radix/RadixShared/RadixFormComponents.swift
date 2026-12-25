@@ -728,7 +728,7 @@ struct DateTimeSection: View {
                             }
                         }
                         .pickerStyle(.segmented)
-                        .frame(maxWidth: 140)
+                        .fixedSize()
                         .labelsHidden()
                         .focusable(true)
                     }

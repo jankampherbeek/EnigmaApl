@@ -14,16 +14,16 @@ struct EclipsesInputScreen: View {
     private let seWrapper = SEWrapper()
 
     // MARK: - Start date
-    @State private var startYearText  = "2024"
-    @State private var startMonth     = 1
-    @State private var startDay       = 1
+    @State private var startYearText  = ""
+    @State private var startMonth: Int? = nil
+    @State private var startDay: Int? = nil
     @State private var startCalendar  : CalendarStyle = .gregorian
     @State private var startYearCount : YearCount = .ce
 
     // MARK: - End date
-    @State private var endYearText  = "2026"
-    @State private var endMonth     = 12
-    @State private var endDay       = 31
+    @State private var endYearText  = ""
+    @State private var endMonth: Int? = nil
+    @State private var endDay: Int? = nil
     @State private var endCalendar  : CalendarStyle = .gregorian
     @State private var endYearCount : YearCount = .ce
 
@@ -70,28 +70,21 @@ struct EclipsesInputScreen: View {
     }
 
     private var startValidation: DateComponentsValidationResult {
-        guard let y = startAstrYear else {
-            return DateComponentsValidationResult(isValid: false,
-                                                  message: ec(EclipsesKeys.invalidYear))
-        }
-        return AstronomicalDateValidation.validateDateComponents(
-            year: y, month: startMonth, day: startDay,
-            gregorian: startCalendar == .gregorian)
+        AstronomicalDateValidation.validateEnteredDate(
+            yearText: startYearText, astronomicalYear: startAstrYear, month: startMonth, day: startDay,
+            gregorian: startCalendar == .gregorian, invalidYearMessage: ec(EclipsesKeys.invalidYear))
     }
 
     private var endValidation: DateComponentsValidationResult {
-        guard let y = endAstrYear else {
-            return DateComponentsValidationResult(isValid: false,
-                                                  message: ec(EclipsesKeys.invalidYear))
-        }
-        return AstronomicalDateValidation.validateDateComponents(
-            year: y, month: endMonth, day: endDay,
-            gregorian: endCalendar == .gregorian)
+        AstronomicalDateValidation.validateEnteredDate(
+            yearText: endYearText, astronomicalYear: endAstrYear, month: endMonth, day: endDay,
+            gregorian: endCalendar == .gregorian, invalidYearMessage: ec(EclipsesKeys.invalidYear))
     }
 
     private var endAfterStart: Bool {
         guard startValidation.isValid, endValidation.isValid,
-              let sy = startAstrYear, let ey = endAstrYear else { return true }
+              let sy = startAstrYear, let ey = endAstrYear,
+              let startMonth, let startDay, let endMonth, let endDay else { return true }
         let midnight = AstronomicalTime(HourDecimal: 0.0)
         let jdStart = seWrapper.julianDay(
             date: AstronomicalDate(Year: sy, Month: startMonth, Day: startDay,
@@ -138,7 +131,8 @@ struct EclipsesInputScreen: View {
     // MARK: - Calculate
 
     private func calculate() {
-        guard let sy = startAstrYear, let ey = endAstrYear else { return }
+        guard let sy = startAstrYear, let ey = endAstrYear,
+              let startMonth, let startDay, let endMonth, let endDay else { return }
         let midnight = AstronomicalTime(HourDecimal: 0.0)
         let jdStart = seWrapper.julianDay(
             date: AstronomicalDate(Year: sy, Month: startMonth, Day: startDay,
@@ -193,14 +187,11 @@ struct EclipsesInputScreen: View {
 
                 // Eclipse type
                 FieldBlock(ec(EclipsesKeys.eclipseType)) {
-                    Picker(ec(EclipsesKeys.eclipseType), selection: $eclipseSearchType) {
+                    WrappingSegmentedPicker(selection: $eclipseSearchType) {
                         Text(ec(EclipsesKeys.solar)).tag(EclipseSearchType.solar)
                         Text(ec(EclipsesKeys.lunar)).tag(EclipseSearchType.lunar)
                         Text(ec(EclipsesKeys.all)).tag(EclipseSearchType.all)
                     }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .focusable(true)
                 }
 
                 // Location (optional)
@@ -292,8 +283,8 @@ struct EclipsesInputScreen: View {
     @ViewBuilder
     private func dateRow(
         yearText: Binding<String>,
-        month:    Binding<Int>,
-        day:      Binding<Int>,
+        month:    Binding<Int?>,
+        day:      Binding<Int?>,
         calendar: Binding<CalendarStyle>,
         yearCount: Binding<YearCount>,
         validation: DateComponentsValidationResult

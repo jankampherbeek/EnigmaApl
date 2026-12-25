@@ -21,15 +21,15 @@ struct AstronomicalCyclesScreen: View {
 
     private let seWrapper = SEWrapper()
 
-    @State private var startYearText = "2024"
-    @State private var startMonth = 1
-    @State private var startDay = 1
+    @State private var startYearText = ""
+    @State private var startMonth: Int? = nil
+    @State private var startDay: Int? = nil
     @State private var startCalendar: CalendarStyle = .gregorian
     @State private var startYearCount: YearCount = .ce
 
-    @State private var endYearText = "2025"
-    @State private var endMonth = 12
-    @State private var endDay = 31
+    @State private var endYearText = ""
+    @State private var endMonth: Int? = nil
+    @State private var endDay: Int? = nil
     @State private var endCalendar: CalendarStyle = .gregorian
     @State private var endYearCount: YearCount = .ce
 
@@ -47,28 +47,12 @@ struct AstronomicalCyclesScreen: View {
     private let maxSingleFactors = 12
     private let maxPairs = 6
 
-    private static let helioExcluded: Set<Factors> = [
-        .sun, .moon, .northNode, .apogeeMean, .apogeeKoch, .apogeeDuval, .apogeeInterpolated,
-        .priapus, .priapusKoch, .priapusDuval, .priapusInterpolated, .dragon, .beast, .southNode,
-        .blackSun, .diamond
-    ]
-
-    private var availableFactors: [Factors] {
-        let positionExcluded: Set<Factors> = observerPosition == .helioCentric
-            ? Self.helioExcluded
-            : [.earth]
-        return Factors.selectableCases.filter {
-            let ct = $0.calculationType
-            guard ct != .Mundane && ct != .Lots && ct != .ZodiacFixed && ct != .Unknown else { return false }
-            return !positionExcluded.contains($0)
-        }
+    private var disabledFactors: Set<Factors> {
+        CycleSelection.disabledFactors(for: observerPosition)
     }
 
     private var availableCoordinates: [Coordinates] {
-        if observerPosition == .helioCentric {
-            return Coordinates.allCases.filter { $0 != .rightAscension && $0 != .declination }
-        }
-        return Coordinates.allCases
+        CycleSelection.coordinates(for: observerPosition)
     }
 
     private var startAstrYear: Int? {
@@ -90,19 +74,15 @@ struct AstronomicalCyclesScreen: View {
     }
 
     private var startDateValidation: DateComponentsValidationResult {
-        guard let y = startAstrYear else {
-            return DateComponentsValidationResult(isValid: false, message: ac(AstroCyclesKeys.invalidYear))
-        }
-        return AstronomicalDateValidation.validateDateComponents(
-            year: y, month: startMonth, day: startDay, gregorian: startCalendar == .gregorian)
+        AstronomicalDateValidation.validateEnteredDate(
+            yearText: startYearText, astronomicalYear: startAstrYear, month: startMonth, day: startDay,
+            gregorian: startCalendar == .gregorian, invalidYearMessage: ac(AstroCyclesKeys.invalidYear))
     }
 
     private var endDateValidation: DateComponentsValidationResult {
-        guard let y = endAstrYear else {
-            return DateComponentsValidationResult(isValid: false, message: ac(AstroCyclesKeys.invalidYear))
-        }
-        return AstronomicalDateValidation.validateDateComponents(
-            year: y, month: endMonth, day: endDay, gregorian: endCalendar == .gregorian)
+        AstronomicalDateValidation.validateEnteredDate(
+            yearText: endYearText, astronomicalYear: endAstrYear, month: endMonth, day: endDay,
+            gregorian: endCalendar == .gregorian, invalidYearMessage: ac(AstroCyclesKeys.invalidYear))
     }
 
     private var hasSelections: Bool {
@@ -114,7 +94,8 @@ struct AstronomicalCyclesScreen: View {
 
     private var endDateIsAfterStart: Bool {
         guard startDateValidation.isValid, endDateValidation.isValid,
-              let startYear = startAstrYear, let endYear = endAstrYear else { return true }
+              let startYear = startAstrYear, let endYear = endAstrYear,
+              let startMonth, let startDay, let endMonth, let endDay else { return true }
         let midnight = AstronomicalTime(HourDecimal: 0.0)
         let jdStart = seWrapper.julianDay(
             date: AstronomicalDate(Year: startYear, Month: startMonth, Day: startDay, Gregorian: startCalendar == .gregorian),
@@ -195,17 +176,16 @@ struct AstronomicalCyclesScreen: View {
                     .focusable(true)
                 }
 
-                Picker("", selection: $factorMode) {
+                WrappingSegmentedPicker(selection: $factorMode) {
                     Text(ac(AstroCyclesKeys.singleFactors)).tag(FactorSelectionMode.single)
                     Text(ac(AstroCyclesKeys.pairsOfFactors)).tag(FactorSelectionMode.pairs)
                 }
-                .pickerStyle(.segmented)
-                .frame(maxWidth: 300)
 
                 if factorMode == .single {
                     SingleFactorSelectorView(
                         selectedFactors: $selectedFactors,
-                        factors: availableFactors,
+                        factors: CycleSelection.factors,
+                        disabledFactors: disabledFactors,
                         maxFactors: maxSingleFactors,
                         countLabel: String(format: ac(AstroCyclesKeys.selectedCount), selectedFactors.count, maxSingleFactors)
                     )
@@ -231,11 +211,11 @@ struct AstronomicalCyclesScreen: View {
             .onChange(of: observerPosition) { _, _ in
                 let coords = availableCoordinates
                 if !coords.contains(selectedCoordinate) { selectedCoordinate = .longitude }
-                let factors = availableFactors
-                selectedFactors.removeAll { !factors.contains($0) }
-                if let a = pendingFactorA, !factors.contains(a) { pendingFactorA = nil }
-                if let b = pendingFactorB, !factors.contains(b) { pendingFactorB = nil }
-                factorPairs.removeAll { !factors.contains($0.factorA) || !factors.contains($0.factorB) }
+                let disabled = disabledFactors
+                selectedFactors.removeAll { disabled.contains($0) }
+                if let a = pendingFactorA, disabled.contains(a) { pendingFactorA = nil }
+                if let b = pendingFactorB, disabled.contains(b) { pendingFactorB = nil }
+                factorPairs.removeAll { disabled.contains($0.factorA) || disabled.contains($0.factorB) }
             }
         }
         .controlSize(.small)
@@ -256,8 +236,8 @@ struct AstronomicalCyclesScreen: View {
     @ViewBuilder
     private func dateInputRow(
         yearText: Binding<String>,
-        month: Binding<Int>,
-        day: Binding<Int>,
+        month: Binding<Int?>,
+        day: Binding<Int?>,
         calendar: Binding<CalendarStyle>,
         yearCount: Binding<YearCount>,
         validation: DateComponentsValidationResult
@@ -307,8 +287,8 @@ struct AstronomicalCyclesScreen: View {
     private var pairsView: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 16) {
-                FactorColumnView(title: ac(AstroCyclesKeys.factorA), selectedFactor: $pendingFactorA, factors: availableFactors)
-                FactorColumnView(title: ac(AstroCyclesKeys.factorB), selectedFactor: $pendingFactorB, factors: availableFactors)
+                FactorColumnView(title: ac(AstroCyclesKeys.factorA), selectedFactor: $pendingFactorA, factors: CycleSelection.factors, disabledFactors: disabledFactors)
+                FactorColumnView(title: ac(AstroCyclesKeys.factorB), selectedFactor: $pendingFactorB, factors: CycleSelection.factors, disabledFactors: disabledFactors)
             }
             Button(ac(AstroCyclesKeys.addPair)) {
                 guard let a = pendingFactorA, let b = pendingFactorB, a != b else { return }
@@ -352,7 +332,8 @@ struct AstronomicalCyclesScreen: View {
               let smallestInterval = specs.map({ $0.interval }).min(),
               let smallestMaxPeriod = specs.map({ $0.maxPeriod }).min(),
               let startYear = startAstrYear,
-              let endYear = endAstrYear
+              let endYear = endAstrYear,
+              let startMonth, let startDay, let endMonth, let endDay
         else { return }
 
         let midnight = AstronomicalTime(HourDecimal: 0.0)
@@ -375,7 +356,9 @@ struct AstronomicalCyclesScreen: View {
 
         switch factorMode {
         case .single:
-            cyclesModel.singleResults = selectedFactors.map { factor in
+            // Standard order for the columns of the table and the lines of the chart,
+            // not the order in which the factors were selected.
+            cyclesModel.singleResults = Factors.inStandardOrder(selectedFactors).map { factor in
                 let request = PeriodCalculatorRequest(
                     Factor: factor,
                     Interval: smallestInterval,
@@ -433,6 +416,7 @@ private struct PairRow: View {
 private struct SingleFactorSelectorView: View {
     @Binding var selectedFactors: [Factors]
     let factors: [Factors]
+    let disabledFactors: Set<Factors>
     let maxFactors: Int
     let countLabel: String
 
@@ -447,7 +431,8 @@ private struct SingleFactorSelectorView: View {
                         FactorCheckRow(
                             factor: factor,
                             isSelected: selectedFactors.contains(factor),
-                            isDisabled: !selectedFactors.contains(factor) && selectedFactors.count >= maxFactors
+                            isDisabled: disabledFactors.contains(factor)
+                                || (!selectedFactors.contains(factor) && selectedFactors.count >= maxFactors)
                         ) {
                             if selectedFactors.contains(factor) {
                                 selectedFactors.removeAll { $0 == factor }
@@ -500,6 +485,7 @@ private struct FactorColumnView: View {
     let title: String
     @Binding var selectedFactor: Factors?
     let factors: [Factors]
+    let disabledFactors: Set<Factors>
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -507,7 +493,11 @@ private struct FactorColumnView: View {
             AdaptiveScrollView {
                 VStack(spacing: 0) {
                     ForEach(factors, id: \.rawValue) { factor in
-                        FactorColumnRow(factor: factor, isSelected: selectedFactor == factor) {
+                        FactorColumnRow(
+                            factor: factor,
+                            isSelected: selectedFactor == factor,
+                            isDisabled: disabledFactors.contains(factor)
+                        ) {
                             selectedFactor = selectedFactor == factor ? nil : factor
                         }
                     }
@@ -525,6 +515,7 @@ private struct FactorColumnView: View {
 private struct FactorColumnRow: View {
     let factor: Factors
     let isSelected: Bool
+    let isDisabled: Bool
     let onTap: () -> Void
 
     var body: some View {
@@ -532,6 +523,7 @@ private struct FactorColumnRow: View {
         Button(action: onTap) {
             HStack {
                 Text(NSLocalizedString(factor.localizedName, comment: ""))
+                    .foregroundStyle(isDisabled ? Color.secondary : Color.primary)
                 Spacer()
                 if isSelected {
                     Image(systemName: "checkmark").foregroundStyle(Color.accentColor)
@@ -542,5 +534,6 @@ private struct FactorColumnRow: View {
             .background(rowBg)
         }
         .buttonStyle(.plain)
+        .disabled(isDisabled)
     }
 }

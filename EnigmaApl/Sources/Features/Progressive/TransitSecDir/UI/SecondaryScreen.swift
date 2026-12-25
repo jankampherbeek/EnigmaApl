@@ -192,17 +192,15 @@ struct SecondaryScreen: View {
     // MARK: - Cusp method picker
 
     private var cuspMethodPicker: some View {
-        HStack(spacing: 8) {
+        // Label above the options, so the options can use the full width before they wrap.
+        VStack(alignment: .leading, spacing: 4) {
             Text(t(SecondaryKeys.cuspMethodLabel))
                 .font(.subheadline.weight(.medium))
-            Picker("", selection: $secondaryModel.cuspMethod) {
+            WrappingSegmentedPicker(selection: $secondaryModel.cuspMethod) {
                 ForEach(SecondaryCuspMethods.allCases, id: \.self) { method in
                     Text(NSLocalizedString(method.rbKey, comment: "")).tag(method)
                 }
             }
-            .labelsHidden()
-            .pickerStyle(.segmented)
-            .frame(maxWidth: 450)
         }
     }
 

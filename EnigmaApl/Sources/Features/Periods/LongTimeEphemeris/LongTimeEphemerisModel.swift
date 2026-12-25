@@ -17,15 +17,16 @@ final class LongTimeEphemerisModel: ObservableObject {
     static let maxRows = 500_000
 
     // MARK: - Date inputs
-    @Published var startYearText: String = "2000"
-    @Published var startMonth: Int = 1
-    @Published var startDay: Int = 1
+    // The dates start empty, so the user has to enter them.
+    @Published var startYearText: String = ""
+    @Published var startMonth: Int? = nil
+    @Published var startDay: Int? = nil
     @Published var startCalendarStyle: CalendarStyle = .gregorian
     @Published var startYearCount: YearCount = .ce
 
-    @Published var endYearText: String = "2025"
-    @Published var endMonth: Int = 12
-    @Published var endDay: Int = 31
+    @Published var endYearText: String = ""
+    @Published var endMonth: Int? = nil
+    @Published var endDay: Int? = nil
     @Published var endCalendarStyle: CalendarStyle = .gregorian
     @Published var endYearCount: YearCount = .ce
 

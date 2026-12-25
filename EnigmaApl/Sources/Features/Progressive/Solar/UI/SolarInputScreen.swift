@@ -139,7 +139,8 @@ struct SolarInputScreen: View {
                         Text(t(SolarReturnKeys.west)).tag(1)
                     }
                     .pickerStyle(.segmented)
-                    .frame(maxWidth: 120)
+                    .labelsHidden()
+                    .fixedSize()
                 }
 
                 HStack(spacing: 8) {
@@ -156,7 +157,8 @@ struct SolarInputScreen: View {
                         Text(t(SolarReturnKeys.south)).tag(1)
                     }
                     .pickerStyle(.segmented)
-                    .frame(maxWidth: 120)
+                    .labelsHidden()
+                    .fixedSize()
                 }
             }
             .padding(.vertical, 4)

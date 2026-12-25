@@ -36,9 +36,9 @@ public nonisolated struct ObliqueLongitudeCalc {
             
             let obliqueLongitude = OblLongForCelPoint(eclLong: eclLong, eclLat: eclLat, southPointLong: southPoint.0, southPointLat: southPoint.1, ayanamshaOffset: ayanamshaOffset)
             
-            // Apply ayanamsha offset and normalize to 0-360
+            // The oblique longitude is tropical: subtract the ayanamsha offset and normalize to 0-360
             let adjustedLongitude = RangeUtil.valueToRange(
-                obliqueLongitude + ayanamshaOffset,
+                obliqueLongitude - ayanamshaOffset,
                 lowerLimit: 0.0,
                 upperLimit: 360.0
             )

@@ -83,7 +83,7 @@ public nonisolated struct LotsCalc {
     
     /// Create full position from ecliptical longitude
     /// - Parameters:
-    ///   - longitude: Ecliptical longitude in degrees
+    ///   - longitude: Ecliptical longitude in degrees, in the zodiac of the configuration (as the Ascendant, Sun and Moon)
     ///   - julianDay: Julian day for UT
     ///   - latitude: Observer latitude
     ///   - longitude: Observer longitude (for horizontal coordinates)
@@ -100,7 +100,7 @@ public nonisolated struct LotsCalc {
     ) -> FullFactorPosition {
         // Ecliptical position (latitude is 0 for lots)
         let eclipticalPos = MainAstronomicalPosition(
-            mainPos: RangeUtil.valueToRange(longitude - ayanamshaOffset, lowerLimit: 0.0, upperLimit: 360.0),
+            mainPos: longitude,
             deviation: 0.0,
             distance: 0.0,
             mainPosSpeed: 0.0,
@@ -108,9 +108,9 @@ public nonisolated struct LotsCalc {
             distanceSpeed: 0.0
         )
         
-        // Convert to equatorial coordinates
+        // Convert to equatorial coordinates, based on the tropical longitude
         let (ra, decl) = seWrapper.eclipticToEquatorial(
-            eclipticCoordinates: [longitude, 0.0],
+            eclipticCoordinates: [RangeUtil.valueToRange(longitude + ayanamshaOffset, lowerLimit: 0.0, upperLimit: 360.0), 0.0],
             obliquity: obliquity
         )
         
