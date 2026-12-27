@@ -6,7 +6,7 @@ import Testing
 import Foundation
 @testable import EnigmaApl
 
-/// Eclipses use the zodiac (tropical or sidereal) of the configuration; the BLA schema is always tropical.
+/// Eclipses and Venus Star Points use the zodiac (tropical or sidereal) of the configuration; the BLA schema is always tropical.
 @MainActor
 struct SiderealFeaturesTests {
 
@@ -40,6 +40,40 @@ struct SiderealFeaturesTests {
         for (t, s) in zip(tropical, sidereal) {
             #expect(abs(difference(t.longitude, s.longitude) - lahiri) < 0.1)
         }
+    }
+
+    // MARK: - Venus Star Point
+
+    @Test("Venus Star Point: same conjunctions, longitudes shifted by the ayanamsha")
+    func venusStarPoint() {
+        let se = SEWrapperTestCoordinator.shared.getSEWrapper()
+        let tropical = VspOrchestrator.calculate(birthJd: natalJD, ayanamsha: .tropical, seWrapper: se)
+        let sidereal = VspOrchestrator.calculate(birthJd: natalJD, ayanamsha: .lahiri, seWrapper: se)
+        #expect(tropical.count == 5)
+        #expect(tropical.map(\.jd) == sidereal.map(\.jd))
+        for (t, s) in zip(tropical, sidereal) {
+            #expect(abs(difference(t.longitude, s.longitude) - lahiri) < 0.1)
+        }
+    }
+
+    @Test("Venus Star Point: the model recalculates when only the zodiac of the chart changes")
+    func venusStarPointModel() {
+        let se = SEWrapperTestCoordinator.shared.getSEWrapper()
+        func named(_ ayanamsha: Ayanamshas) -> NamedChart {
+            let base = request(ayanamsha)
+            return NamedChart(name: "Test", chart: AstronCalcOrchestrator.PerformCalculation(base, seWrapper: se), baseRequest: base)
+        }
+        let model = VspModel()
+        model.refresh(chart: named(.tropical))
+        let tropical = model.positions
+        model.refresh(chart: named(.lahiri))
+        #expect(tropical.count == 5)
+        #expect(model.positions.count == 5)
+        for (t, s) in zip(tropical, model.positions) {
+            #expect(abs(difference(t.longitude, s.longitude) - lahiri) < 0.1)
+        }
+        model.refresh(chart: named(.tropical))
+        #expect(model.positions.map(\.longitude) == tropical.map(\.longitude))
     }
 
     // MARK: - BLA schema

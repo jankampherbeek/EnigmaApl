@@ -131,15 +131,14 @@ struct VspDiagramView: View {
             )
         }
         .onAppear { refresh() }
-        .onChange(of: chartSession.selectedChart?.JulianDay) { refresh() }
+        .onChange(of: chartSession.selected?.version) { refresh() }
     }
 
     // MARK: - Helpers
 
     private func refresh() {
-        let chart = chartSession.selectedChart
-        if let chart { wheelModel.update(from: chart, config: activeConfig) }
-        vspModel.refresh(chart: chart)
+        if let chart = chartSession.selectedChart { wheelModel.update(from: chart, config: activeConfig) }
+        vspModel.refresh(chart: chartSession.selected)
     }
 
     /// Remaps all planet mundane angles to a new anchor longitude and strips aspects.

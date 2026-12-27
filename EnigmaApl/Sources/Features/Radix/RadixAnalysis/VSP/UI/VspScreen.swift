@@ -38,9 +38,9 @@ struct VspScreen: View {
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(VspKeys.help))
         }
-        .onAppear { vspModel.refresh(chart: chartSession.selectedChart) }
-        .onChange(of: chartSession.selectedChart?.JulianDay) {
-            vspModel.refresh(chart: chartSession.selectedChart)
+        .onAppear { vspModel.refresh(chart: chartSession.selected) }
+        .onChange(of: chartSession.selected?.version) {
+            vspModel.refresh(chart: chartSession.selected)
         }
     }
 

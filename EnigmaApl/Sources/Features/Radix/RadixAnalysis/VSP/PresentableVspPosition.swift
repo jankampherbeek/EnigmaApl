@@ -13,6 +13,6 @@ struct PresentableVspPosition: Identifiable {
     let jd: Double
     /// Formatted as "yyyy/mm/dd hh:mi:ss"
     let dateText: String
-    /// Ecliptical longitude in degrees (0–360)
+    /// Ecliptical longitude in degrees (0–360), in the zodiac (tropical or sidereal) of the chart
     let longitude: Double
 }
