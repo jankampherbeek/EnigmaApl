@@ -83,6 +83,32 @@ struct ProgressiveCalendarSiderealTests {
         #expect(!"\(result.episodes) \(result.events)".contains("chiron"))
     }
 
+    @Test("Stations keep their date in a sidereal zodiac, only the longitude is sidereal",
+          arguments: [ProgressiveCalendarTechnique.transit, .secondaryDirection])
+    func testStationsDoNotDependOnZodiac(technique: ProgressiveCalendarTechnique) {
+        let seWrapper = SEWrapperTestCoordinator.shared.getSEWrapper()
+        var toggles = onlyAspectsToRadix()
+        toggles.aspectsToRadix = false
+        toggles.retrogradeDirectStations = true
+        func stations(_ ayanamsha: Ayanamshas) -> [ProgressiveCalendarEvent] {
+            let request = makeRequest(ayanamsha)
+            let radix = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper)
+            return ProgressiveCalendarOrchestrator(natalJD: natalJD, radixChart: radix, seWrapper: seWrapper, radixRequest: request)
+                .findEvents(startJD: natalJD, endJD: natalJD + (technique == .transit ? 800.0 : 36500.0),
+                            selections: [.init(technique: technique, factors: [.mercury, .saturn, .pluto])],
+                            radixFactors: [.sun], aspects: [.conjunction], aspectOrb: 1.0, parallelOrb: 1.0, cuspOrb: 1.0,
+                            toggles: toggles).events
+        }
+        let tropical = stations(.tropical)
+        let sidereal = stations(.lahiri)
+        #expect(!tropical.isEmpty)
+        #expect(tropical.map(\.jd) == sidereal.map(\.jd))
+        for (t, s) in zip(tropical, sidereal) {
+            let shift = RangeUtil.valueToRange(t.longitude - s.longitude, lowerLimit: 0.0, upperLimit: 360.0)
+            #expect(abs(shift - 24.0) < 0.1)
+        }
+    }
+
     @Test("Sidereal radix: the transiting Sun returns to the radix Sun after one sidereal year")
     func testSiderealSolarReturn() {
         let result = run(.transit, startJD: natalJD + 10.0, endJD: natalJD + 400.0)

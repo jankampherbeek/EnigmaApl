@@ -214,7 +214,7 @@ struct WavesScreen: View {
                 Text(w(WavesKeys.year)).foregroundStyle(.secondary)
                 TextField("", text: yearText)
                     .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 100)
+                    .frame(width: 60)
                     .adaptiveBorder()
                 Text(w(WavesKeys.month)).foregroundStyle(.secondary)
                 NumericPickerField(range: 1...12, fieldWidth: 35, format: { String($0) }, selection: month)

@@ -727,10 +727,10 @@ nonisolated struct ProgressiveCalendarOrchestrator {
                                           flags: 2 + siderealFlag)?.mainPos ?? 0.0
     }
 
-    /// Speed in longitude in the zodiac of the radix (tropical or sidereal).
+    /// Speed in longitude, always tropical: the moment of a station does not depend on the zodiac.
     private func calcLongitudeSpeed(_ factor: Factors, _ jd: Double) -> Double {
         seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
-                                          flags: 2 + 256 + siderealFlag)?.mainPosSpeed ?? 0.0
+                                          flags: 2 + 256)?.mainPosSpeed ?? 0.0
     }
 
     private func calcDeclination(_ factor: Factors, _ jd: Double) -> Double {

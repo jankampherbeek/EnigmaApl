@@ -238,6 +238,7 @@ struct LongTimeEphemerisInputScreen: View {
                         }
                         .padding(4)
                     }
+                    .factorGridWidth()
                     .frame(height: 320)
                     .background(Color.primary.opacity(0.04))
                     .cornerRadius(6)
@@ -325,7 +326,7 @@ struct LongTimeEphemerisInputScreen: View {
                 Text(lte(LongTimeEphemerisKeys.year)).foregroundStyle(.secondary)
                 TextField("", text: yearText)
                     .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 100)
+                    .frame(width: 60)
                     .adaptiveBorder()
                 Text(lte(LongTimeEphemerisKeys.month)).foregroundStyle(.secondary)
                 NumericPickerField(range: 1...12, fieldWidth: 35, format: { String($0) }, selection: month)

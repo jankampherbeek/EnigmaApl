@@ -247,7 +247,7 @@ struct AstronomicalCyclesScreen: View {
                 Text(ac(AstroCyclesKeys.year)).foregroundStyle(.secondary)
                 TextField("", text: yearText)
                     .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 100)
+                    .frame(width: 60)
                     .adaptiveBorder()
                 Text(ac(AstroCyclesKeys.month)).foregroundStyle(.secondary)
                 NumericPickerField(range: 1...12, fieldWidth: 35, format: { String($0) }, selection: month)
@@ -444,6 +444,7 @@ private struct SingleFactorSelectorView: View {
                 }
                 .padding(4)
             }
+            .factorGridWidth()
             .frame(height: 280)
             .background(Color.primary.opacity(0.04))
             .cornerRadius(6)

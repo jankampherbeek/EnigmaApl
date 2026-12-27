@@ -13,7 +13,7 @@
 "view.radixoverviewscreen.edit" = "Bearbeiten";
 "view.radixoverviewscreen.delete" = "Löschen";
 "view.radixoverviewscreen.delete.title" = "Horoskop löschen";
-"view.radixoverviewscreen.delete.message" = "Möchtest du '%@' wirklich löschen? Dies kann nicht rückgängig gemacht werden.";
+"view.radixoverviewscreen.delete.message" = "Möchten Sie '%@' wirklich löschen? Dies kann nicht rückgängig gemacht werden.";
 "view.radixoverviewscreen.delete.confirm" = "Ja, löschen";
 "view.radixoverviewscreen.delete.cancel" = "Abbrechen";
 "view.radixoverviewscreen.delete.events" = "Anzahl der verknüpften Ereignisse, die ebenfalls gelöscht werden: %d.";

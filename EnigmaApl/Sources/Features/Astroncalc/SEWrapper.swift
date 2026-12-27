@@ -403,6 +403,26 @@ public nonisolated class SEWrapper {
         )
     }
     
+    /// Calculate an ecliptical position in the given zodiac. For a sidereal zodiac the ayanamsha is set and the
+    /// position is calculated while holding the lock, so that a simultaneous calculation with another
+    /// ayanamsha cannot interfere.
+    /// - Parameters
+    ///     - julianDay: Julian day in Universal Time
+    ///     - factor: Swiss Ephemeris id of the factor
+    ///     - flags: combined value of flags for the SE, without the flag for sidereal positions
+    ///     - ayanamsha: the zodiac, `.tropical` for tropical positions
+    /// - Returns
+    ///     - Populated struct MainAstronomicalPosition, or nil on error
+    public func calculateFactorPosition(julianDay: Double, factor: Int, flags: Int, ayanamsha: Ayanamshas) -> MainAstronomicalPosition? {
+        guard ayanamsha != .tropical else {
+            return calculateFactorPosition(julianDay: julianDay, factor: factor, flags: flags)
+        }
+        return SEWrapper.locked {
+            setAyanamsha(idAyanamsha: ayanamsha.seId)
+            return calculateFactorPosition(julianDay: julianDay, factor: factor, flags: flags | Int(SEWrapper.seFlagSidereal))
+        }
+    }
+
     // MARK: - Fixed Star Position Calculation
     /// Calculate the position of a fixed star.
     /// - Parameters
@@ -965,11 +985,12 @@ public nonisolated class SEWrapper {
     /// returning type flags and the Sun's ecliptic longitude at maximum eclipse.
     /// - Parameter afterJD: Start search after this JD (UT)
     /// - Parameter backward: Pass true to search backward in time
+    /// - Parameter ayanamsha: Zodiac for the longitude, `.tropical` for tropical
     /// - Returns: NextSolarEclipseResult, or nil on error
-    public func nextSolarEclipse(afterJD: Double, backward: Bool = false) -> NextSolarEclipseResult? {
+    public func nextSolarEclipse(afterJD: Double, backward: Bool = false, ayanamsha: Ayanamshas = .tropical) -> NextSolarEclipseResult? {
         guard let g = solEclipseGlobal(afterJD: afterJD, backward: backward) else { return nil }
         let lon = calculateFactorPosition(julianDay: g.maxJD, factor: Int(SE_SUN),
-                                          flags: Int(SEFLG_SWIEPH))?.mainPos ?? 0
+                                          flags: Int(SEFLG_SWIEPH), ayanamsha: ayanamsha)?.mainPos ?? 0
         return NextSolarEclipseResult(isTotal: g.isTotal, isAnnular: g.isAnnular, isHybrid: g.isHybrid,
                                       isPartial: g.isPartial, maxJD: g.maxJD, longitude: lon)
     }
@@ -1059,11 +1080,12 @@ public nonisolated class SEWrapper {
     /// returning type flags and the Moon's ecliptic longitude at maximum eclipse.
     /// - Parameter afterJD: Start search after this JD (UT)
     /// - Parameter backward: Pass true to search backward in time
+    /// - Parameter ayanamsha: Zodiac for the longitude, `.tropical` for tropical
     /// - Returns: NextLunarEclipseResult, or nil on error
-    public func nextLunarEclipse(afterJD: Double, backward: Bool = false) -> NextLunarEclipseResult? {
+    public func nextLunarEclipse(afterJD: Double, backward: Bool = false, ayanamsha: Ayanamshas = .tropical) -> NextLunarEclipseResult? {
         guard let g = lunEclipseGlobal(afterJD: afterJD, backward: backward) else { return nil }
         let lon = calculateFactorPosition(julianDay: g.maxJD, factor: Int(SE_MOON),
-                                          flags: Int(SEFLG_SWIEPH))?.mainPos ?? 0
+                                          flags: Int(SEFLG_SWIEPH), ayanamsha: ayanamsha)?.mainPos ?? 0
         return NextLunarEclipseResult(isTotal: g.isTotal, isPenumbral: g.isPenumbral, isPartial: g.isPartial,
                                        maxJD: g.maxJD, longitude: lon)
     }

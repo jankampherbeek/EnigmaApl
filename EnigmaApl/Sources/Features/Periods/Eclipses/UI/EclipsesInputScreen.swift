@@ -3,6 +3,7 @@
 // Created by Jan Kampherbeek 2026
 
 import SwiftUI
+import SwiftData
 
 private func ec(_ key: String) -> String {
     NSLocalizedString(key, tableName: "Eclipses", bundle: .main, comment: "")
@@ -10,6 +11,8 @@ private func ec(_ key: String) -> String {
 
 struct EclipsesInputScreen: View {
     @EnvironmentObject private var eclipsesModel: EclipsesModel
+    @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
+    private var activeConfigs: [UserConfiguration]
 
     private let seWrapper = SEWrapper()
 
@@ -150,7 +153,8 @@ struct EclipsesInputScreen: View {
         let events = orchestrator.findEclipses(
             startJD: jdStart, endJD: jdEnd,
             type: eclipseSearchType,
-            geoLon: orchGeoLon, geoLat: orchGeoLat)
+            geoLon: orchGeoLon, geoLat: orchGeoLat,
+            ayanamsha: activeConfigs.first?.calculationConfig.ayanamsha ?? .tropical)
 
         eclipsesModel.hasLocation = hasCoordinates
         eclipsesModel.results = events
@@ -294,7 +298,7 @@ struct EclipsesInputScreen: View {
                 Text(ec(EclipsesKeys.year)).foregroundStyle(.secondary)
                 TextField("", text: yearText)
                     .textFieldStyle(.roundedBorder)
-                    .frame(maxWidth: 100)
+                    .frame(width: 60)
                     .adaptiveBorder()
                 Text(ec(EclipsesKeys.month)).foregroundStyle(.secondary)
                 NumericPickerField(range: 1...12, fieldWidth: 35,

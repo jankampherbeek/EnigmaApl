@@ -120,6 +120,7 @@ struct EphemerisInputScreen: View {
                         }
                         .padding(4)
                     }
+                    .factorGridWidth()
                     .frame(height: 320)
                     .background(Color.primary.opacity(0.04))
                     .cornerRadius(6)

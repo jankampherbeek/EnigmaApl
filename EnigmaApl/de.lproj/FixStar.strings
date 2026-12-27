@@ -6,7 +6,7 @@
 "view.fixstar.orblabel"         = "Orb für Fixsterne";
 "view.fixstar.calculate"        = "Berechnen";
 "view.fixstar.nochart"          = "Kein aktives Horoskop ausgewählt.";
-"view.fixstar.noresults"        = "Noch keine Ergebnisse. Wähle Fixsterne in der Konfiguration aus und klicke auf Berechnen.";
+"view.fixstar.noresults"        = "Noch keine Ergebnisse. Wählen Sie Fixsterne in der Konfiguration aus und klicken Sie auf Berechnen.";
 "view.fixstar.nostarsselected"  = "Keine Fixsterne in der Konfiguration ausgewählt.";
 "view.fixstar.tab.positions"    = "Positionen";
 "view.fixstar.tab.matches"      = "Übereinstimmungen";
@@ -19,5 +19,5 @@
 "view.fixstar.col.orb"          = "Orb";
 "view.fixstar.match.conjunction" = "Konjunktion";
 "view.fixstar.match.parallel"   = "Parallel";
-"view.fixstar.help.input"       = "Passe ggf. den Orb an und klicke auf 'Berechnen'.";
-"view.fixstar.help.results"     = "Du siehst zwei Reiter: Positionen und Übereinstimmungen.\n\nIm Reiter Positionen siehst du die Positionen der Sterne, die du in der Konfiguration ausgewählt hast. Du siehst den Namen der Sterne, ggf. einen oder mehrere Aliasnamen sowie, in Klammern, die astronomische Bezeichnung.\n\nDie Positionen sind in Länge, Breite und Deklination.\n\nDer Reiter Übereinstimmungen zeigt, welche Fixsterne eine Konjunktion oder einen Parallel mit einem Punkt im Radix bilden.";
+"view.fixstar.help.input"       = "Passen Sie ggf. den Orb an und klicken Sie auf 'Berechnen'.";
+"view.fixstar.help.results"     = "Sie sehen zwei Reiter: Positionen und Übereinstimmungen.\n\nIm Reiter Positionen sehen Sie die Positionen der Sterne, die Sie in der Konfiguration ausgewählt haben. Sie sehen den Namen der Sterne, ggf. einen oder mehrere Aliasnamen sowie, in Klammern, die astronomische Bezeichnung.\n\nDie Positionen sind in Länge, Breite und Deklination.\n\nDer Reiter Übereinstimmungen zeigt, welche Fixsterne eine Konjunktion oder einen Parallel mit einem Punkt im Radix bilden.";

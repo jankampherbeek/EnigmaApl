@@ -15,7 +15,7 @@
 "view.radixsearchscreen.edit" = "Bearbeiten";
 "view.radixsearchscreen.delete" = "Löschen";
 "view.radixsearchscreen.delete.title" = "Horoskop löschen";
-"view.radixsearchscreen.delete.message" = "Möchtest du '%@' wirklich löschen?";
+"view.radixsearchscreen.delete.message" = "Möchten Sie '%@' wirklich löschen?";
 "view.radixsearchscreen.delete.confirm" = "Ja, löschen";
 "view.radixsearchscreen.delete.cancel" = "Abbrechen";
 "view.radixsearchscreen.delete.events" = "Anzahl der verknüpften Ereignisse, die ebenfalls gelöscht werden: %d.";

@@ -21,7 +21,7 @@ nonisolated struct EclipseEvent: Identifiable {
     let kind          : Kind
     /// JD used for date/time display: local eclipse JD when local data matches, else global JD.
     let displayJD     : Double
-    /// Ecliptic longitude of the Sun (solar) or Moon (lunar) at maximum eclipse.
+    /// Ecliptic longitude of the Sun (solar) or Moon (lunar) at maximum eclipse, in the requested zodiac.
     let longitude     : Double
 
     let isTotal       : Bool
@@ -60,10 +60,12 @@ final nonisolated class EclipsesOrchestrator {
     /// Search for eclipses between startJD and endJD.
     /// When geoLon/geoLat are provided, each global eclipse is also queried locally
     /// to add type, visibility, and Saros data for that specific location.
+    /// `ayanamsha` defines the zodiac for the longitudes; it does not affect the eclipses that are found.
     func findEclipses(startJD: Double, endJD: Double,
                       type: EclipseSearchType,
                       geoLon: Double?, geoLat: Double?,
-                      height: Double = 0.0) -> [EclipseEvent] {
+                      height: Double = 0.0,
+                      ayanamsha: Ayanamshas = .tropical) -> [EclipseEvent] {
         guard startJD < endJD else { return [] }
 
         let useLocal = geoLon != nil && geoLat != nil
@@ -74,11 +76,11 @@ final nonisolated class EclipsesOrchestrator {
 
         if type == .solar || type == .all {
             events += searchSolar(startJD: startJD, endJD: endJD,
-                                  useLocal: useLocal, lon: lon, lat: lat, height: height)
+                                  useLocal: useLocal, lon: lon, lat: lat, height: height, ayanamsha: ayanamsha)
         }
         if type == .lunar || type == .all {
             events += searchLunar(startJD: startJD, endJD: endJD,
-                                  useLocal: useLocal, lon: lon, lat: lat, height: height)
+                                  useLocal: useLocal, lon: lon, lat: lat, height: height, ayanamsha: ayanamsha)
         }
 
         return events.sorted { $0.displayJD < $1.displayJD }
@@ -88,13 +90,14 @@ final nonisolated class EclipsesOrchestrator {
 
     private func searchSolar(startJD: Double, endJD: Double,
                              useLocal: Bool,
-                             lon: Double, lat: Double, height: Double) -> [EclipseEvent] {
+                             lon: Double, lat: Double, height: Double,
+                             ayanamsha: Ayanamshas) -> [EclipseEvent] {
         var results: [EclipseEvent] = []
         var searchFrom = startJD
 
         for _ in 0..<1000 {
             guard searchFrom <= endJD else { break }
-            guard let g = seWrapper.nextSolarEclipse(afterJD: searchFrom) else { break }
+            guard let g = seWrapper.nextSolarEclipse(afterJD: searchFrom, ayanamsha: ayanamsha) else { break }
             guard g.maxJD <= endJD else { break }
 
             if useLocal {
@@ -150,13 +153,14 @@ final nonisolated class EclipsesOrchestrator {
 
     private func searchLunar(startJD: Double, endJD: Double,
                              useLocal: Bool,
-                             lon: Double, lat: Double, height: Double) -> [EclipseEvent] {
+                             lon: Double, lat: Double, height: Double,
+                             ayanamsha: Ayanamshas) -> [EclipseEvent] {
         var results: [EclipseEvent] = []
         var searchFrom = startJD
 
         for _ in 0..<1000 {
             guard searchFrom <= endJD else { break }
-            guard let g = seWrapper.nextLunarEclipse(afterJD: searchFrom) else { break }
+            guard let g = seWrapper.nextLunarEclipse(afterJD: searchFrom, ayanamsha: ayanamsha) else { break }
             guard g.maxJD <= endJD else { break }
 
             if useLocal {

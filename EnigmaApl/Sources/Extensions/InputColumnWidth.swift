@@ -60,6 +60,12 @@ extension View {
             )
     }
 
+    /// Gives a list with two columns of factors the ideal width that shows their names without breaking words.
+    /// A grid with flexible columns has hardly any ideal width of its own. The list can still become narrower.
+    func factorGridWidth() -> some View {
+        frame(idealWidth: 420)
+    }
+
     /// Reports the width a column needs for its widest input row to the `ColumnWidthFitter`.
     /// With `measuresContent`, the column also reports the natural (ideal) width of its content,
     /// up to `maxContentWidth`, so an input screen shows all its information when it is opened.
@@ -122,7 +128,9 @@ private struct IdealWidthLayout: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard let view = subviews.first else { return .zero }
-        let ideal = view.sizeThatFits(ProposedViewSize(width: nil, height: proposal.height)).width
+        // Without a height as well: a view that is laid out several times with different heights (a chart wheel) would
+        // otherwise report different widths each time, and each report would start a new layout pass, without end.
+        let ideal = view.sizeThatFits(.unspecified).width
         // State cannot change during a layout pass; report afterwards.
         if ideal.isFinite { DispatchQueue.main.async { report(ideal) } }
         return view.sizeThatFits(proposal)
@@ -143,7 +151,9 @@ final class ColumnWidthFitter {
     /// How long after opening a screen its column follows the width the screen needs, while it is being built.
     private static let fitPeriod: TimeInterval = 1.0
     /// Smallest width left for the middle or right column when the other one is sized.
-    private static let minimumColumnWidth: CGFloat = 150
+    private static let minimumColumnWidth: CGFloat = 200
+    /// Width the middle column gets at least when a screen is opened, also when that screen needs less.
+    private static let minimumOpeningWidth: CGFloat = 300
 
     private var required: [FittedColumn: CGFloat] = [:]
     private var pending: Set<FittedColumn> = []
@@ -244,18 +254,28 @@ final class ColumnWidthFitter {
         let contentFitting = isFitting(.content, now: now)
         guard contentFitting || isFitting(.detail, now: now) else { return }
         let content = columns[1].frame
-        let total = content.width + columns[2].frame.width
+        // Since macOS 26 the sidebar floats over the middle column: the frame of that column then starts at the
+        // left side of the window, and the part below the sidebar is not visible. Use the visible part only.
+        let visibleMinX = splitView.isSubviewCollapsed(columns[0])
+            ? content.minX
+            : max(content.minX, columns[0].frame.maxX)
+        let visibleWidth = content.maxX - visibleMinX
+        let total = visibleWidth + columns[2].frame.width
         guard total >= 2 * Self.minimumColumnWidth else { return }
 
-        var width = content.width
-        if contentFitting, let contentWidth = required[.content], contentWidth > 0 { width = contentWidth }
+        var width = visibleWidth
+        if contentFitting {
+            // A screen that does not need a specific width keeps the current width.
+            let contentWidth = required[.content] ?? 0
+            width = max(contentWidth > 0 ? contentWidth : visibleWidth, Self.minimumOpeningWidth)
+        }
         // The right column keeps room for its input rows.
         if let detailWidth = required[.detail], detailWidth > 0, total - width < detailWidth {
             width = total - detailWidth
         }
         width = min(max(width, Self.minimumColumnWidth), total - Self.minimumColumnWidth).rounded()
-        if abs(width - content.width) >= 1 {
-            splitView.setPosition(content.minX + width, ofDividerAt: 1)
+        if abs(width - visibleWidth) >= 1 {
+            splitView.setPosition(visibleMinX + width, ofDividerAt: 1)
         }
     }
     #else
