@@ -36,7 +36,10 @@ public nonisolated class SEWrapper {
     /// actors and background tasks never run at the same time.
     private static let seLock = NSRecursiveLock()
 
-    /// Runs `body` while holding the Swiss Ephemeris lock. Use it for every direct `swe_*` call.
+    /// Runs `body` while holding the Swiss Ephemeris lock. Use it for every direct `swe_*` call, and around every
+    /// combination of `setTopocentric` or `setAyanamsha` with the calculations that depend on it: otherwise a
+    /// simultaneous calculation can change the position or ayanamsha in between. The lock is recursive.
+    /// Do not hold it during long calculations, because all other calculations have to wait.
     @discardableResult
     static func locked<T>(_ body: () throws -> T) rethrows -> T {
         seLock.lock()

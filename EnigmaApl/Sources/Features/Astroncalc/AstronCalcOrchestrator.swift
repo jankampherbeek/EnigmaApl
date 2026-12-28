@@ -13,6 +13,12 @@ public nonisolated struct AstronCalcOrchestrator {
     ///                For production, use the app-level instance. For tests, use SEWrapperTestCoordinator.shared.getSEWrapper()
     /// - Returns: A FullChart with all calculated positions and house data
     public static func PerformCalculation(_ request: CalcRequest, seWrapper: SEWrapper) -> FullChart {
+        // Hold the lock for the whole chart: the topocentric position and ayanamsha are global in the SE.
+        SEWrapper.locked { calculateChart(request, seWrapper: seWrapper) }
+    }
+
+    /// The calculation for `PerformCalculation`; the caller must hold the Swiss Ephemeris lock.
+    private static func calculateChart(_ request: CalcRequest, seWrapper: SEWrapper) -> FullChart {
         
         let julianDay = request.JulianDay
         let seFlagsEcliptical = SEFlags.defineFlags(calculationConfig: request.calculationConfig, coordSystem: CoordinateSystems.ecliptical)
@@ -313,6 +319,16 @@ public nonisolated struct AstronCalcOrchestrator {
     ///            when FactorsToUse is empty, the calculation type is unsupported, the date is outside
     ///            the calculable period of the factor, or the underlying calculation fails.
     public static func PerformSingleCoordinateCalculation(
+        _ request: CalcRequest,
+        coordinate: Coordinates,
+        seWrapper: SEWrapper
+    ) -> (julianDay: Double, position: Double) {
+        // Hold the lock for the whole calculation: the topocentric position and ayanamsha are global in the SE.
+        SEWrapper.locked { calculateSingleCoordinate(request, coordinate: coordinate, seWrapper: seWrapper) }
+    }
+
+    /// The calculation for `PerformSingleCoordinateCalculation`; the caller must hold the Swiss Ephemeris lock.
+    private static func calculateSingleCoordinate(
         _ request: CalcRequest,
         coordinate: Coordinates,
         seWrapper: SEWrapper

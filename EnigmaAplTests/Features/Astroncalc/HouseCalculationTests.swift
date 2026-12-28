@@ -39,8 +39,10 @@ struct HouseCalculationTests {
         let tropical = calculate(julianDay: delhiJd, latitude: delhiLat, longitude: delhiLon, houseSystem: .placidus)
         let sidereal = calculate(julianDay: delhiJd, latitude: delhiLat, longitude: delhiLon, houseSystem: .placidus, ayanamsha: .lahiri)
         let seWrapper = SEWrapperTestCoordinator.shared.getSEWrapper()
-        seWrapper.setAyanamsha(idAyanamsha: Ayanamshas.lahiri.seId)
-        let ayanamsha = seWrapper.getAyanamshaOffset(jdUt: delhiJd)
+        let ayanamsha = SEWrapper.locked {
+            seWrapper.setAyanamsha(idAyanamsha: Ayanamshas.lahiri.seId)
+            return seWrapper.getAyanamshaOffset(jdUt: delhiJd)
+        }
 
         // Swiss Ephemeris calculates sidereal houses without nutation (13″ for this date),
         // while swe_get_ayanamsa_ut includes it; a tolerance of 1′ covers that.

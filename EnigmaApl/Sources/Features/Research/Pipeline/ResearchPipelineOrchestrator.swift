@@ -219,11 +219,6 @@ enum PipelineRunner {
 
         let seWrapper = SEWrapper()
 
-        // Sidereal mode does not change between records — set once.
-        if isSidereal {
-            seWrapper.setAyanamsha(idAyanamsha: calcConfig.ayanamsha.seId)
-        }
-
         guard let handle = try? FileHandle(forWritingTo: resultsBinURL) else {
             throw PipelineError.binaryFileCreationFailed(
                 ResultsBinaryFileError.cannotOpenFile(resultsBinURL.path))
@@ -263,134 +258,140 @@ enum PipelineRunner {
             let date   = AstronomicalDate(Year: record.year, Month: record.month, Day: record.day)
             let julDay = seWrapper.julianDay(date: date, time: AstronomicalTime(HourDecimal: utHour))
 
-            // Topocentric origin differs per chart — must be set every record.
-            if isTopocentric {
-                seWrapper.setTopocentric(geoLon: record.geoLon, geoLat: record.geoLat, height: 0)
-            }
-
-            // ── Per-factor calculation + write ────────────────────────────────
-            let derivedPositions = derivedPositions(
-                derivedFactors.filter { $0.isCalculable(at: julDay) }, julianDay: julDay, record: record,
-                houseSystem: houseSystemInt, config: calcConfig, seWrapper: seWrapper)
-            var byteOffset = kRecordPrefix
-            for layout in layouts {
-                // Without a position for this date or observer the values stay 'not available'.
-                guard !notApplicable.contains(layout.factor), layout.factor.isCalculable(at: julDay) else {
-                    byteOffset += layout.byteSize
-                    continue
+            // Hold the lock for the whole record: the ayanamsha and the topocentric position are global in the SE.
+            // Between records other calculations can run, so set both for every record.
+            SEWrapper.locked {
+                if isSidereal {
+                    seWrapper.setAyanamsha(idAyanamsha: calcConfig.ayanamsha.seId)
                 }
-                switch layout.factor.calculationType {
+                if isTopocentric {
+                    seWrapper.setTopocentric(geoLon: record.geoLon, geoLat: record.geoLat, height: 0)
+                }
 
-                case .CommonSe:
-                    // Hot path: direct swe_calc_ut — no intermediate structs,
-                    // no Dictionary lookups, no array allocations.
-                    // North Node: mean (10) or true (11) per lunarNodeType config.
-                    let seId = layout.factor == .northNode ? northNodeSeId : layout.factor.seId
-                    if layout.hasEcliptical {
-                        if let pos = seWrapper.calculateFactorPosition(
-                                julianDay: julDay,
-                                factor: seId,
-                                flags: eclFlags) {
-                            byteOffset = writeCoordBytes(
-                                pos.mainPos, pos.deviation, pos.distance,
-                                pos.mainPosSpeed, pos.deviationSpeed,
-                                into: &bytes, at: byteOffset)
-                        } else { byteOffset += kBytesPerCoord }
-                    }
-                    if layout.hasEquatorial {
-                        if let pos = seWrapper.calculateFactorPosition(
-                                julianDay: julDay,
-                                factor: seId,
-                                flags: eqFlags) {
-                            byteOffset = writeCoordBytes(
-                                pos.mainPos, pos.deviation, pos.distance,
-                                pos.mainPosSpeed, pos.deviationSpeed,
-                                into: &bytes, at: byteOffset)
-                        } else { byteOffset += kBytesPerCoord }
-                    }
-
-                case .Mundane:
-                    // Asc, MC, EastPoint, Vertex — use swe_houses.
-                    // ascmc layout: [0]=Asc, [1]=MC, [2]=ARMC, [3]=Vertex, [4]=EastPoint
-                    let ascmcIndex: Int?
-                    switch layout.factor.seId {
-                    case 700: ascmcIndex = 1   // MC
-                    case 701: ascmcIndex = 0   // Ascendant
-                    case 702: ascmcIndex = 4   // EastPoint
-                    case 703: ascmcIndex = 3   // Vertex
-                    default:  ascmcIndex = nil
-                    }
-                    // Resolve longitudes once — reused by both coordinate blocks.
-                    // The ecliptic block uses the zodiac of the configuration (sidereal or tropical);
-                    // the equatorial block is always converted from the tropical longitude.
-                    var mundaneLong: Double? = nil
-                    var mundaneTropicalLong: Double? = nil
-                    if layout.hasEcliptical || layout.hasEquatorial,
-                       let idx = ascmcIndex,
-                       let (_, ascmc) = try? seWrapper.calculateHouses(
-                           julianDay: julDay,
-                           latitude: record.geoLat,
-                           longitude: record.geoLon,
-                           houseSystem: houseSystemInt),
-                       ascmc.count > idx {
-                        mundaneTropicalLong = ascmc[idx]
-                        mundaneLong = ascmc[idx]
-                        if isSidereal {
-                            if let (_, siderealAscmc) = try? seWrapper.calculateHouses(
-                                   julianDay: julDay,
-                                   latitude: record.geoLat,
-                                   longitude: record.geoLon,
-                                   houseSystem: houseSystemInt,
-                                   sidereal: true),
-                               siderealAscmc.count > idx {
-                                mundaneLong = siderealAscmc[idx]
-                            } else {
-                                mundaneLong = nil
-                            }
-                        }
-                    }
-                    if layout.hasEcliptical {
-                        if let lon = mundaneLong {
-                            byteOffset = writeCoordBytes(lon, 0, 0, 0, 0,
-                                                         into: &bytes, at: byteOffset)
-                        } else { byteOffset += kBytesPerCoord }
-                    }
-                    if layout.hasEquatorial {
-                        if let lon = mundaneTropicalLong {
-                            // Convert ecliptic longitude (latitude = 0) to equatorial
-                            // using the true obliquity for this Julian day.
-                            let obl = seWrapper.calculateFactorPosition(
-                                julianDay: julDay, factor: -1, flags: 2)?.mainPos ?? 23.4393
-                            let (ra, dec) = seWrapper.eclipticToEquatorial(
-                                eclipticCoordinates: [lon, 0.0], obliquity: obl)
-                            byteOffset = writeCoordBytes(ra, dec, 0, 0, 0,
-                                                         into: &bytes, at: byteOffset)
-                        } else { byteOffset += kBytesPerCoord }
-                    }
-
-                // Fixed stars (future inquiry):
-                //     // swe_fixstar2_ut — needs star name lookup table
-
-                default:
-                    guard let derived = derivedPositions[layout.factor] else {
+                // ── Per-factor calculation + write ────────────────────────────────
+                let derivedPositions = derivedPositions(
+                    derivedFactors.filter { $0.isCalculable(at: julDay) }, julianDay: julDay, record: record,
+                    houseSystem: houseSystemInt, config: calcConfig, seWrapper: seWrapper)
+                var byteOffset = kRecordPrefix
+                for layout in layouts {
+                    // Without a position for this date or observer the values stay 'not available'.
+                    guard !notApplicable.contains(layout.factor), layout.factor.isCalculable(at: julDay) else {
                         byteOffset += layout.byteSize
                         continue
                     }
-                    if layout.hasEcliptical {
-                        if let pos = derived.ecliptical.first {
-                            byteOffset = writeCoordBytes(
-                                pos.mainPos, pos.deviation, pos.distance,
-                                pos.mainPosSpeed, pos.deviationSpeed,
-                                into: &bytes, at: byteOffset)
-                        } else { byteOffset += kBytesPerCoord }
-                    }
-                    if layout.hasEquatorial {
-                        if hasEquatorialPosition(layout.factor), let pos = derived.equatorial.first {
-                            byteOffset = writeCoordBytes(
-                                pos.mainPos, pos.deviation, pos.distance,
-                                pos.mainPosSpeed, pos.deviationSpeed,
-                                into: &bytes, at: byteOffset)
-                        } else { byteOffset += kBytesPerCoord }
+                    switch layout.factor.calculationType {
+
+                    case .CommonSe:
+                        // Hot path: direct swe_calc_ut — no intermediate structs,
+                        // no Dictionary lookups, no array allocations.
+                        // North Node: mean (10) or true (11) per lunarNodeType config.
+                        let seId = layout.factor == .northNode ? northNodeSeId : layout.factor.seId
+                        if layout.hasEcliptical {
+                            if let pos = seWrapper.calculateFactorPosition(
+                                    julianDay: julDay,
+                                    factor: seId,
+                                    flags: eclFlags) {
+                                byteOffset = writeCoordBytes(
+                                    pos.mainPos, pos.deviation, pos.distance,
+                                    pos.mainPosSpeed, pos.deviationSpeed,
+                                    into: &bytes, at: byteOffset)
+                            } else { byteOffset += kBytesPerCoord }
+                        }
+                        if layout.hasEquatorial {
+                            if let pos = seWrapper.calculateFactorPosition(
+                                    julianDay: julDay,
+                                    factor: seId,
+                                    flags: eqFlags) {
+                                byteOffset = writeCoordBytes(
+                                    pos.mainPos, pos.deviation, pos.distance,
+                                    pos.mainPosSpeed, pos.deviationSpeed,
+                                    into: &bytes, at: byteOffset)
+                            } else { byteOffset += kBytesPerCoord }
+                        }
+
+                    case .Mundane:
+                        // Asc, MC, EastPoint, Vertex — use swe_houses.
+                        // ascmc layout: [0]=Asc, [1]=MC, [2]=ARMC, [3]=Vertex, [4]=EastPoint
+                        let ascmcIndex: Int?
+                        switch layout.factor.seId {
+                        case 700: ascmcIndex = 1   // MC
+                        case 701: ascmcIndex = 0   // Ascendant
+                        case 702: ascmcIndex = 4   // EastPoint
+                        case 703: ascmcIndex = 3   // Vertex
+                        default:  ascmcIndex = nil
+                        }
+                        // Resolve longitudes once — reused by both coordinate blocks.
+                        // The ecliptic block uses the zodiac of the configuration (sidereal or tropical);
+                        // the equatorial block is always converted from the tropical longitude.
+                        var mundaneLong: Double? = nil
+                        var mundaneTropicalLong: Double? = nil
+                        if layout.hasEcliptical || layout.hasEquatorial,
+                           let idx = ascmcIndex,
+                           let (_, ascmc) = try? seWrapper.calculateHouses(
+                               julianDay: julDay,
+                               latitude: record.geoLat,
+                               longitude: record.geoLon,
+                               houseSystem: houseSystemInt),
+                           ascmc.count > idx {
+                            mundaneTropicalLong = ascmc[idx]
+                            mundaneLong = ascmc[idx]
+                            if isSidereal {
+                                if let (_, siderealAscmc) = try? seWrapper.calculateHouses(
+                                       julianDay: julDay,
+                                       latitude: record.geoLat,
+                                       longitude: record.geoLon,
+                                       houseSystem: houseSystemInt,
+                                       sidereal: true),
+                                   siderealAscmc.count > idx {
+                                    mundaneLong = siderealAscmc[idx]
+                                } else {
+                                    mundaneLong = nil
+                                }
+                            }
+                        }
+                        if layout.hasEcliptical {
+                            if let lon = mundaneLong {
+                                byteOffset = writeCoordBytes(lon, 0, 0, 0, 0,
+                                                             into: &bytes, at: byteOffset)
+                            } else { byteOffset += kBytesPerCoord }
+                        }
+                        if layout.hasEquatorial {
+                            if let lon = mundaneTropicalLong {
+                                // Convert ecliptic longitude (latitude = 0) to equatorial
+                                // using the true obliquity for this Julian day.
+                                let obl = seWrapper.calculateFactorPosition(
+                                    julianDay: julDay, factor: -1, flags: 2)?.mainPos ?? 23.4393
+                                let (ra, dec) = seWrapper.eclipticToEquatorial(
+                                    eclipticCoordinates: [lon, 0.0], obliquity: obl)
+                                byteOffset = writeCoordBytes(ra, dec, 0, 0, 0,
+                                                             into: &bytes, at: byteOffset)
+                            } else { byteOffset += kBytesPerCoord }
+                        }
+
+                    // Fixed stars (future inquiry):
+                    //     // swe_fixstar2_ut — needs star name lookup table
+
+                    default:
+                        guard let derived = derivedPositions[layout.factor] else {
+                            byteOffset += layout.byteSize
+                            continue
+                        }
+                        if layout.hasEcliptical {
+                            if let pos = derived.ecliptical.first {
+                                byteOffset = writeCoordBytes(
+                                    pos.mainPos, pos.deviation, pos.distance,
+                                    pos.mainPosSpeed, pos.deviationSpeed,
+                                    into: &bytes, at: byteOffset)
+                            } else { byteOffset += kBytesPerCoord }
+                        }
+                        if layout.hasEquatorial {
+                            if hasEquatorialPosition(layout.factor), let pos = derived.equatorial.first {
+                                byteOffset = writeCoordBytes(
+                                    pos.mainPos, pos.deviation, pos.distance,
+                                    pos.mainPosSpeed, pos.deviationSpeed,
+                                    into: &bytes, at: byteOffset)
+                            } else { byteOffset += kBytesPerCoord }
+                        }
                     }
                 }
             }

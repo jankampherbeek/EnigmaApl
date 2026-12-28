@@ -36,8 +36,10 @@ struct CompositeOrchestrator {
         // with time, so its value at the mean Julian day equals the mean of the values for the charts.
         var ayanamshaOffset = 0.0
         if ayanamsha != .tropical {
-            seWrapper.setAyanamsha(idAyanamsha: ayanamsha.seId)
-            ayanamshaOffset = seWrapper.getAyanamshaOffset(jdUt: julianDay)
+            ayanamshaOffset = SEWrapper.locked {
+                seWrapper.setAyanamsha(idAyanamsha: ayanamsha.seId)
+                return seWrapper.getAyanamshaOffset(jdUt: julianDay)
+            }
         }
 
         let (coordinates, omittedFactors) = compositeCoordinates(charts: charts, obliquity: obliquity, ayanamshaOffset: ayanamshaOffset, seWrapper: seWrapper)

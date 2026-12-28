@@ -35,17 +35,41 @@ struct SolarReturnOrchestratorTests {
 
     @Test("With parallax the topocentric Sun at the solar location returns to the topocentric radix Sun")
     func testParallaxRelocated() {
-        let seWrapper = SEWrapperTestCoordinator.shared.getSEWrapper()
-        let solarLon = -74.0, solarLat = 40.7
-        let result = calculate(parallax: true, geoLon: solarLon, geoLat: solarLat)
+        // Hold the lock between setting the observer position and using it: other tests run at the same time.
+        SEWrapper.locked {
+            let seWrapper = SEWrapperTestCoordinator.shared.getSEWrapper()
+            let solarLon = -74.0, solarLat = 40.7
+            let result = calculate(parallax: true, geoLon: solarLon, geoLat: solarLat)
 
-        seWrapper.setTopocentric(geoLon: birthLon, geoLat: birthLat, height: 0.0)
-        let radixTopo = seWrapper.calculateFactorPosition(julianDay: birthJd, factor: 0, flags: topocentricFlags)!.mainPos
-        seWrapper.setTopocentric(geoLon: solarLon, geoLat: solarLat, height: 0.0)
-        let solarTopo = seWrapper.calculateFactorPosition(julianDay: result.solarJd, factor: 0, flags: topocentricFlags)!.mainPos
+            seWrapper.setTopocentric(geoLon: birthLon, geoLat: birthLat, height: 0.0)
+            let radixTopo = seWrapper.calculateFactorPosition(julianDay: birthJd, factor: 0, flags: topocentricFlags)!.mainPos
+            seWrapper.setTopocentric(geoLon: solarLon, geoLat: solarLat, height: 0.0)
+            let solarTopo = seWrapper.calculateFactorPosition(julianDay: result.solarJd, factor: 0, flags: topocentricFlags)!.mainPos
 
-        #expect(abs(result.radixSunLongitude - radixTopo) < 1e-9)
-        #expect(abs(solarTopo - radixTopo) < 1e-6)
+            #expect(abs(result.radixSunLongitude - radixTopo) < 1e-9)
+            #expect(abs(solarTopo - radixTopo) < 1e-6)
+        }
+    }
+
+    @Test("Another calculation that changes the observer position does not influence the solar return")
+    func testParallaxWithConcurrentCalculations() async {
+        let expected = SEWrapper.locked { calculate(parallax: true, geoLon: -74.0, geoLat: 40.7) }
+
+        // Keeps changing the global observer position of the Swiss Ephemeris, as other calculations can do.
+        let disturber = Task.detached {
+            let seWrapper = SEWrapper()
+            while !Task.isCancelled {
+                seWrapper.setTopocentric(geoLon: 151.2, geoLat: -33.9, height: 0.0)
+                await Task.yield()
+            }
+        }
+        for _ in 0..<50 {
+            let result = calculate(parallax: true, geoLon: -74.0, geoLat: 40.7)
+            #expect(result.radixSunLongitude == expected.radixSunLongitude)
+            #expect(result.solarJd == expected.solarJd)
+        }
+        disturber.cancel()
+        await disturber.value
     }
 
     @Test("Parallax changes the moment of the solar return by less than a few minutes")

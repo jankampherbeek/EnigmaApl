@@ -111,14 +111,16 @@ public nonisolated struct SECalculation {
             )
             var result = tropical
             if sidereal {
-                seWrapper.setAyanamsha(idAyanamsha: request.calculationConfig.ayanamsha.seId)
-                result = try seWrapper.calculateHouseResult(
-                    julianDay: julianDay,
-                    latitude: request.Latitude,
-                    longitude: request.Longitude,
-                    houseSystem: request.HouseSystem,
-                    sidereal: true
-                )
+                result = try SEWrapper.locked {
+                    seWrapper.setAyanamsha(idAyanamsha: request.calculationConfig.ayanamsha.seId)
+                    return try seWrapper.calculateHouseResult(
+                        julianDay: julianDay,
+                        latitude: request.Latitude,
+                        longitude: request.Longitude,
+                        houseSystem: request.HouseSystem,
+                        sidereal: true
+                    )
+                }
                 siderealToTropical = RangeUtil.valueToRange(tropical.ascmc[0] - result.ascmc[0], lowerLimit: 0.0, upperLimit: 360.0)
             }
             porphyryFallback = result.porphyryFallback

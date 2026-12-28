@@ -45,8 +45,10 @@ struct CompositeOrchestratorTests {
     }
 
     private func ayanamshaAtMeanJd() -> Double {
-        seWrapper.setAyanamsha(idAyanamsha: Ayanamshas.lahiri.seId)
-        return seWrapper.getAyanamshaOffset(jdUt: (firstJd + secondJd) / 2.0)
+        SEWrapper.locked {
+            seWrapper.setAyanamsha(idAyanamsha: Ayanamshas.lahiri.seId)
+            return seWrapper.getAyanamshaOffset(jdUt: (firstJd + secondJd) / 2.0)
+        }
     }
 
     private func expectSidereal(_ sidereal: FullCuspPosition, matches tropical: FullCuspPosition, ayanamsha: Double,

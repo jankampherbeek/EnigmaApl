@@ -43,14 +43,10 @@ nonisolated struct ProgressiveCalendarOrchestrator {
     /// Zodiac of the radix. Progressive longitudes use the same zodiac, so they can be compared
     /// with the radix positions and cusps.
     private let ayanamsha: Ayanamshas
-    /// Swiss Ephemeris flag for sidereal longitudes, 0 for the tropical zodiac.
-    private let siderealFlag: Int
 
     /// Positions of factors that have their own calculation instead of the Swiss Ephemeris.
     private let formulaPositions: FormulaFactorPositions
     private let formulaCache: FormulaCache
-
-    private static let SEFLG_SIDEREAL = 64 * 1024
 
     /// Points without a motion of their own: they can only be selected as radix factor.
     private static func isRadixPoint(_ factor: Factors) -> Bool {
@@ -76,7 +72,6 @@ nonisolated struct ProgressiveCalendarOrchestrator {
         self.lunarNodeType = lunarNodeType
         self.radixRequest = radixRequest
         self.ayanamsha = radixRequest?.calculationConfig.ayanamsha ?? .tropical
-        self.siderealFlag = ayanamsha == .tropical ? 0 : Self.SEFLG_SIDEREAL
         self.formulaPositions = FormulaFactorPositions(seWrapper: seWrapper, lunarNodeType: lunarNodeType, ayanamsha: ayanamsha)
         self.formulaCache = FormulaCache(formulaPositions)
     }
@@ -142,10 +137,6 @@ nonisolated struct ProgressiveCalendarOrchestrator {
     ) -> Result {
         var events: [ProgressiveCalendarEvent] = []
         var episodes: [ProgressiveOrbEpisode] = []
-
-        if ayanamsha != .tropical {
-            seWrapper.setAyanamsha(idAyanamsha: ayanamsha.seId)
-        }
 
         for requested in selections {
             let selection = Selection(technique: requested.technique,
@@ -799,11 +790,12 @@ nonisolated struct ProgressiveCalendarOrchestrator {
         }
     }
 
-    /// Longitude in the zodiac of the radix (tropical or sidereal).
+    /// Longitude in the zodiac of the radix (tropical or sidereal). The ayanamsha is set for each calculation, so
+    /// that other calculations can run during a long search without interfering.
     private func calcLongitude(_ factor: Factors, _ jd: Double) -> Double {
         if FormulaFactorPositions.applies(to: factor) { return formulaCache.longitude(factor, jd) }
         return seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
-                                                 flags: 2 + siderealFlag)?.mainPos ?? 0.0
+                                                 flags: 2, ayanamsha: ayanamsha)?.mainPos ?? 0.0
     }
 
     /// Speed in longitude, always tropical: the moment of a station does not depend on the zodiac.

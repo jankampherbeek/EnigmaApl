@@ -54,8 +54,10 @@ nonisolated struct SecondaryCuspsCalculator {
         // Difference tropical - sidereal; 0 for the tropical zodiac.
         var ayanamshaOffset = 0.0
         if ayanamsha != .tropical {
-            seWrapper.setAyanamsha(idAyanamsha: ayanamsha.seId)
-            ayanamshaOffset = seWrapper.getAyanamshaOffset(jdUt: secondaryJD)
+            ayanamshaOffset = SEWrapper.locked {
+                seWrapper.setAyanamsha(idAyanamsha: ayanamsha.seId)
+                return seWrapper.getAyanamshaOffset(jdUt: secondaryJD)
+            }
         }
 
         // All house results are tropical.

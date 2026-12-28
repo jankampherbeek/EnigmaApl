@@ -66,57 +66,61 @@ struct SolarReturnOrchestrator {
         factors: [Factors],
         calculationConfig: CalculationConfig
     ) -> Result {
-        let seWrapper = SEWrapper()
+        // The observer position is a global setting of the Swiss Ephemeris. The lock is held for the whole
+        // calculation, so that a simultaneous calculation cannot change it halfway.
+        SEWrapper.locked {
+            let seWrapper = SEWrapper()
 
-        let ayanamsha = returnAyanamsha(useSidereal: useSidereal, calculationConfig: calculationConfig)
+            let ayanamsha = returnAyanamsha(useSidereal: useSidereal, calculationConfig: calculationConfig)
 
-        var flags = SE_FLAGS
-        if useParallax {
-            flags |= SE_FLAG_TOPOCENTRIC
-            seWrapper.setTopocentric(geoLon: birthLong, geoLat: birthLat, height: birthHeight)
+            var flags = SE_FLAGS
+            if useParallax {
+                flags |= SE_FLAG_TOPOCENTRIC
+                seWrapper.setTopocentric(geoLon: birthLong, geoLat: birthLat, height: birthHeight)
+            }
+            let radixSunLong = seWrapper.calculateFactorPosition(
+                julianDay: birthJd, factor: SE_SUN, flags: flags, ayanamsha: ayanamsha)?.mainPos ?? 0.0
+
+            if useParallax {
+                seWrapper.setTopocentric(geoLon: geoLong, geoLat: geoLat, height: 0.0)
+            }
+
+            let estimatedJd = birthJd + Double(age) * TROPICAL_YEAR_IN_DAYS
+            let solarJd = findSolarReturnJd(
+                estimated: estimatedJd,
+                targetLongitude: radixSunLong,
+                flags: flags,
+                ayanamsha: ayanamsha,
+                seWrapper: seWrapper
+            )
+
+            let solarSunLong = seWrapper.calculateFactorPosition(
+                julianDay: solarJd, factor: SE_SUN, flags: flags, ayanamsha: ayanamsha)?.mainPos ?? 0.0
+
+            let (solarPositions, solarFullChart) = calculatePositions(
+                jd: solarJd,
+                geoLong: geoLong,
+                geoLat: geoLat,
+                factors: factors,
+                calculationConfig: calculationConfig,
+                seWrapper: seWrapper
+            )
+
+            let dt = seWrapper.dateFromJulianDay(solarJd)
+            let dateText = String(format: "%04d/%02d/%02d %02d:%02d:%02d UT",
+                                  dt.Date.Year, dt.Date.Month, dt.Date.Day,
+                                  dt.Time.Hour, dt.Time.Minute, dt.Time.Second)
+
+            return Result(
+                solarJd: solarJd,
+                dateText: dateText,
+                positions: solarPositions,
+                solarFullChart: solarFullChart,
+                radixSunLongitude: radixSunLong,
+                solarSunLongitude: solarSunLong,
+                returnAyanamsha: ayanamsha
+            )
         }
-        let radixSunLong = seWrapper.calculateFactorPosition(
-            julianDay: birthJd, factor: SE_SUN, flags: flags, ayanamsha: ayanamsha)?.mainPos ?? 0.0
-
-        if useParallax {
-            seWrapper.setTopocentric(geoLon: geoLong, geoLat: geoLat, height: 0.0)
-        }
-
-        let estimatedJd = birthJd + Double(age) * TROPICAL_YEAR_IN_DAYS
-        let solarJd = findSolarReturnJd(
-            estimated: estimatedJd,
-            targetLongitude: radixSunLong,
-            flags: flags,
-            ayanamsha: ayanamsha,
-            seWrapper: seWrapper
-        )
-
-        let solarSunLong = seWrapper.calculateFactorPosition(
-            julianDay: solarJd, factor: SE_SUN, flags: flags, ayanamsha: ayanamsha)?.mainPos ?? 0.0
-
-        let (solarPositions, solarFullChart) = calculatePositions(
-            jd: solarJd,
-            geoLong: geoLong,
-            geoLat: geoLat,
-            factors: factors,
-            calculationConfig: calculationConfig,
-            seWrapper: seWrapper
-        )
-
-        let dt = seWrapper.dateFromJulianDay(solarJd)
-        let dateText = String(format: "%04d/%02d/%02d %02d:%02d:%02d UT",
-                              dt.Date.Year, dt.Date.Month, dt.Date.Day,
-                              dt.Time.Hour, dt.Time.Minute, dt.Time.Second)
-
-        return Result(
-            solarJd: solarJd,
-            dateText: dateText,
-            positions: solarPositions,
-            solarFullChart: solarFullChart,
-            radixSunLongitude: radixSunLong,
-            solarSunLongitude: solarSunLong,
-            returnAyanamsha: ayanamsha
-        )
     }
 
     // MARK: - Binary search

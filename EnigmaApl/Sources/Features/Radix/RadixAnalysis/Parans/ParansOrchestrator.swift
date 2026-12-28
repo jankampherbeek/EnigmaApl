@@ -49,11 +49,7 @@ public nonisolated struct ParansOrchestrator {
         // Search for transits starting half a day before birth to capture the birth-day event.
         let searchFrom = jdUt - 0.5
 
-        // Prepare wrapper for topocentric calculations when configured.
-        if calculationConfig.observerPosition == .topoCentric {
-            seWrapper.setTopocentric(geoLon: geoLon, geoLat: geoLat, height: height)
-        }
-
+        let topocentric = calculationConfig.observerPosition == .topoCentric
         let activeFactors = activeFactorsFromChart(chart: chart, factorConfig: factorConfig)
         let activeStars   = activeStarsFromConfig(fixStarConfig: fixStarConfig)
 
@@ -61,7 +57,7 @@ public nonisolated struct ParansOrchestrator {
         let factorTimes: [ParanTimesForBody] = activeFactors.map { factor in
             paranTimes(body: .factor(factor), ipl: factor.seId(lunarNodeType: calculationConfig.lunarNodeType), starName: "",
                        searchFrom: searchFrom, geoLon: geoLon, geoLat: geoLat,
-                       height: height, seWrapper: seWrapper)
+                       height: height, topocentric: topocentric, seWrapper: seWrapper)
         }
 
         // Calculate transit times for fixed stars using FixStarsOrchestrator for position check,
@@ -70,7 +66,7 @@ public nonisolated struct ParansOrchestrator {
             let seName = "," + star.astronomicalName
             return paranTimes(body: .star(star), ipl: 0, starName: seName,
                               searchFrom: searchFrom, geoLon: geoLon, geoLat: geoLat,
-                              height: height, seWrapper: seWrapper)
+                              height: height, topocentric: topocentric, seWrapper: seWrapper)
         }
 
         let allTimes = factorTimes + starTimes
@@ -113,7 +109,8 @@ public nonisolated struct ParansOrchestrator {
         }
     }
 
-    /// Calculates all four paran transit times for one body.
+    /// Calculates all four paran transit times for one body. The lock is held per event, so that other
+    /// calculations can run in between.
     private static func paranTimes(
         body: ParanBody,
         ipl: Int,
@@ -122,12 +119,16 @@ public nonisolated struct ParansOrchestrator {
         geoLon: Double,
         geoLat: Double,
         height: Double,
+        topocentric: Bool,
         seWrapper: SEWrapper
     ) -> ParanTimesForBody {
         func calc(_ type: ParanType) -> Double? {
-            seWrapper.calculateParanTimes(jdUt: searchFrom, ipl: ipl, starName: starName,
-                                          rsmi: type.rsmi, geoLon: geoLon,
-                                          geoLat: geoLat, height: height)
+            SEWrapper.locked {
+                if topocentric { seWrapper.setTopocentric(geoLon: geoLon, geoLat: geoLat, height: height) }
+                return seWrapper.calculateParanTimes(jdUt: searchFrom, ipl: ipl, starName: starName,
+                                                     rsmi: type.rsmi, geoLon: geoLon,
+                                                     geoLat: geoLat, height: height)
+            }
         }
         return ParanTimesForBody(
             body: body,

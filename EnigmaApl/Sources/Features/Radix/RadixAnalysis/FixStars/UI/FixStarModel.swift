@@ -36,15 +36,16 @@ final class FixStarModel: ObservableObject {
         uniqueKeysWithValues: StarDefinitions.allCases.map { ($0.astronomicalName, $0) }
     )
 
-    func calculate(chart: FullChart?, config: UserConfiguration, orbOverride: Double) {
+    func calculate(namedChart: NamedChart?, config: UserConfiguration, orbOverride: Double) {
         errorMessage = nil
         positionEntries = []
         matches = []
 
-        guard let chart else {
+        guard let namedChart else {
             errorMessage = "No chart selected."
             return
         }
+        let chart = namedChart.chart
 
         let selectedStarSettings = config.fixStarConfig.fixStarSettings.filter { $0.isUsed }
         guard !selectedStarSettings.isEmpty else {
@@ -59,6 +60,9 @@ final class FixStarModel: ObservableObject {
             jdUt: chart.JulianDay,
             obsPos: calcConfig.observerPosition,
             ayanamsha: calcConfig.ayanamsha,
+            geoLon: namedChart.baseRequest.Longitude,
+            geoLat: namedChart.baseRequest.Latitude,
+            height: namedChart.baseRequest.Height,
             seWrapper: seWrapper
         )
 

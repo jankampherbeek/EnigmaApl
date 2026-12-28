@@ -56,7 +56,7 @@ struct FixStarInputScreen: View {
                 Button(t(FixStarKeys.calculate)) {
                     guard let config = activeConfig else { return }
                     fixStarModel.calculate(
-                        chart: chartSession.selected?.chart,
+                        namedChart: chartSession.selected,
                         config: config,
                         orbOverride: orb
                     )
@@ -100,7 +100,7 @@ struct FixStarInputScreen: View {
     private func autoCalculate() {
         guard canCalculate, let config = activeConfig else { return }
         fixStarModel.calculate(
-            chart: chartSession.selected?.chart,
+            namedChart: chartSession.selected,
             config: config,
             orbOverride: orb
         )

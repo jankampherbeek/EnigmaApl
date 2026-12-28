@@ -91,16 +91,19 @@ final class ChartSession: ObservableObject {
         guard let named = selected else { return nil }
         let hsInt = Int(houseSystem.seId.asciiValue ?? 75)
         let ayanamsha = named.baseRequest.calculationConfig.ayanamsha
-        if ayanamsha != .tropical {
-            seWrapper.setAyanamsha(idAyanamsha: ayanamsha.seId)
+        let houses = SEWrapper.locked {
+            if ayanamsha != .tropical {
+                seWrapper.setAyanamsha(idAyanamsha: ayanamsha.seId)
+            }
+            return try? seWrapper.calculateHouses(
+                julianDay:   named.chart.JulianDay,
+                latitude:    named.baseRequest.Latitude,
+                longitude:   named.baseRequest.Longitude,
+                houseSystem: hsInt,
+                sidereal:    ayanamsha != .tropical
+            )
         }
-        guard let (raw, _) = try? seWrapper.calculateHouses(
-            julianDay:   named.chart.JulianDay,
-            latitude:    named.baseRequest.Latitude,
-            longitude:   named.baseRequest.Longitude,
-            houseSystem: hsInt,
-            sidereal:    ayanamsha != .tropical
-        ), raw.count >= 13 else { return nil }
+        guard let (raw, _) = houses, raw.count >= 13 else { return nil }
         return Array(raw[1...12])
     }
 

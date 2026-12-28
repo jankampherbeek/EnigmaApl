@@ -27,6 +27,14 @@ struct SiderealAndPeriodTests {
         ), seWrapper: seWrapper)
     }
 
+    /// Other tests run at the same time and can change the ayanamsha, so set and read it while holding the lock.
+    private func lahiriOffset() -> Double {
+        SEWrapper.locked {
+            seWrapper.setAyanamsha(idAyanamsha: Ayanamshas.lahiri.seId)
+            return seWrapper.getAyanamshaOffset(jdUt: jd)
+        }
+    }
+
     private func difference(_ a: Double, _ b: Double) -> Double {
         RangeUtil.valueToRange(a - b, lowerLimit: -180.0, upperLimit: 180.0)
     }
@@ -36,8 +44,7 @@ struct SiderealAndPeriodTests {
     func siderealChartSubtractsTheAyanamshaOnceFromLongitudeOnly(projection: ProjectionTypes, observer: ObserverPositions) throws {
         let tropical = chart(jd, projection: projection, observer: observer)
         let sidereal = chart(jd, ayanamsha: .lahiri, projection: projection, observer: observer)
-        seWrapper.setAyanamsha(idAyanamsha: Ayanamshas.lahiri.seId)
-        let offset = seWrapper.getAyanamshaOffset(jdUt: jd)
+        let offset = lahiriOffset()
         #expect(Set(sidereal.Coordinates.keys) == Set(tropical.Coordinates.keys))
         for (factor, t) in tropical.Coordinates {
             let s = try #require(sidereal.Coordinates[factor])
@@ -127,8 +134,7 @@ struct SiderealAndPeriodTests {
         }
         for factor in [Factors.sun, .mars, .persephoneRam] {
             let shift = difference(try position(factor, .tropical), try position(factor, .lahiri))
-            seWrapper.setAyanamsha(idAyanamsha: Ayanamshas.lahiri.seId)
-            #expect(abs(shift - seWrapper.getAyanamshaOffset(jdUt: jd)) < 0.01, "\(factor)")
+            #expect(abs(shift - lahiriOffset()) < 0.01, "\(factor)")
         }
     }
 

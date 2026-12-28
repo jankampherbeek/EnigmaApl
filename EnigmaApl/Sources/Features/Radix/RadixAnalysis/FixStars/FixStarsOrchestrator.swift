@@ -14,10 +14,25 @@ public nonisolated struct FixStarsOrchestrator {
     ///   - jdUt: Julian day in Universal Time
     ///   - obsPos: observer position (geocentric, topocentric, heliocentric)
     ///   - ayanamsha: ayanamsha for sidereal calculations; use .tropical for tropical
-    ///   - seWrapper: SEWrapper instance; caller must have called setTopocentric() beforehand if obsPos is .topoCentric
+    ///   - geoLon: geographic longitude of the chart, only used if obsPos is .topoCentric
+    ///   - geoLat: geographic latitude of the chart, only used if obsPos is .topoCentric
+    ///   - height: height above sea level in meters, only used if obsPos is .topoCentric
+    ///   - seWrapper: SEWrapper instance
     /// - Returns: populated FixStarResult, or nil if the SE calculation fails
-    public static func getFixStar(starName: String, jdUt: Double, obsPos: ObserverPositions, ayanamsha: Ayanamshas, seWrapper: SEWrapper) -> FixStarResult? {
+    public static func getFixStar(starName: String, jdUt: Double, obsPos: ObserverPositions, ayanamsha: Ayanamshas, geoLon: Double, geoLat: Double, height: Double, seWrapper: SEWrapper) -> FixStarResult? {
+        // Hold the lock for the whole star: the ayanamsha and the topocentric position are global in the SE.
+        SEWrapper.locked {
+            calculateFixStar(starName: starName, jdUt: jdUt, obsPos: obsPos, ayanamsha: ayanamsha,
+                             geoLon: geoLon, geoLat: geoLat, height: height, seWrapper: seWrapper)
+        }
+    }
+
+    /// The calculation for `getFixStar`; the caller must hold the Swiss Ephemeris lock.
+    private static func calculateFixStar(starName: String, jdUt: Double, obsPos: ObserverPositions, ayanamsha: Ayanamshas, geoLon: Double, geoLat: Double, height: Double, seWrapper: SEWrapper) -> FixStarResult? {
         prepareWrapper(seWrapper: seWrapper, ayanamsha: ayanamsha)
+        if obsPos == .topoCentric {
+            seWrapper.setTopocentric(geoLon: geoLon, geoLat: geoLat, height: height)
+        }
 
         let eclFlags = buildFlags(obsPos: obsPos, ayanamsha: ayanamsha, equatorial: false)
         let eqFlags  = buildFlags(obsPos: obsPos, ayanamsha: ayanamsha, equatorial: true)
@@ -44,17 +59,19 @@ public nonisolated struct FixStarsOrchestrator {
 
     /// Calculate positions and magnitudes for a specific set of fixed stars.
     /// Stars for which the SE calculation fails are silently omitted from the result.
-    public static func getFixStarSet(starNames: [String], jdUt: Double, obsPos: ObserverPositions, ayanamsha: Ayanamshas, seWrapper: SEWrapper) -> [FixStarResult] {
+    public static func getFixStarSet(starNames: [String], jdUt: Double, obsPos: ObserverPositions, ayanamsha: Ayanamshas, geoLon: Double, geoLat: Double, height: Double, seWrapper: SEWrapper) -> [FixStarResult] {
         return starNames.compactMap {
-            getFixStar(starName: $0, jdUt: jdUt, obsPos: obsPos, ayanamsha: ayanamsha, seWrapper: seWrapper)
+            getFixStar(starName: $0, jdUt: jdUt, obsPos: obsPos, ayanamsha: ayanamsha,
+                       geoLon: geoLon, geoLat: geoLat, height: height, seWrapper: seWrapper)
         }
     }
 
     /// Calculate positions and magnitudes for all fixed stars listed in sefstars.txt.
     /// Stars for which the SE calculation fails are silently omitted from the result.
-    public static func getAllFixStars(jdUt: Double, obsPos: ObserverPositions, ayanamsha: Ayanamshas, seWrapper: SEWrapper) -> [FixStarResult] {
+    public static func getAllFixStars(jdUt: Double, obsPos: ObserverPositions, ayanamsha: Ayanamshas, geoLon: Double, geoLat: Double, height: Double, seWrapper: SEWrapper) -> [FixStarResult] {
         let names = readStarNamesFromFile()
-        return getFixStarSet(starNames: names, jdUt: jdUt, obsPos: obsPos, ayanamsha: ayanamsha, seWrapper: seWrapper)
+        return getFixStarSet(starNames: names, jdUt: jdUt, obsPos: obsPos, ayanamsha: ayanamsha,
+                             geoLon: geoLon, geoLat: geoLat, height: height, seWrapper: seWrapper)
     }
 
     public static func getSelection(selection: FixStarSelections) -> [StarDefinitions] {
