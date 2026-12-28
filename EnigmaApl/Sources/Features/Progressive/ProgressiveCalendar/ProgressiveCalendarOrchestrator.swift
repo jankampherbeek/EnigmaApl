@@ -46,7 +46,24 @@ nonisolated struct ProgressiveCalendarOrchestrator {
     /// Swiss Ephemeris flag for sidereal longitudes, 0 for the tropical zodiac.
     private let siderealFlag: Int
 
+    /// Positions of factors that have their own calculation instead of the Swiss Ephemeris.
+    private let formulaPositions: FormulaFactorPositions
+    private let formulaCache: FormulaCache
+
     private static let SEFLG_SIDEREAL = 64 * 1024
+
+    /// Points without a motion of their own: they can only be selected as radix factor.
+    private static func isRadixPoint(_ factor: Factors) -> Bool {
+        [.Mundane, .Lots, .ZodiacFixed].contains(factor.calculationType)
+    }
+
+    /// The factors that can be selected as radix factor, in the standard order: all moving factors, the angles,
+    /// Pars Fortunae and, in the tropical zodiac, zero Aries.
+    static func selectableRadixFactors(for ayanamsha: Ayanamshas) -> [Factors] {
+        Factors.selectableCases.filter {
+            (FormulaFactorPositions.selectableFactors.contains($0) || isRadixPoint($0)) && $0.isMeaningful(in: ayanamsha)
+        }
+    }
 
     /// Secondary Ascendant and MC are used as extra progressive factors when a cusp method is selected.
     static let secondaryAngles: [Factors] = [.ascendant, .mc]
@@ -60,6 +77,8 @@ nonisolated struct ProgressiveCalendarOrchestrator {
         self.radixRequest = radixRequest
         self.ayanamsha = radixRequest?.calculationConfig.ayanamsha ?? .tropical
         self.siderealFlag = ayanamsha == .tropical ? 0 : Self.SEFLG_SIDEREAL
+        self.formulaPositions = FormulaFactorPositions(seWrapper: seWrapper, lunarNodeType: lunarNodeType, ayanamsha: ayanamsha)
+        self.formulaCache = FormulaCache(formulaPositions)
     }
 
     // MARK: - Public API
@@ -137,11 +156,12 @@ nonisolated struct ProgressiveCalendarOrchestrator {
                                            cuspMethod: selection.cuspMethod)
             // Factors plus secondary angles: only for longitude/declination comparisons.
             let positionFactors = selection.factors + provider.angleFactors.filter { !selection.factors.contains($0) }
-            let declinationFactors = selection.factors.filter(Self.hasDeclination)
-            let parallelFactors = positionFactors.filter(Self.hasDeclination)
+            let declinationFactors = selection.factors.filter(FormulaFactorPositions.hasDeclination)
+            let parallelFactors = positionFactors.filter(FormulaFactorPositions.hasDeclination)
 
             if toggles.retrogradeDirectStations, provider.supportsSpeed {
-                events += findStations(technique: selection.technique, factors: selection.factors,
+                events += findStations(technique: selection.technique,
+                                        factors: selection.factors.filter(FormulaFactorPositions.hasStations),
                                         startJD: startJD, endJD: endJD, stepSize: step, provider: provider)
             }
             if toggles.declinationExtremes, provider.supportsDeclination {
@@ -539,6 +559,8 @@ nonisolated struct ProgressiveCalendarOrchestrator {
                 let f1 = factors[i], f2 = factors[j]
                 // Secondary Ascendant and MC are not compared with each other.
                 if Self.secondaryAngles.contains(f1) && Self.secondaryAngles.contains(f2) { continue }
+                // Pairs with a fixed distance, e.g. both lunar nodes.
+                if ImplicitAspects.isImplicit(f1, f2) { continue }
                 for aspect in aspects {
                     let deviation: (Double) -> Double = { jd in
                         Self.signedAspectDeviation(provider.longitude(f1, jd), provider.longitude(f2, jd), aspectAngle: aspect.angle)
@@ -565,6 +587,8 @@ nonisolated struct ProgressiveCalendarOrchestrator {
                 let f1 = factors[i], f2 = factors[j]
                 // Secondary Ascendant and MC are not compared with each other.
                 if Self.secondaryAngles.contains(f1) && Self.secondaryAngles.contains(f2) { continue }
+                // Pairs with a fixed distance, e.g. both lunar nodes.
+                if ImplicitAspects.isImplicit(f1, f2) { continue }
                 let deviation: (Double) -> Double = { jd in
                     abs(provider.declination(f1, jd)) - abs(provider.declination(f2, jd))
                 }
@@ -683,15 +707,37 @@ nonisolated struct ProgressiveCalendarOrchestrator {
 
     // MARK: - Radix lookups
 
+    /// Coordinates of the radix, completed with the selected factors that are not used in the configuration and
+    /// therefore not part of the radix chart.
+    private func radixCoordinates(for factors: [Factors]) -> [Factors: FullFactorPosition] {
+        let missing = factors.filter { radixChart.Coordinates[$0] == nil }
+        guard !missing.isEmpty, let radixRequest else { return radixChart.Coordinates }
+        let request = CalcRequest(
+            JulianDay: radixRequest.JulianDay,
+            FactorsToUse: Factors.inStandardOrder([.sun, .moon] + missing),   // Pars Fortunae needs the Sun and the Moon
+            HouseSystem: radixRequest.HouseSystem,
+            Latitude: radixRequest.Latitude,
+            Longitude: radixRequest.Longitude,
+            Height: radixRequest.Height,
+            calculationConfig: radixRequest.calculationConfig
+        )
+        let calculated = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper).Coordinates
+            .filter { missing.contains($0.key) }
+        return radixChart.Coordinates.merging(calculated) { existing, _ in existing }
+    }
+
     private func radixLongitudes(for factors: [Factors]) -> [(Factors, Double)] {
-        factors.compactMap { factor in
-            radixChart.Coordinates[factor]?.ecliptical.first.map { (factor, $0.mainPos) }
+        let coordinates = radixCoordinates(for: factors)
+        return factors.compactMap { factor in
+            coordinates[factor]?.ecliptical.first.map { (factor, $0.mainPos) }
         }
     }
 
     private func radixDeclinations(for factors: [Factors]) -> [(Factors, Double)] {
-        factors.filter(Self.hasDeclination).compactMap { factor in
-            radixChart.Coordinates[factor]?.equatorial.first.map { (factor, $0.deviation) }
+        let coordinates = radixCoordinates(for: factors)
+        // A parallel with zero Aries is meaningless: moments with declination zero are separate events.
+        return factors.filter { FormulaFactorPositions.hasDeclination($0) && $0 != .zeroAries }.compactMap { factor in
+            coordinates[factor]?.equatorial.first.map { (factor, $0.deviation) }
         }
     }
 
@@ -723,42 +769,58 @@ nonisolated struct ProgressiveCalendarOrchestrator {
 
     // MARK: - Low-level ephemeris helpers
 
-    /// The apogee according to Duval is a formula for the longitude only: its latitude and declination are
-    /// unknown, so it does not take part in parallels and declination events.
-    private static func hasDeclination(_ factor: Factors) -> Bool { factor != .apogeeDuval }
+    /// Memoizes positions of factors with their own calculation: these are slower than the ephemeris, and the scans
+    /// for different radix factors and aspects evaluate the same grid of moments many times.
+    private final class FormulaCache {
+        private struct Key: Hashable {
+            let factor: Factors
+            let jd: Double
+        }
+        private let positions: FormulaFactorPositions
+        private var longitudes: [Key: Double] = [:]
+        private var declinations: [Key: Double] = [:]
 
-    /// Tropical longitude of the apogee according to Duval, which is not supported by the SE.
-    private func duvalLongitude(_ jd: Double) -> Double {
-        ApogeeDuvalCalc().calcApogeeDuval(julianDay: jd, seWrapper: seWrapper,
-                                          calculationConfig: CalculationConfig(observerPosition: .geoCentric))
+        init(_ positions: FormulaFactorPositions) { self.positions = positions }
+
+        func longitude(_ factor: Factors, _ jd: Double) -> Double {
+            let key = Key(factor: factor, jd: jd)
+            if let cached = longitudes[key] { return cached }
+            let value = positions.longitude(factor, jd)
+            longitudes[key] = value
+            return value
+        }
+
+        func declination(_ factor: Factors, _ jd: Double) -> Double {
+            let key = Key(factor: factor, jd: jd)
+            if let cached = declinations[key] { return cached }
+            let value = positions.declination(factor, jd)
+            declinations[key] = value
+            return value
+        }
     }
 
     /// Longitude in the zodiac of the radix (tropical or sidereal).
     private func calcLongitude(_ factor: Factors, _ jd: Double) -> Double {
-        if factor == .apogeeDuval {
-            return RangeUtil.valueToRange(duvalLongitude(jd) - seWrapper.siderealOffset(julianDay: jd, ayanamsha: ayanamsha),
-                                          lowerLimit: 0.0, upperLimit: 360.0)
-        }
+        if FormulaFactorPositions.applies(to: factor) { return formulaCache.longitude(factor, jd) }
         return seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
-                                          flags: 2 + siderealFlag)?.mainPos ?? 0.0
+                                                 flags: 2 + siderealFlag)?.mainPos ?? 0.0
     }
 
     /// Speed in longitude, always tropical: the moment of a station does not depend on the zodiac.
     private func calcLongitudeSpeed(_ factor: Factors, _ jd: Double) -> Double {
-        if factor == .apogeeDuval {
-            return ApogeeDuvalCalc().calcSpeed(julianDay: jd, seWrapper: seWrapper,
-                                               calculationConfig: CalculationConfig(observerPosition: .geoCentric))
-        }
+        if FormulaFactorPositions.applies(to: factor) { return formulaPositions.longitudeSpeed(factor, jd) }
         return seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
-                                          flags: 2 + 256)?.mainPosSpeed ?? 0.0
+                                                 flags: 2 + 256)?.mainPosSpeed ?? 0.0
     }
 
     private func calcDeclination(_ factor: Factors, _ jd: Double) -> Double {
-        seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2 + 2048)?.deviation ?? 0.0
+        if FormulaFactorPositions.applies(to: factor) { return formulaCache.declination(factor, jd) }
+        return seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2 + 2048)?.deviation ?? 0.0
     }
 
     private func calcDeclinationSpeed(_ factor: Factors, _ jd: Double) -> Double {
-        seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2 + 256 + 2048)?.deviationSpeed ?? 0.0
+        if FormulaFactorPositions.applies(to: factor) { return formulaPositions.declinationSpeed(factor, jd) }
+        return seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2 + 256 + 2048)?.deviationSpeed ?? 0.0
     }
 
     private func obliquity(at jd: Double) -> Double {

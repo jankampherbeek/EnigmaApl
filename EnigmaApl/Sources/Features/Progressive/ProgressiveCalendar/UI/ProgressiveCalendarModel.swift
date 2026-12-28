@@ -59,8 +59,12 @@ final class ProgressiveCalendarModel: ObservableObject {
 
     var hasResults: Bool { !events.isEmpty || !episodes.isEmpty }
 
-    /// Selectable factors for all four factor pickers (transit/secondary/symbolic/radix).
+    /// Selectable factors for the pickers of the progressive factors (transit/secondary/symbolic).
     static let selectableFactors: [Factors] = PreNatalOrchestrator.selectableFactors
+    /// Selectable radix factors: also the angles, Pars Fortunae and, in the tropical zodiac, zero Aries.
+    static func selectableRadixFactors(for ayanamsha: Ayanamshas) -> [Factors] {
+        ProgressiveCalendarOrchestrator.selectableRadixFactors(for: ayanamsha)
+    }
 
     init(config: ProgressiveCalendarConfig = ProgressiveCalendarConfig()) {
         useTransits = config.useTransits

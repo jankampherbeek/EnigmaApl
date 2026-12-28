@@ -11,8 +11,9 @@ import Foundation
 @Suite(.tags(.integration))
 struct SkippedFactorsTests {
 
-    private func calculate(_ factors: [Factors], observer: ObserverPositions) -> FullChart {
-        let config = CalculationConfig(houseSystem: .placidus, ayanamsha: .tropical, observerPosition: observer)
+    private func calculate(_ factors: [Factors], observer: ObserverPositions,
+                           ayanamsha: Ayanamshas = .tropical) -> FullChart {
+        let config = CalculationConfig(houseSystem: .placidus, ayanamsha: ayanamsha, observerPosition: observer)
         let request = CalcRequest(
             JulianDay: 2461041.5,
             FactorsToUse: factors,
@@ -31,6 +32,16 @@ struct SkippedFactorsTests {
         #expect(chart.omittedFactors.isEmpty)
         #expect(chart.Coordinates[.sun] == nil)
         #expect(chart.Coordinates[.earth] != nil)
+    }
+
+    @Test(arguments: [ObserverPositions.geoCentric, .helioCentric])
+    func zeroAriesIsOnlyPartOfATropicalChart(observer: ObserverPositions) {
+        let tropical = calculate([.mars, .zeroAries], observer: observer)
+        #expect(tropical.Coordinates[.zeroAries]?.ecliptical.first?.mainPos == 0.0)
+        let sidereal = calculate([.mars, .zeroAries], observer: observer, ayanamsha: .lahiri)
+        #expect(Set(sidereal.Coordinates.keys) == [.mars])
+        #expect(sidereal.skippedFactors.isEmpty)
+        #expect(sidereal.omittedFactors.isEmpty)
     }
 
     @Test func geocentricChartReportsNothingAsSkipped() {

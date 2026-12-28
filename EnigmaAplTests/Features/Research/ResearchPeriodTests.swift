@@ -46,6 +46,7 @@ struct ResearchPeriodTests {
     }
 
     /// All selectable factors have the same positions as in a chart; none of them is left at 0 degrees.
+    /// Zero Aries is not available in a sidereal zodiac.
     @Test(arguments: [(Inquiries.factorsInSigns, Ayanamshas.tropical, ProjectionTypes.twoDimensional),
                       (.factorsInSigns, .lahiri, .obliqueLongitude), (.parallels, .lahiri, .twoDimensional)])
     func allFactorsHaveTheSamePositionsAsInAChart(inquiry: Inquiries, ayanamsha: Ayanamshas, projection: ProjectionTypes) async throws {
@@ -64,6 +65,11 @@ struct ResearchPeriodTests {
                 Latitude: 52.0, Longitude: 7.0, Height: 0.0, calculationConfig: CalculationConfig(ayanamsha: ayanamsha)
             ), seWrapper: seWrapper).Coordinates
             for layout in config.factorLayouts {
+                guard layout.factor.isMeaningful(in: ayanamsha) else {
+                    #expect(chart[layout.factor] == nil)
+                    #expect(readDouble(from: data, at: layout.byteOffset) == nil, "\(layout.factor)")
+                    continue
+                }
                 let position = try #require(chart[layout.factor])
                 let expected = config.useEcliptical ? position.ecliptical[0] : position.equatorial[0]
                 let main = readDouble(from: data, at: layout.byteOffset)

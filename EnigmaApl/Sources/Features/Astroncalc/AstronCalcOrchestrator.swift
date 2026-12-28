@@ -50,7 +50,10 @@ public nonisolated struct AstronCalcOrchestrator {
         }
 
         // Factors without ephemeris data for this date are left out of the chart and reported as omitted
-        let applicableFactors = request.FactorsToUse.filter { !notApplicable.contains($0) }
+        // Zero Aries is silently left out of a sidereal chart
+        let applicableFactors = request.FactorsToUse.filter {
+            !notApplicable.contains($0) && $0.isMeaningful(in: request.calculationConfig.ayanamsha)
+        }
 
         // Group factors by calculation type
         let factorsByType = Dictionary(grouping: applicableFactors.filter { $0.isCalculable(at: julianDay) }) { $0.calculationType }
@@ -321,7 +324,7 @@ public nonisolated struct AstronCalcOrchestrator {
             return (julianDay, 0.0)
         }
 
-        guard factor.isCalculable(at: julianDay) else {
+        guard factor.isCalculable(at: julianDay), factor.isMeaningful(in: request.calculationConfig.ayanamsha) else {
             return (julianDay, 0.0)
         }
 

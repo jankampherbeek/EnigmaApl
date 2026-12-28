@@ -224,6 +224,9 @@ public nonisolated enum Factors: Int, CaseIterable, Codable, Sendable {
     /// `true` if the position of this factor can be calculated for the given Julian Day.
     func isCalculable(at julianDay: Double) -> Bool { calculablePeriod?.contains(julianDay) ?? true }
 
+    /// `false` for zero Aries in a sidereal zodiac: that point only has a meaning in the tropical zodiac.
+    func isMeaningful(in ayanamsha: Ayanamshas) -> Bool { self != .zeroAries || ayanamsha == .tropical }
+
     var localizedName: String { FactorKeys.key(for: self) }
 
     /// Factors that are internal to a specific Progressive feature (LogTimeScale, AgePoint)

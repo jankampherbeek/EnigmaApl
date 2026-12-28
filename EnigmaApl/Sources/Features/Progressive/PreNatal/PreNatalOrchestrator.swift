@@ -48,14 +48,7 @@ nonisolated struct PreNatalOrchestrator: Sendable {
         .conjunction
     ]
 
-    static let selectableFactors: [Factors] = [
-        .sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn, .uranus, .neptune, .pluto,
-        .northNode, .chiron, .pholus, .ceres, .pallas, .juno, .vesta,
-        .apogeeMean, .apogeeKoch, .apogeeDuval,
-        .cupidoUra, .hadesUra, .zeusUra, .kronosUra, .apollonUra, .admetosUra, .vulcanusUra, .poseidonUra,
-        .isis, .eris, .nessus, .huya, .varuna, .ixion, .quaoar, .haumea, .orcus, .makemake, .sedna,
-        .hygieia, .astraea
-    ]
+    static let selectableFactors: [Factors] = FormulaFactorPositions.selectableFactors
 
     func calculate(
         natalJD: Double,
@@ -187,7 +180,7 @@ nonisolated struct PreNatalOrchestrator: Sendable {
     private func findRetroDirectMoments(factors: [Factors], startJD: Double, endJD: Double,
                                          conceptionJD: Double, natalJD: Double, se: SEWrapper) -> [PreNatalMoment] {
         factors
-            .filter { $0 != .sun && $0 != .moon }
+            .filter { $0 != .sun && $0 != .moon && FormulaFactorPositions.hasStations($0) }
             .flatMap {
                 findRetroDirectFor(factor: $0, startJD: startJD, endJD: endJD,
                                    conceptionJD: conceptionJD, natalJD: natalJD, se: se)
@@ -303,19 +296,17 @@ nonisolated struct PreNatalOrchestrator: Sendable {
 
     // MARK: - Low-level helpers
 
-    /// Tropical longitude. The apogee according to Duval is not supported by the SE and uses its own formula.
+    /// Tropical longitude.
     private func calcLon(_ factor: Factors, _ jd: Double, _ se: SEWrapper) -> Double {
-        if factor == .apogeeDuval {
-            return ApogeeDuvalCalc().calcApogeeDuval(julianDay: jd, seWrapper: se,
-                                                     calculationConfig: CalculationConfig(observerPosition: .geoCentric))
+        if FormulaFactorPositions.applies(to: factor) {
+            return FormulaFactorPositions(seWrapper: se, lunarNodeType: lunarNodeType).longitude(factor, jd)
         }
         return se.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2)?.mainPos ?? 0
     }
 
     private func calcSpeed(_ factor: Factors, _ jd: Double, _ se: SEWrapper) -> Double {
-        if factor == .apogeeDuval {
-            return ApogeeDuvalCalc().calcSpeed(julianDay: jd, seWrapper: se,
-                                               calculationConfig: CalculationConfig(observerPosition: .geoCentric))
+        if FormulaFactorPositions.applies(to: factor) {
+            return FormulaFactorPositions(seWrapper: se, lunarNodeType: lunarNodeType).longitudeSpeed(factor, jd)
         }
         return se.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2 + 256)?.mainPosSpeed ?? 0
     }

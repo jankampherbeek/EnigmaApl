@@ -13,11 +13,13 @@ struct AltZodiacStartInputView: View {
     @State private var showHelp = false
 
     /// Factors selectable as the alternative zodiac's starting point: every factor the
-    /// user has enabled ("isUsed") in the active configuration.
+    /// user has enabled ("isUsed") in the active configuration, without zero Aries in a sidereal zodiac.
     private var selectableFactors: [Factors] {
         guard let config = activeConfigs.first else { return [] }
         let usedFactors = Set(config.factorConfig.factorSettings.filter { $0.isUsed }.map { $0.factor })
-        return Factors.selectableCases.filter { usedFactors.contains($0) }
+        return Factors.selectableCases.filter {
+            usedFactors.contains($0) && $0.isMeaningful(in: config.calculationConfig.ayanamsha)
+        }
     }
 
     var body: some View {

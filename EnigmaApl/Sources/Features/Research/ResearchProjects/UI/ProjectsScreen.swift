@@ -696,7 +696,8 @@ struct ResearchProjectConfigScreen: View {
 
     /// OOB requires a factor that can have latitude; all other inquiries accept every factor.
     private func isSelectable(_ factor: Factors) -> Bool {
-        draft.inquiry != .oob || factor.canHaveLatitude
+        (draft.inquiry != .oob || factor.canHaveLatitude)
+            && factor.isMeaningful(in: activeConfig?.calculationConfig.ayanamsha ?? .tropical)
     }
 
     private func toggleBinding(for factor: Factors) -> Binding<Bool> {

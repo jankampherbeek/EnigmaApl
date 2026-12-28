@@ -9,20 +9,6 @@ import Foundation
 /// Calculate corrected apogee using Duval's formula
 public nonisolated struct ApogeeDuvalCalc {
     
-    /// Half of the interval, in days, for the numerical speed.
-    private static let speedInterval = 0.05
-
-    /// Speed in longitude, in degrees per day, of the corrected apogee, derived from the positions just before and after.
-    /// - Parameters:
-    ///   - julianDay: Julian day for UT
-    ///   - seWrapper: SEWrapper instance for calculations
-    ///   - calculationConfig: Active calculation configuration
-    public func calcSpeed(julianDay: Double, seWrapper: SEWrapper, calculationConfig: CalculationConfig) -> Double {
-        let before = calcApogeeDuval(julianDay: julianDay - Self.speedInterval, seWrapper: seWrapper, calculationConfig: calculationConfig)
-        let after = calcApogeeDuval(julianDay: julianDay + Self.speedInterval, seWrapper: seWrapper, calculationConfig: calculationConfig)
-        return RangeUtil.valueToRange(after - before, lowerLimit: -180.0, upperLimit: 180.0) / (2.0 * Self.speedInterval)
-    }
-
     /// Calculate corrected apogee using Duval's formula
     /// - Parameters:
     ///   - julianDay: Julian day for UT

@@ -197,7 +197,7 @@ struct ProgressiveCalendarInputScreen: View {
         HStack(spacing: 8) {
             Button(t(ProgressiveCalendarKeys.radixFactorsButton)) { factorSheet = .radix }
                 .buttonStyle(.bordered)
-            Text(factorGlyphs(model.radixFactors))
+            Text(factorGlyphs(model.radixFactors.filter { $0.isMeaningful(in: ayanamsha) }))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .lineLimit(2)
         }
@@ -316,13 +316,15 @@ struct ProgressiveCalendarInputScreen: View {
         case .radix:
             ProgressiveCalendarFactorSelectionSheet(
                 title: t(ProgressiveCalendarKeys.radixFactorsButton),
-                selectableFactors: ProgressiveCalendarModel.selectableFactors,
+                selectableFactors: ProgressiveCalendarModel.selectableRadixFactors(for: ayanamsha),
                 currentSelection: model.radixFactors
             ) { model.radixFactors = $0 }
         }
     }
 
     // MARK: - Helpers
+
+    private var ayanamsha: Ayanamshas { activeConfigs.first?.calculationConfig.ayanamsha ?? .tropical }
 
     private func factorGlyphs(_ factors: [Factors]) -> String {
         factors.map { GlyphSelector.getGlyphForFactor($0) }.joined()
