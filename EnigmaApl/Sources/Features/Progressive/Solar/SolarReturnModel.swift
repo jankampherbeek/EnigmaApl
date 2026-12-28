@@ -21,7 +21,8 @@ final class SolarReturnModel: ObservableObject {
 
     // Input parameters retained for display in results
     private(set) var age: Int = 0
-    private(set) var useSidereal: Bool = false
+    /// Zodiac of the Sun for the moment of the return; `.tropical` for a tropical return.
+    private(set) var returnAyanamsha: Ayanamshas = .tropical
     private(set) var useParallax: Bool = false
     private(set) var geoLong: Double = 0.0
     private(set) var geoLat: Double = 0.0
@@ -31,7 +32,7 @@ final class SolarReturnModel: ObservableObject {
     /// Runs the solar return calculation.
     /// - Parameters:
     ///   - age: Age in whole years.
-    ///   - useSidereal: True for sidereal return (Fagan ayanamsha).
+    ///   - useSidereal: True for a sidereal return; with a sidereal configuration the return is always sidereal.
     ///   - useParallax: True to search the return with the topocentric Sun (corrected for parallax).
     ///   - birthLong: Longitude of the birth location (negative = West).
     ///   - birthLat: Latitude of the birth location (negative = South).
@@ -56,7 +57,6 @@ final class SolarReturnModel: ObservableObject {
     ) {
         errorMessage = nil
         self.age = age
-        self.useSidereal = useSidereal
         self.useParallax = useParallax
         self.geoLong = geoLong
         self.geoLat = geoLat
@@ -87,6 +87,7 @@ final class SolarReturnModel: ObservableObject {
         solarDateText        = result.dateText
         radixSunLongitude    = result.radixSunLongitude
         solarSunLongitude    = result.solarSunLongitude
+        returnAyanamsha      = result.returnAyanamsha
     }
 
     func clear() {

@@ -17,7 +17,7 @@
 "view.solarreturn.direction.north"          = "Nord";
 "view.solarreturn.direction.south"          = "Sud";
 "view.solarreturn.calculate"                = "Calculer";
-"view.solarreturn.help"                     = "Saisissez l'âge en années entières.\n\nLa méthode et le lieu de la configuration sont remplis par défaut ; vous pouvez les modifier ici pour chaque calcul.\n\nSi vous souhaitez calculer un retour sidéral, vous pouvez l'indiquer. Avec parallaxe, le moment de la révolution solaire est recherché avec le Soleil topocentrique : le Soleil à la naissance vu depuis le lieu de naissance et le Soleil à la révolution vu depuis le lieu de la révolution solaire.\n\nPar défaut, Enigma calcule la révolution solaire pour le lieu de naissance. Si vous souhaitez appliquer une relocalisation, vous pouvez saisir les coordonnées du lieu de séjour. Si la configuration indique 'Relocation au lieu de résidence', les coordonnées du lieu par défaut des Réglages sont déjà remplies.";
+"view.solarreturn.help"                     = "Saisissez l'âge en années entières.\n\nLa méthode et le lieu de la configuration sont remplis par défaut ; vous pouvez les modifier ici pour chaque calcul.\n\nSi vous souhaitez calculer un retour sidéral, vous pouvez l'indiquer. Si vous avez choisi un zodiaque sidéral dans la configuration, la révolution solaire est toujours un retour sidéral, avec l'ayanamsha de la configuration. Avec parallaxe, le moment de la révolution solaire est recherché avec le Soleil topocentrique : le Soleil à la naissance vu depuis le lieu de naissance et le Soleil à la révolution vu depuis le lieu de la révolution solaire.\n\nPar défaut, Enigma calcule la révolution solaire pour le lieu de naissance. Si vous souhaitez appliquer une relocalisation, vous pouvez saisir les coordonnées du lieu de séjour. Si la configuration indique 'Relocation au lieu de résidence', les coordonnées du lieu par défaut des Réglages sont déjà remplies.";
 
 // Résultats
 "view.solarreturn.results.title"            = "Résultats du retour solaire";
@@ -48,7 +48,7 @@
 "view.solarreturn.details.solar.jd"         = "Jour julien";
 "view.solarreturn.details.solar.sun"        = "Position du Soleil";
 "view.solarreturn.details.solar.location"   = "Lieu";
-"view.solarreturn.details.sidereal"         = "Sidéral (Fagan)";
+"view.solarreturn.details.sidereal"         = "Sidéral (%@)";
 "view.solarreturn.details.parallax"         = "Avec parallaxe (Soleil topocentrique)";
 
 // Aide

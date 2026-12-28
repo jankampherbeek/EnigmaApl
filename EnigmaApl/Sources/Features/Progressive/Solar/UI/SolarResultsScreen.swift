@@ -366,8 +366,9 @@ struct SolarResultsScreen: View {
                                value: PositionInDegreesConversion.DoubleToDms(sunLong))
             }
 
-            if solarReturnModel.useSidereal {
-                Text(t(SolarReturnKeys.detailsSidereal))
+            if solarReturnModel.returnAyanamsha != .tropical {
+                Text(String(format: t(SolarReturnKeys.detailsSidereal),
+                            NSLocalizedString(solarReturnModel.returnAyanamsha.rbKey, comment: "")))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

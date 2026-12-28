@@ -178,18 +178,26 @@ public nonisolated class SEWrapper {
         }
     }
 
-    /// Get offset for ayanamsha without using nutation
+    /// Get offset for ayanamsha, including nutation: the SE also applies nutation to sidereal positions and houses.
     /// - Parameters
     ///     - jdUt: Julian day in UT
     /// - Returns
     ///     - offset for ayanamsha
     /// From docu SE:
-    ///     double swe_get_ayanamsa_ut(
-    ///     double tjd_ut);     /* input: Julian day number in UT */
+    ///     int32 swe_get_ayanamsa_ex_ut(
+    ///     double tjd_ut,      /* input: Julian day number in UT */
+    ///     int32 ephe_flag,    /* ephemeris flag; nutation is included unless SEFLG_NONUT is added */
+    ///     double *daya,       /* output: ayanamsha value */
+    ///     char *serr);
     public func getAyanamshaOffset(jdUt: Double) -> Double
     {
-        let result = SEWrapper.locked { swe_get_ayanamsa_ut(jdUt) }
-        return result
+        var offset = 0.0
+        var error = [CChar](repeating: 0, count: 256)
+        let returnCode = SEWrapper.locked { swe_get_ayanamsa_ex_ut(jdUt, 2, &offset, &error) }
+        if returnCode < 0 {
+            Logger.log.error("Error calculating ayanamsha: \(String(cString: error))")
+        }
+        return offset
     }
     
     // MARK: - Julian Day Conversion
@@ -421,6 +429,20 @@ public nonisolated class SEWrapper {
             setAyanamsha(idAyanamsha: ayanamsha.seId)
             return calculateFactorPosition(julianDay: julianDay, factor: factor, flags: flags | Int(SEWrapper.seFlagSidereal))
         }
+    }
+
+    /// Difference between tropical and sidereal longitudes, as applied by the SE to calculated positions.
+    /// - Parameters
+    ///     - julianDay: Julian day in Universal Time
+    ///     - ayanamsha: the zodiac
+    /// - Returns
+    ///     - Degrees to subtract from a tropical longitude; 0.0 for `.tropical`
+    public func siderealOffset(julianDay: Double, ayanamsha: Ayanamshas) -> Double {
+        guard ayanamsha != .tropical,
+              let tropical = calculateFactorPosition(julianDay: julianDay, factor: 0, flags: 2),
+              let sidereal = calculateFactorPosition(julianDay: julianDay, factor: 0, flags: 2, ayanamsha: ayanamsha)
+        else { return 0.0 }
+        return RangeUtil.valueToRange(tropical.mainPos - sidereal.mainPos, lowerLimit: 0.0, upperLimit: 360.0)
     }
 
     // MARK: - Fixed Star Position Calculation

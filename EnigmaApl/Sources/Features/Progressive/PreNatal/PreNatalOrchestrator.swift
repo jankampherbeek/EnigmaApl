@@ -303,12 +303,21 @@ nonisolated struct PreNatalOrchestrator: Sendable {
 
     // MARK: - Low-level helpers
 
+    /// Tropical longitude. The apogee according to Duval is not supported by the SE and uses its own formula.
     private func calcLon(_ factor: Factors, _ jd: Double, _ se: SEWrapper) -> Double {
-        se.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2)?.mainPos ?? 0
+        if factor == .apogeeDuval {
+            return ApogeeDuvalCalc().calcApogeeDuval(julianDay: jd, seWrapper: se,
+                                                     calculationConfig: CalculationConfig(observerPosition: .geoCentric))
+        }
+        return se.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2)?.mainPos ?? 0
     }
 
     private func calcSpeed(_ factor: Factors, _ jd: Double, _ se: SEWrapper) -> Double {
-        se.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2 + 256)?.mainPosSpeed ?? 0
+        if factor == .apogeeDuval {
+            return ApogeeDuvalCalc().calcSpeed(julianDay: jd, seWrapper: se,
+                                               calculationConfig: CalculationConfig(observerPosition: .geoCentric))
+        }
+        return se.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType), flags: 2 + 256)?.mainPosSpeed ?? 0
     }
 
     // Returns a signed value that changes sign exactly when the aspect is exact.

@@ -34,11 +34,12 @@ struct DeclinationLongEquivalentsView: View {
     // MARK: - Derived data
 
     private var equivalents: [LongEquivalentResult] {
-        guard let chart = chartSession.selectedChart,
+        guard let named = chartSession.selected,
               let config = activeConfigs.first else { return [] }
         return DeclinationsOrchestrator.longitudeEquivalents(
-            chart: chart,
-            factorConfig: config.factorConfig
+            chart: named.chart,
+            factorConfig: config.factorConfig,
+            ayanamsha: named.baseRequest.calculationConfig.ayanamsha
         )
     }
 

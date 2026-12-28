@@ -246,6 +246,15 @@ struct LongEquivalentsCalculatorTests {
         #expect(abs(result[0].longitudeEquivalent - expected) < delta)
     }
 
+    @Test("LongEquivalentsCalculator: factor on the other side of the equator than its longitude",
+          arguments: [(183.0, 3.0, 172.4388), (357.0, 2.0, 5.0339), (3.0, -2.0, 354.9661), (177.0, -3.0, 187.5612)])
+    func testOppositeSideOfEquator(longitude: Double, declination: Double, expected: Double) {
+        let chart  = makeChart(factors: [(.moon, longitude, declination)], obliquity: obliquity)
+        let config = makeConfig(factors: [.moon])
+        let result = LongEquivalentsCalculator.equivalents(chart: chart, factorConfig: config)
+        #expect(abs(result[0].longitudeEquivalent - expected) < delta)
+    }
+
     // MARK: - FactorConfig filtering
 
     @Test("LongEquivalentsCalculator: inactive factor is excluded")

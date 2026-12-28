@@ -16,7 +16,7 @@ struct SecondaryCuspsCalculatorTests {
     private let delta    = 0.0001
     private var houseSystemId: Int { Int(HouseSystems.placidus.seId.asciiValue ?? 80) }
 
-    private func makeRequest() -> CalcRequest {
+    private func makeRequest(_ ayanamsha: Ayanamshas = .tropical) -> CalcRequest {
         CalcRequest(
             JulianDay: natalJD,
             FactorsToUse: [.sun, .moon],
@@ -26,7 +26,7 @@ struct SecondaryCuspsCalculatorTests {
             Height: 0.0,
             calculationConfig: CalculationConfig(
                 houseSystem: .placidus,
-                ayanamsha: .tropical,
+                ayanamsha: ayanamsha,
                 observerPosition: .geoCentric,
                 projectionType: .twoDimensional,
                 lunarNodeType: .meanNode,
@@ -35,10 +35,10 @@ struct SecondaryCuspsCalculatorTests {
         )
     }
 
-    private func calculate(_ method: SecondaryCuspMethods, ageInYears: Double)
+    private func calculate(_ method: SecondaryCuspMethods, ageInYears: Double, ayanamsha: Ayanamshas = .tropical)
         throws -> (radix: FullChart, result: SecondaryCuspPositions?) {
         let seWrapper = SEWrapperTestCoordinator.shared.getSEWrapper()
-        let request = makeRequest()
+        let request = makeRequest(ayanamsha)
         let radix = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: seWrapper)
         let result = try SecondaryCuspsCalculator.calculate(
             method: method,
@@ -69,6 +69,19 @@ struct SecondaryCuspsCalculatorTests {
         let (radix, result) = try calculate(method, ageInYears: 0.0)
         let cusps = try #require(result)
         #expect(cusps.cusps.count == 12)
+        #expect(angularDistance(cusps.mc.longitude, radix.HousePositions.midheaven.longitude) < delta)
+        #expect(angularDistance(cusps.ascendant.longitude, radix.HousePositions.ascendant.longitude) < delta)
+        for (index, cusp) in cusps.cusps.enumerated() {
+            #expect(angularDistance(cusp.longitude, radix.HousePositions.cusps[index].longitude) < delta)
+        }
+    }
+
+    @Test("Sidereal: all methods return the radix cusps at age zero, so nutation is handled in the same way", arguments: [
+        SecondaryCuspMethods.naibod, .solarArc, .quotidian
+    ])
+    func testSiderealAgeZero(method: SecondaryCuspMethods) throws {
+        let (radix, result) = try calculate(method, ageInYears: 0.0, ayanamsha: .lahiri)
+        let cusps = try #require(result)
         #expect(angularDistance(cusps.mc.longitude, radix.HousePositions.midheaven.longitude) < delta)
         #expect(angularDistance(cusps.ascendant.longitude, radix.HousePositions.ascendant.longitude) < delta)
         for (index, cusp) in cusps.cusps.enumerated() {

@@ -11,7 +11,7 @@ import SwiftData
 struct DeclDiagramItem {
     let factor:      Factors
     let glyph:       String
-    let longitude:   Double   // ecliptic longitude 0–360
+    let longitude:   Double   // tropical ecliptic longitude 0–360
     let declination: Double   // positive = north, negative = south
 }
 
@@ -327,19 +327,19 @@ struct DeclinationDiagramView: View {
     // MARK: - Derived data
 
     private var diagramItems: [DeclDiagramItem] {
-        guard let chart = chartSession.selectedChart,
+        guard let named = chartSession.selected,
               let config = activeConfigs.first else { return [] }
-        return config.factorConfig.factorSettings
-            .filter { $0.isUsed }
-            .compactMap { settings -> DeclDiagramItem? in
-                guard let (longitude, declination) = DeclMidpointsCalculator.longAndDeclination(
-                    for: settings.factor, in: chart
-                ) else { return nil }
-                return DeclDiagramItem(
-                    factor:      settings.factor,
-                    glyph:       GlyphSelector.getGlyphForFactor(settings.factor),
-                    longitude:   longitude,
-                    declination: declination
+        return DeclinationsOrchestrator.diagramPositions(
+            chart: named.chart,
+            factorConfig: config.factorConfig,
+            ayanamsha: named.baseRequest.calculationConfig.ayanamsha
+        )
+            .map { position in
+                DeclDiagramItem(
+                    factor:      position.factor,
+                    glyph:       GlyphSelector.getGlyphForFactor(position.factor),
+                    longitude:   position.longitude,
+                    declination: position.declination
                 )
             }
             .sorted { $0.factor.rawValue < $1.factor.rawValue }   // order of the Factors enum

@@ -17,7 +17,7 @@
 "view.solarreturn.direction.north"          = "Noord";
 "view.solarreturn.direction.south"          = "Zuid";
 "view.solarreturn.calculate"                = "Bereken";
-"view.solarreturn.help"                     = "Geef de leeftijd op in hele jaren.\n\nDe methode en de locatie uit de configuratie worden als standaard ingevuld; je kunt ze hier per berekening aanpassen.\n\nAls je een siderische return wilt berekenen kun je dat aangeven. Met parallax wordt het moment van de solaar gezocht met de topocentrische Zon: de Zon bij de geboorte gezien vanaf de geboorteplaats en de Zon bij de solaar gezien vanaf de plaats van de solaar.\n\nStandaard berekent Enigma de solaar voor de geboorteplaats. Als je relocatie wilt toepassen kun je de coördinaten van de verblijfplaats opgeven. Staat in de configuratie 'Relocatie naar woonplaats', dan zijn de coördinaten van de standaardlocatie uit Instellingen al ingevuld.";
+"view.solarreturn.help"                     = "Geef de leeftijd op in hele jaren.\n\nDe methode en de locatie uit de configuratie worden als standaard ingevuld; je kunt ze hier per berekening aanpassen.\n\nAls je een siderische return wilt berekenen kun je dat aangeven. Heb je in de configuratie een siderische zodiak gekozen, dan is de solaar altijd een siderische return, met de ayanamsha uit de configuratie. Met parallax wordt het moment van de solaar gezocht met de topocentrische Zon: de Zon bij de geboorte gezien vanaf de geboorteplaats en de Zon bij de solaar gezien vanaf de plaats van de solaar.\n\nStandaard berekent Enigma de solaar voor de geboorteplaats. Als je relocatie wilt toepassen kun je de coördinaten van de verblijfplaats opgeven. Staat in de configuratie 'Relocatie naar woonplaats', dan zijn de coördinaten van de standaardlocatie uit Instellingen al ingevuld.";
 
 // Resultaten
 "view.solarreturn.results.title"            = "Resultaten Solaar";
@@ -48,7 +48,7 @@
 "view.solarreturn.details.solar.jd"         = "Juliaanse dag";
 "view.solarreturn.details.solar.sun"        = "Zonpositie";
 "view.solarreturn.details.solar.location"   = "Locatie";
-"view.solarreturn.details.sidereal"         = "Siderisch (Fagan)";
+"view.solarreturn.details.sidereal"         = "Siderisch (%@)";
 "view.solarreturn.details.parallax"         = "Met parallax (topocentrische Zon)";
 
 // Help

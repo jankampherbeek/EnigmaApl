@@ -6,7 +6,7 @@ import Testing
 import Foundation
 @testable import EnigmaApl
 
-/// Eclipses and Venus Star Points use the zodiac (tropical or sidereal) of the configuration; the BLA schema is always tropical.
+/// Eclipses and Venus Star Points use the zodiac (tropical or sidereal) of the configuration; the BLA schema and the declination diagram are always tropical.
 @MainActor
 struct SiderealFeaturesTests {
 
@@ -74,6 +74,59 @@ struct SiderealFeaturesTests {
         }
         model.refresh(chart: named(.tropical))
         #expect(model.positions.map(\.longitude) == tropical.map(\.longitude))
+    }
+
+    // MARK: - Longitude equivalents
+
+    @Test("Longitude equivalents: calculated tropically, then shifted by the ayanamsha")
+    func longitudeEquivalents() {
+        let se = SEWrapperTestCoordinator.shared.getSEWrapper()
+        let factors: [Factors] = [.sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn]
+        let factorConfig = FactorConfig(factorSettings: (factors + [.ascendant, .mc]).map {
+            FactorSettings(factor: $0, isUsed: true, isDrawn: true)
+        })
+        func calculate(_ ayanamsha: Ayanamshas) -> (chart: FullChart, results: [LongEquivalentResult]) {
+            let request = CalcRequest(JulianDay: natalJD, FactorsToUse: factors, HouseSystem: 80, Latitude: 52.2,
+                                      Longitude: 6.9, Height: 0.0, calculationConfig: CalculationConfig(ayanamsha: ayanamsha))
+            let chart = AstronCalcOrchestrator.PerformCalculation(request, seWrapper: se)
+            return (chart, DeclinationsOrchestrator.longitudeEquivalents(chart: chart, factorConfig: factorConfig,
+                                                                         ayanamsha: ayanamsha))
+        }
+        let tropical = calculate(.tropical)
+        let sidereal = calculate(.lahiri)
+        let offset = se.siderealOffset(julianDay: natalJD, ayanamsha: .lahiri)
+        #expect(abs(offset - lahiri) < 0.1)
+        #expect(tropical.results.count == 9)
+        #expect(sidereal.results.count == 9)
+        for (t, s) in zip(tropical.results, sidereal.results) {
+            #expect(t.factor == s.factor)
+            #expect(abs(difference(t.longitudeEquivalent, s.longitudeEquivalent) - offset) < 0.001, "\(t.factor)")
+            #expect(t.isOutOfBounds == s.isOutOfBounds)
+        }
+        // The Sun has no latitude, so its equivalent is the same as its longitude.
+        let sun = sidereal.chart.Coordinates[.sun]?.ecliptical.first?.mainPos ?? -1.0
+        #expect(abs(sidereal.results[0].longitudeEquivalent - sun) < 0.01)
+    }
+
+    @Test("Declination diagram: always tropical")
+    func declinationDiagram() {
+        let se = SEWrapperTestCoordinator.shared.getSEWrapper()
+        let factorConfig = FactorConfig(factorSettings: [Factors.sun, .ascendant].map {
+            FactorSettings(factor: $0, isUsed: true, isDrawn: true)
+        })
+        func positions(_ ayanamsha: Ayanamshas) -> [(factor: Factors, longitude: Double, declination: Double)] {
+            let chart = AstronCalcOrchestrator.PerformCalculation(request(ayanamsha), seWrapper: se)
+            return DeclinationsOrchestrator.diagramPositions(chart: chart, factorConfig: factorConfig, ayanamsha: ayanamsha)
+        }
+        let tropical = positions(.tropical)
+        let sidereal = positions(.lahiri)
+        #expect(tropical.count == 2)
+        #expect(sidereal.count == 2)
+        for (t, s) in zip(tropical, sidereal) {
+            #expect(t.factor == s.factor)
+            #expect(abs(t.longitude - s.longitude) < 0.001)
+            #expect(abs(t.declination - s.declination) < 0.001)
+        }
     }
 
     // MARK: - BLA schema

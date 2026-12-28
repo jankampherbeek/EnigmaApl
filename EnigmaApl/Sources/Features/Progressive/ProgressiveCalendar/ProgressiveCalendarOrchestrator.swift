@@ -137,19 +137,21 @@ nonisolated struct ProgressiveCalendarOrchestrator {
                                            cuspMethod: selection.cuspMethod)
             // Factors plus secondary angles: only for longitude/declination comparisons.
             let positionFactors = selection.factors + provider.angleFactors.filter { !selection.factors.contains($0) }
+            let declinationFactors = selection.factors.filter(Self.hasDeclination)
+            let parallelFactors = positionFactors.filter(Self.hasDeclination)
 
             if toggles.retrogradeDirectStations, provider.supportsSpeed {
                 events += findStations(technique: selection.technique, factors: selection.factors,
                                         startJD: startJD, endJD: endJD, stepSize: step, provider: provider)
             }
             if toggles.declinationExtremes, provider.supportsDeclination {
-                events += findZeroDeclinations(technique: selection.technique, factors: selection.factors,
+                events += findZeroDeclinations(technique: selection.technique, factors: declinationFactors,
                                                 startJD: startJD, endJD: endJD, stepSize: step, provider: provider)
-                events += findDeclinationExtremes(technique: selection.technique, factors: selection.factors,
+                events += findDeclinationExtremes(technique: selection.technique, factors: declinationFactors,
                                                    startJD: startJD, endJD: endJD, stepSize: step, provider: provider)
             }
             if toggles.oobEnterExit, provider.supportsDeclination {
-                events += findOobTransitions(technique: selection.technique, factors: selection.factors,
+                events += findOobTransitions(technique: selection.technique, factors: declinationFactors,
                                               startJD: startJD, endJD: endJD, stepSize: step, provider: provider)
             }
             if toggles.cuspConjunctions {
@@ -163,7 +165,7 @@ nonisolated struct ProgressiveCalendarOrchestrator {
                                                         provider: provider, maxOrb: aspectOrb)
             }
             if toggles.parallelsToRadix, provider.supportsDeclination {
-                episodes += findParallelEpisodesToRadix(technique: selection.technique, factors: positionFactors,
+                episodes += findParallelEpisodesToRadix(technique: selection.technique, factors: parallelFactors,
                                                           radixFactors: radixFactors,
                                                           startJD: startJD, endJD: endJD, stepSize: step,
                                                           provider: provider, maxOrb: parallelOrb)
@@ -174,7 +176,7 @@ nonisolated struct ProgressiveCalendarOrchestrator {
                                                           stepSize: step, provider: provider, maxOrb: aspectOrb)
             }
             if toggles.parallelsProgToProg, provider.supportsDeclination {
-                episodes += findParallelEpisodesProgToProg(technique: selection.technique, factors: positionFactors,
+                episodes += findParallelEpisodesProgToProg(technique: selection.technique, factors: parallelFactors,
                                                             startJD: startJD, endJD: endJD, stepSize: step,
                                                             provider: provider, maxOrb: parallelOrb)
             }
@@ -688,7 +690,7 @@ nonisolated struct ProgressiveCalendarOrchestrator {
     }
 
     private func radixDeclinations(for factors: [Factors]) -> [(Factors, Double)] {
-        factors.compactMap { factor in
+        factors.filter(Self.hasDeclination).compactMap { factor in
             radixChart.Coordinates[factor]?.equatorial.first.map { (factor, $0.deviation) }
         }
     }
@@ -721,15 +723,33 @@ nonisolated struct ProgressiveCalendarOrchestrator {
 
     // MARK: - Low-level ephemeris helpers
 
+    /// The apogee according to Duval is a formula for the longitude only: its latitude and declination are
+    /// unknown, so it does not take part in parallels and declination events.
+    private static func hasDeclination(_ factor: Factors) -> Bool { factor != .apogeeDuval }
+
+    /// Tropical longitude of the apogee according to Duval, which is not supported by the SE.
+    private func duvalLongitude(_ jd: Double) -> Double {
+        ApogeeDuvalCalc().calcApogeeDuval(julianDay: jd, seWrapper: seWrapper,
+                                          calculationConfig: CalculationConfig(observerPosition: .geoCentric))
+    }
+
     /// Longitude in the zodiac of the radix (tropical or sidereal).
     private func calcLongitude(_ factor: Factors, _ jd: Double) -> Double {
-        seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
+        if factor == .apogeeDuval {
+            return RangeUtil.valueToRange(duvalLongitude(jd) - seWrapper.siderealOffset(julianDay: jd, ayanamsha: ayanamsha),
+                                          lowerLimit: 0.0, upperLimit: 360.0)
+        }
+        return seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
                                           flags: 2 + siderealFlag)?.mainPos ?? 0.0
     }
 
     /// Speed in longitude, always tropical: the moment of a station does not depend on the zodiac.
     private func calcLongitudeSpeed(_ factor: Factors, _ jd: Double) -> Double {
-        seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
+        if factor == .apogeeDuval {
+            return ApogeeDuvalCalc().calcSpeed(julianDay: jd, seWrapper: seWrapper,
+                                               calculationConfig: CalculationConfig(observerPosition: .geoCentric))
+        }
+        return seWrapper.calculateFactorPosition(julianDay: jd, factor: factor.seId(lunarNodeType: lunarNodeType),
                                           flags: 2 + 256)?.mainPosSpeed ?? 0.0
     }
 

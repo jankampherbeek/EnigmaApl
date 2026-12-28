@@ -109,6 +109,47 @@ struct ProgressiveCalendarSiderealTests {
         }
     }
 
+    @Test("The apogee according to Duval has the same longitude as in a chart, and no declination",
+          arguments: [Ayanamshas.tropical, .lahiri])
+    func testApogeeDuval(ayanamsha: Ayanamshas) throws {
+        let seWrapper = SEWrapperTestCoordinator.shared.getSEWrapper()
+        let base = makeRequest(ayanamsha)
+        func chart(_ jd: Double) -> FullChart {
+            AstronCalcOrchestrator.PerformCalculation(
+                CalcRequest(JulianDay: jd, FactorsToUse: [.sun, .apogeeDuval], HouseSystem: houseSystemId, Latitude: geoLat,
+                            Longitude: geoLon, Height: 0.0, calculationConfig: base.calculationConfig), seWrapper: seWrapper)
+        }
+        let result = ProgressiveCalendarOrchestrator(natalJD: natalJD, radixChart: chart(natalJD), seWrapper: seWrapper, radixRequest: base)
+            .findEvents(startJD: natalJD, endJD: natalJD + 800.0,
+                        selections: [.init(technique: .transit, factors: [.apogeeDuval])],
+                        radixFactors: [.sun, .apogeeDuval], aspects: [.conjunction, .square],
+                        aspectOrb: 1.0, parallelOrb: 1.0, cuspOrb: 1.0, toggles: .init())
+        let stations = result.events.filter {
+            switch $0.kind {
+            case .retrogradeStation, .directStation: return true
+            default: return false
+            }
+        }
+        #expect(!stations.isEmpty)
+        #expect(stations.count < result.events.count) // also cusp conjunctions
+        for event in result.events {
+            let expected = try #require(chart(event.jd).Coordinates[.apogeeDuval]).ecliptical[0]
+            #expect(abs(RangeUtil.valueToRange(event.longitude - expected.mainPos, lowerLimit: -180.0, upperLimit: 180.0)) < 0.0001)
+            switch event.kind {
+            case .retrogradeStation, .directStation: #expect(abs(expected.mainPosSpeed) < 0.001)
+            case .cuspConjunction: break
+            default: Issue.record("Unexpected event \(event.kind)")
+            }
+        }
+        #expect(!result.episodes.isEmpty)
+        for episode in result.episodes {
+            guard case .aspectToRadix = episode.kind else {
+                Issue.record("Unexpected episode \(episode.kind)")
+                continue
+            }
+        }
+    }
+
     @Test("Sidereal radix: the transiting Sun returns to the radix Sun after one sidereal year")
     func testSiderealSolarReturn() {
         let result = run(.transit, startJD: natalJD + 10.0, endJD: natalJD + 400.0)

@@ -6,10 +6,8 @@ import Foundation
 
 private let TROPICAL_YEAR_IN_DAYS: Double = ProgressiveConstants.TROPICAL_YEAR
 private let SE_SUN: Int = 0
-private let SE_FLAGS_TROPICAL: Int = 2 + 256     // SEFLG_SWIEPH + SEFLG_SPEED
-private let SE_FLAGS_SIDEREAL: Int = 2 + 256 + 65536  // + SEFLG_SIDEREAL
+private let SE_FLAGS: Int = 2 + 256                    // SEFLG_SWIEPH + SEFLG_SPEED
 private let SE_FLAG_TOPOCENTRIC: Int = 32768           // SEFLG_TOPOCTR
-private let FAGAN_AYANAMSHA_ID: Int = 0
 private let MAX_ITERATIONS: Int = 1000
 private let TARGET_PRECISION: Double = 1e-8   // ~0.01 arc-second
 private let MIN_INTERVAL: Double = 1e-12
@@ -27,15 +25,25 @@ struct SolarReturnOrchestrator {
         let solarFullChart: FullChart
         let radixSunLongitude: Double
         let solarSunLongitude: Double
+        /// Zodiac of the Sun for the moment of the return; `.tropical` for a tropical return.
+        let returnAyanamsha: Ayanamshas
+    }
+
+    /// The zodiac used to find the moment of the return. With a sidereal configuration the return is always
+    /// sidereal, in the zodiac of the configuration. With a tropical configuration `useSidereal` decides;
+    /// a sidereal return then uses the Fagan ayanamsha.
+    static func returnAyanamsha(useSidereal: Bool, calculationConfig: CalculationConfig) -> Ayanamshas {
+        if calculationConfig.ayanamsha != .tropical { return calculationConfig.ayanamsha }
+        return useSidereal ? .fagan : .tropical
     }
 
     /// Calculates the solar return.
     /// - Parameters:
     ///   - birthJd: Julian Day of birth.
     ///   - age: The year of life for which the solar return is calculated.
-    ///   - useSidereal: If true, the moment of the return is searched with the sidereal Sun (Fagan ayanamsha),
-    ///     both at birth and at the return. The positions at that moment still follow the calculation config:
-    ///     tropical, unless the configuration itself is sidereal.
+    ///   - useSidereal: If true, the moment of the return is searched with the sidereal Sun, both at birth and at
+    ///     the return. The positions at that moment still follow the calculation config. Has no effect if the
+    ///     configuration is sidereal: the return is then always sidereal (see `returnAyanamsha`).
     ///   - useParallax: If true, the return is searched with the topocentric Sun (corrected for parallax):
     ///     the Sun at birth as seen from the birth location, the Sun at the return as seen from the solar location.
     ///   - birthLong: Longitude of the birth location (negative = West), used for the parallax of the radix Sun.
@@ -60,17 +68,15 @@ struct SolarReturnOrchestrator {
     ) -> Result {
         let seWrapper = SEWrapper()
 
-        if useSidereal {
-            seWrapper.setAyanamsha(idAyanamsha: FAGAN_AYANAMSHA_ID)
-        }
+        let ayanamsha = returnAyanamsha(useSidereal: useSidereal, calculationConfig: calculationConfig)
 
-        var flags = useSidereal ? SE_FLAGS_SIDEREAL : SE_FLAGS_TROPICAL
+        var flags = SE_FLAGS
         if useParallax {
             flags |= SE_FLAG_TOPOCENTRIC
             seWrapper.setTopocentric(geoLon: birthLong, geoLat: birthLat, height: birthHeight)
         }
         let radixSunLong = seWrapper.calculateFactorPosition(
-            julianDay: birthJd, factor: SE_SUN, flags: flags)?.mainPos ?? 0.0
+            julianDay: birthJd, factor: SE_SUN, flags: flags, ayanamsha: ayanamsha)?.mainPos ?? 0.0
 
         if useParallax {
             seWrapper.setTopocentric(geoLon: geoLong, geoLat: geoLat, height: 0.0)
@@ -81,11 +87,12 @@ struct SolarReturnOrchestrator {
             estimated: estimatedJd,
             targetLongitude: radixSunLong,
             flags: flags,
+            ayanamsha: ayanamsha,
             seWrapper: seWrapper
         )
 
         let solarSunLong = seWrapper.calculateFactorPosition(
-            julianDay: solarJd, factor: SE_SUN, flags: flags)?.mainPos ?? 0.0
+            julianDay: solarJd, factor: SE_SUN, flags: flags, ayanamsha: ayanamsha)?.mainPos ?? 0.0
 
         let (solarPositions, solarFullChart) = calculatePositions(
             jd: solarJd,
@@ -107,7 +114,8 @@ struct SolarReturnOrchestrator {
             positions: solarPositions,
             solarFullChart: solarFullChart,
             radixSunLongitude: radixSunLong,
-            solarSunLongitude: solarSunLong
+            solarSunLongitude: solarSunLong,
+            returnAyanamsha: ayanamsha
         )
     }
 
@@ -117,16 +125,18 @@ struct SolarReturnOrchestrator {
         estimated: Double,
         targetLongitude: Double,
         flags: Int,
+        ayanamsha: Ayanamshas,
         seWrapper: SEWrapper
     ) -> Double {
         let startLong = seWrapper.calculateFactorPosition(
-            julianDay: estimated, factor: SE_SUN, flags: flags)?.mainPos ?? 0.0
+            julianDay: estimated, factor: SE_SUN, flags: flags, ayanamsha: ayanamsha)?.mainPos ?? 0.0
 
         var angularDiff = targetLongitude - startLong
         if angularDiff > 180  { angularDiff -= 360 }
         if angularDiff < -180 { angularDiff += 360 }
 
-        let timeDiff = abs(angularDiff)
+        // The Sun can move slower than one degree per day; the margin makes sure the interval contains the return.
+        let timeDiff = abs(angularDiff) * 1.1
         var jdLow: Double
         var jdHigh: Double
         if angularDiff < 0 {
@@ -148,7 +158,7 @@ struct SolarReturnOrchestrator {
 
             tempJd = (jdLow + jdHigh) / 2.0
             let trialLong = seWrapper.calculateFactorPosition(
-                julianDay: tempJd, factor: SE_SUN, flags: flags)?.mainPos ?? 0.0
+                julianDay: tempJd, factor: SE_SUN, flags: flags, ayanamsha: ayanamsha)?.mainPos ?? 0.0
 
             var diff = targetLongitude - trialLong
             if diff > 180  { diff -= 360 }

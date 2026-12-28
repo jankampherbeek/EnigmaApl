@@ -55,19 +55,54 @@ struct DeclinationsOrchestrator {
         )
     }
 
+    /// Returns longitude and declination for the declination diagram, for all active factors in the chart.
+    /// The longitudes are always tropical: the diagram relates longitude to the declination of the Sun,
+    /// which is only possible in the tropical zodiac.
+    ///
+    /// - Parameters:
+    ///   - chart: The full chart with all factor positions.
+    ///   - factorConfig: Determines which factors are included (`isUsed == true`).
+    ///   - ayanamsha: Zodiac of the chart, used to convert its longitudes to tropical.
+    static func diagramPositions(
+        chart: FullChart,
+        factorConfig: FactorConfig,
+        ayanamsha: Ayanamshas
+    ) -> [(factor: Factors, longitude: Double, declination: Double)] {
+        let offset = ayanamsha == .tropical
+            ? 0.0
+            : SEWrapper().siderealOffset(julianDay: chart.JulianDay, ayanamsha: ayanamsha)
+        return factorConfig.factorSettings
+            .filter { $0.isUsed }
+            .compactMap { settings in
+                guard let (longitude, declination) = DeclMidpointsCalculator.longAndDeclination(
+                    for: settings.factor, in: chart
+                ) else { return nil }
+                let tropical = offset == 0.0
+                    ? longitude
+                    : RangeUtil.valueToRange(longitude + offset, lowerLimit: 0.0, upperLimit: 360.0)
+                return (settings.factor, tropical, declination)
+            }
+    }
+
     /// Returns longitude equivalents for all active factors in the chart.
     ///
     /// - Parameters:
     ///   - chart: The full chart with all factor positions; `Obliquity` is read directly.
     ///   - factorConfig: Determines which factors are included (`isUsed == true`).
+    ///   - ayanamsha: Zodiac of the chart. The equivalents are calculated tropically and converted to this zodiac.
     /// - Returns: One `LongEquivalentResult` per active factor present in the chart.
     static func longitudeEquivalents(
         chart: FullChart,
-        factorConfig: FactorConfig
+        factorConfig: FactorConfig,
+        ayanamsha: Ayanamshas = .tropical
     ) -> [LongEquivalentResult] {
-        LongEquivalentsCalculator.equivalents(
+        let offset = ayanamsha == .tropical
+            ? 0.0
+            : SEWrapper().siderealOffset(julianDay: chart.JulianDay, ayanamsha: ayanamsha)
+        return LongEquivalentsCalculator.equivalents(
             chart: chart,
-            factorConfig: factorConfig
+            factorConfig: factorConfig,
+            siderealOffset: offset
         )
     }
 }

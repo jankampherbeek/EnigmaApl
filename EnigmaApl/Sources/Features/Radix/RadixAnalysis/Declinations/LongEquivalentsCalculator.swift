@@ -30,9 +30,12 @@ struct LongEquivalentResult {
 ///    `reflected = sign(decl) × (obliquity − (|decl| − obliquity))`
 /// 3. Convert the (possibly reflected) declination to a longitude candidate:
 ///    `candidate1 = asin(sin(decl) / sin(obliquity))` (degrees, normalised to 0–360).
-/// 4. Compute a second candidate on the opposite arc:
-///    `candidate2 = longitude < 180 ? 90 + (90 − c1) : 270 + (270 − c1)`.
-/// 5. Return the candidate whose distance to the actual longitude is smaller.
+/// 4. Compute the second longitude with the same declination:
+///    `candidate2 = 180 − c1` (normalised to 0–360).
+/// 5. Return the candidate whose shortest distance on the circle to the actual longitude is smaller.
+///
+/// The relation between declination and longitude only holds in the tropical zodiac. For a sidereal chart
+/// the longitudes are first converted to tropical, and the resulting equivalent is converted back to sidereal.
 struct LongEquivalentsCalculator {
 
     private init() {}
@@ -43,20 +46,23 @@ struct LongEquivalentsCalculator {
     ///   - chart: The calculated chart; supplies ecliptic longitude, equatorial
     ///     declination, and `Obliquity`.
     ///   - factorConfig: Determines which factors are active (`isUsed == true`).
+    ///   - siderealOffset: Tropical minus sidereal longitude for the chart; 0.0 for a tropical chart.
     /// - Returns: One `LongEquivalentResult` per active factor that has both
     ///   ecliptic and equatorial data in the chart.
     static func equivalents(
         chart: FullChart,
-        factorConfig: FactorConfig
+        factorConfig: FactorConfig,
+        siderealOffset: Double = 0.0
     ) -> [LongEquivalentResult] {
         let obliquity = chart.Obliquity
 
         return factorConfig.factorSettings
             .filter { $0.isUsed }
             .compactMap { settings -> LongEquivalentResult? in
-                guard let (longitude, rawDecl) = DeclMidpointsCalculator.longAndDeclination(
+                guard let (chartLongitude, rawDecl) = DeclMidpointsCalculator.longAndDeclination(
                     for: settings.factor, in: chart
                 ) else { return nil }
+                let longitude = shifted(chartLongitude, by: siderealOffset)
 
                 // OOB check and reflection
                 var declination = rawDecl
@@ -74,20 +80,29 @@ struct LongEquivalentsCalculator {
                 var candidate1 = asin(sinDecl / sinObl) * 180.0 / .pi
                 if candidate1 < 0.0 { candidate1 += 360.0 }
 
-                let candidate2 = longitude < 180.0
-                    ? 90.0  + (90.0  - candidate1)
-                    : 270.0 + (270.0 - candidate1)
+                let candidate2 = RangeUtil.valueToRange(180.0 - candidate1, lowerLimit: 0.0, upperLimit: 360.0)
 
-                let diff1 = abs(candidate1 - longitude)
-                let diff2 = abs(candidate2 - longitude)
-                let equivalent = diff1 < diff2 ? candidate1 : candidate2
+                let equivalent = shortestDistance(candidate1, longitude) <= shortestDistance(candidate2, longitude)
+                    ? candidate1
+                    : candidate2
 
                 return LongEquivalentResult(
                     factor:              settings.factor,
-                    longitudeEquivalent: equivalent,
+                    longitudeEquivalent: shifted(equivalent, by: -siderealOffset),
                     isOutOfBounds:       oob,
                     coDeclination:       oob ? declination : nil
                 )
             }
+    }
+
+    /// Shortest distance between two longitudes, in the range 0–180°.
+    private static func shortestDistance(_ long1: Double, _ long2: Double) -> Double {
+        let diff = abs(long1 - long2)
+        return diff > 180.0 ? 360.0 - diff : diff
+    }
+
+    private static func shifted(_ longitude: Double, by offset: Double) -> Double {
+        guard offset != 0.0 else { return longitude }
+        return RangeUtil.valueToRange(longitude + offset, lowerLimit: 0.0, upperLimit: 360.0)
     }
 }

@@ -70,5 +70,31 @@ struct SolarReturnOrchestratorTests {
         let positionSun = result.positions[.sun]!.longitude
         #expect(abs(positionSun - tropicalSun) < 1e-6)
         #expect(abs(positionSun - result.solarSunLongitude) > 20.0)
+        #expect(result.returnAyanamsha == .fagan)
+    }
+
+    @Test("Sidereal config: the return is always sidereal, whether or not a sidereal return is chosen",
+          arguments: [2433282.5, 2433465.5])   // January 1950 and July 1950: fast and slow Sun
+    func testSiderealConfig(birth: Double) {
+        let seWrapper = SEWrapperTestCoordinator.shared.getSEWrapper()
+        func solar(_ useSidereal: Bool, _ ayanamsha: Ayanamshas) -> SolarReturnOrchestrator.Result {
+            SolarReturnOrchestrator.calculate(
+                birthJd: birth, age: 74, useSidereal: useSidereal, geoLong: birthLon, geoLat: birthLat,
+                factors: [.sun, .moon], calculationConfig: CalculationConfig(ayanamsha: ayanamsha))
+        }
+        let without = solar(false, .lahiri)
+        let with = solar(true, .lahiri)
+        #expect(without.solarJd == with.solarJd)
+        #expect(without.returnAyanamsha == .lahiri)
+        let radixSun = seWrapper.calculateFactorPosition(julianDay: birth, factor: 0, flags: 2 + 256, ayanamsha: .lahiri)!.mainPos
+        #expect(abs(without.positions[.sun]!.longitude - radixSun) < 1e-6)
+        #expect(abs(without.solarSunLongitude - without.radixSunLongitude) < 1e-6)
+
+        // With a tropical configuration the choice does matter: about one day after 74 years of precession.
+        let tropical = solar(false, .tropical)
+        let siderealReturn = solar(true, .tropical)
+        #expect(abs(siderealReturn.solarSunLongitude - siderealReturn.radixSunLongitude) < 1e-6)
+        #expect(abs(siderealReturn.solarJd - tropical.solarJd - 1.05) < 0.1)
+        #expect(abs(siderealReturn.solarJd - with.solarJd) < 0.01)
     }
 }
