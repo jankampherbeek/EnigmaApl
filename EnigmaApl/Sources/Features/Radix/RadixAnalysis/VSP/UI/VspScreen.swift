@@ -51,7 +51,7 @@ struct VspScreen: View {
             VStack(alignment: .leading, spacing: 20) {
                 Text(t(VspKeys.title))
                     .font(.title2.weight(.semibold))
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true, basis: .geocentric)
 
                 Text(t(VspKeys.explanation))
                     .font(.callout)

@@ -3,3 +3,7 @@
 
 "shared.btn.close" = "Sluiten";
 "shared.btn.factsheet" = "Factsheet";
+
+"shared.config.houses" = "Huizen: %@";
+"shared.config.tropical" = "Tropisch";
+"shared.config.sidereal" = "Siderisch (%@)";

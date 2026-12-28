@@ -49,7 +49,7 @@ struct SolarResultsScreen: View {
                 Text(t(SolarReturnKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
 
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true)
 
                 if !solarReturnModel.hasResults {
                     Text(t(SolarReturnKeys.noResults))

@@ -40,7 +40,7 @@ struct OccupiedMidpointsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(MidpointsKeys.occupiedTitle))
                     .font(.title2.weight(.semibold))
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true)
 
                 if matches.isEmpty {
                     Text(t(MidpointsKeys.occupiedNoMidpoints))

@@ -3,3 +3,7 @@
 
 "shared.btn.close" = "Close";
 "shared.btn.factsheet" = "Factsheet";
+
+"shared.config.houses" = "Houses: %@";
+"shared.config.tropical" = "Tropical";
+"shared.config.sidereal" = "Sidereal (%@)";

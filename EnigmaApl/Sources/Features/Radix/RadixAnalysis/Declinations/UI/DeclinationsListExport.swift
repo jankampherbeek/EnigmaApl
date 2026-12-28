@@ -26,14 +26,14 @@ struct DeclListCell {
     static func glyph(_ glyph: String) -> DeclListCell { DeclListCell("", glyph: glyph) }
 }
 
-/// Exports a declinations list (title, chart name, table) as a vector PDF.
+/// Exports a declinations list (title, chart name, calculation settings, table) as a vector PDF.
 enum DeclinationsListExport {
 
     @MainActor
-    static func exportPDF(title: String, chartName: String,
+    static func exportPDF(title: String, chartName: String, config: String,
                           columns: [DeclListColumn], rows: [[DeclListCell]],
                           filename: String) {
-        let content = DeclListPrintView(title: title, chartName: chartName,
+        let content = DeclListPrintView(title: title, chartName: chartName, config: config,
                                         columns: columns, rows: rows)
         guard let data = makePDF(content) else { return }
         save(data: data, filename: filename)
@@ -98,6 +98,7 @@ enum DeclinationsListExport {
 private struct DeclListPrintView: View {
     let title: String
     let chartName: String
+    let config: String
     let columns: [DeclListColumn]
     let rows: [[DeclListCell]]
 
@@ -112,6 +113,12 @@ private struct DeclListPrintView: View {
             if !chartName.isEmpty {
                 Text(chartName)
                     .font(.title3)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 2)
+            }
+            if !config.isEmpty {
+                Text(config)
+                    .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.top, 2)
             }

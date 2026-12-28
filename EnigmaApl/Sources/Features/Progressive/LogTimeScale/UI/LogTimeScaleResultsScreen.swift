@@ -51,7 +51,7 @@ struct LogTimeScaleResultsScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(LogTimeScaleKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true)
 
                 if !hasResults {
                     Text(t(LogTimeScaleKeys.noResults))

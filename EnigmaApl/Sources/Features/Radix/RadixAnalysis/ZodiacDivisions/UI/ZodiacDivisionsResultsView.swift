@@ -51,7 +51,7 @@ struct ZodiacDivisionsResultsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(ZodiacDivisionsKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true)
 
                 if chartSession.selectedChart == nil {
                     ContentUnavailableView(

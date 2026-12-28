@@ -260,7 +260,7 @@
 "enum.observerpos.heliocentric" = "Heliocentric";
 // Projection types
 "enum.projectiontype.twodimensional" = "Standard: bi-dimensionnel";
-"enum.projectiontype.obliquelongitude" = "Longitude oblique";
+"enum.projectiontype.obliquelongitude" = "Oblique longitude";
 // UT Offset direction
 "enum.utoffsetdirection.earlier" = "Earlier";
 "enum.utoffsetdirection.later" = "Later";

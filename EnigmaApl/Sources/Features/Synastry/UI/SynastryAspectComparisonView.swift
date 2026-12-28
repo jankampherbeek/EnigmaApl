@@ -17,6 +17,7 @@ struct SynastryAspectComparisonView: View {
     let first: NamedChart
     let second: NamedChart
 
+    @Environment(\.exportCaption) private var exportCaption
     @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
     private var activeConfigs: [UserConfiguration]
 
@@ -217,8 +218,15 @@ struct SynastryAspectComparisonView: View {
     /// horizontal scrolling — used only for the rendered PDF page.
     private var exportContent: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text(t(SynastryKeys.resultsTitleAspectComparison))
-                .font(.title2.weight(.semibold))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(t(SynastryKeys.resultsTitleAspectComparison))
+                    .font(.title2.weight(.semibold))
+                if let config = exportCaption?.config, !config.isEmpty {
+                    Text(config)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
 
             HStack(alignment: .top, spacing: sectionSpacing) {
                 aspectSection(ownerName: first.name, isFirst: true, matches: matches, scrollable: false)

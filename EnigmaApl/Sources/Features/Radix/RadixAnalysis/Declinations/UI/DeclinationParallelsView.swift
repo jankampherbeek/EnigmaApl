@@ -39,7 +39,7 @@ struct DeclinationParallelsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(DeclinationsKeys.parallelsTitle))
                     .font(.title2.weight(.semibold))
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true)
 
                 if parallels.isEmpty {
                     Text(t(DeclinationsKeys.parallelsNoData))

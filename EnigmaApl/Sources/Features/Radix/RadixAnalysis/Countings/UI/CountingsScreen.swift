@@ -133,7 +133,7 @@ struct CountingsScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(t(CountingsKeys.title))
                 .font(.title2.weight(.semibold))
-            ChartNameHeader()
+            ChartNameHeader(showsConfig: true)
         }
     }
 }

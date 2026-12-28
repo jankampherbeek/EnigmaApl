@@ -3,6 +3,7 @@
 // Created by Jan Kampherbeek 2026
 
 import SwiftUI
+import SwiftData
 
 private func t(_ key: String) -> String {
     NSLocalizedString(key, tableName: "Synastry", bundle: .main, comment: "")
@@ -12,6 +13,8 @@ struct SynastryResultsDetailScreen: View {
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var synastryModel: SynastryModel
     @EnvironmentObject private var synastryNav: SynastryNavigator
+    @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
+    private var activeConfigs: [UserConfiguration]
 
     private var resultType: SynastryResultType { app.nav.synastry.resultType ?? .compare }
 
@@ -26,6 +29,15 @@ struct SynastryResultsDetailScreen: View {
         }
     }
 
+    /// The settings the shown result is calculated with: a Davison chart is calculated anew with the active configuration.
+    private var shownConfigs: [CalculationConfig] {
+        resultType == .combine
+            ? [activeConfigs.first?.calculationConfig ?? CalculationConfig()]
+            : synastryModel.selectedCharts.map(\.baseRequest.calculationConfig)
+    }
+
+    private var shownNames: String { synastryModel.selectedCharts.map(\.name).joined(separator: ", ") }
+
     var body: some View {
         AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -36,7 +48,12 @@ struct SynastryResultsDetailScreen: View {
                     Button(t(SynastryKeys.close)) { synastryNav.closeResult() }
                 }
 
+                ChartNameHeader(shownNames,
+                                showsConfig: true, configs: shownConfigs)
+
                 content
+                    .environment(\.exportCaption, ExportCaption(name: shownNames,
+                                                               config: ChartConfigSummary.text(for: shownConfigs)))
             }
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)

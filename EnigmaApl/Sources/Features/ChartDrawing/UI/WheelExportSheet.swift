@@ -12,7 +12,11 @@ enum WheelExportFormat: String, CaseIterable {
 
 struct WheelExportSheet<Content: View>: View {
     let wheelView: Content
+    /// House system selected in the screen itself; nil uses the one the chart was calculated with.
+    var houseSystem: HouseSystems? = nil
 
+    @EnvironmentObject private var chartSession: ChartSession
+    @Environment(\.exportCaption) private var explicitCaption
     @Environment(\.dismiss) private var dismiss
     @State private var format: WheelExportFormat = .png
 
@@ -69,14 +73,22 @@ struct WheelExportSheet<Content: View>: View {
 
     // MARK: - Render
 
+    private var caption: ExportCaption {
+        if let explicitCaption { return explicitCaption }
+        guard let selected = chartSession.selected else { return ExportCaption(name: "", config: "") }
+        return ExportCaption(
+            name:   selected.name.trimmingCharacters(in: .whitespaces),
+            config: ChartConfigSummary.text(for: selected.baseRequest.calculationConfig, houseSystem: houseSystem)
+        )
+    }
+
     @MainActor
     private func renderData() -> (Data, String, UTType)? {
-        let sized    = wheelView.frame(width: exportPoints, height: exportPoints)
-        let renderer = ImageRenderer(content: sized)
+        let renderer = ImageRenderer(content: CaptionedExportView(caption: caption, side: exportPoints, content: wheelView))
 
         switch format {
         case .png:
-            renderer.scale = 2.0    // 2400 × 2400 px
+            renderer.scale = 2.0    // 2400 px breed
             #if os(macOS)
             guard let nsImage = renderer.nsImage,
                   let tiff    = nsImage.tiffRepresentation,
@@ -94,7 +106,7 @@ struct WheelExportSheet<Content: View>: View {
             renderer.scale = 1.0
             guard let cgImage = renderer.cgImage,
                   let data    = makePDF(from: cgImage,
-                                        size: CGSize(width: exportPoints, height: exportPoints))
+                                        size: CGSize(width: cgImage.width, height: cgImage.height))
             else { return nil }
             return (data, "chart.pdf", .pdf)
         }

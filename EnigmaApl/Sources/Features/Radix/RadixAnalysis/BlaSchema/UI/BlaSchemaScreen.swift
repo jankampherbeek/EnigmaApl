@@ -137,7 +137,7 @@ struct BlaSchemaScreen: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(t(BlaSchemaKeys.headerTitle))
                 .font(.title2.weight(.semibold))
-            ChartNameHeader(model.chartName)
+            ChartNameHeader(model.chartName, showsConfig: true, houseSystem: model.houseSystem, basis: .tropicalGeocentric)
         }
         .padding(.horizontal)
     }

@@ -55,7 +55,7 @@ struct HarmonicExactAspectsScreen: View {
                     VStack(alignment: .leading, spacing: 16) {
                         Text(t(HarmonicExactAspectsKeys.title))
                             .font(.title2.weight(.semibold))
-                        ChartNameHeader()
+                        ChartNameHeader(showsConfig: true)
 
                         options
 

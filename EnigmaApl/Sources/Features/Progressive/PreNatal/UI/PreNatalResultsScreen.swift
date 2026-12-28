@@ -27,7 +27,7 @@ struct PreNatalResultsScreen: View {
                 Text(t(PreNatalKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
 
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true, basis: .tropicalGeocentric)
 
                 if model.isCalculating {
                     HStack(spacing: 10) {

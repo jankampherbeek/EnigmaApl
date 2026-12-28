@@ -113,7 +113,7 @@ struct EnneagramResultsScreen: View {
                 // Diagram
                 Text(t(EnneagramKeys.diagramTitle))
                     .font(.title2.weight(.semibold))
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true)
 
                 GeometryReader { geo in
                     let size = min(geo.size.width, geo.size.height)

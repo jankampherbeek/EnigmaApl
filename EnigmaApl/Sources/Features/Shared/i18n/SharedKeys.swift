@@ -8,4 +8,8 @@ nonisolated struct SharedKeys {
 
     static let close = "shared.btn.close"
     static let factsheet = "shared.btn.factsheet"
+
+    static let configHouses   = "shared.config.houses"
+    static let configTropical = "shared.config.tropical"
+    static let configSidereal = "shared.config.sidereal"
 }

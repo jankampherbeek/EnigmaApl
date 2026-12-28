@@ -50,7 +50,7 @@ struct AgePointResultsScreen: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(AgePointKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true, houseSystem: agePointModel.selectedHouseSystem)
 
                 if !hasResults {
                     Text(t(AgePointKeys.noResults))
@@ -98,7 +98,8 @@ struct AgePointResultsScreen: View {
                         theme:           blackWhite ? .blackWhite : .color,
                         showAspects:     !hideAspects,
                         drawingType:     drawingType
-                    )
+                    ),
+                    houseSystem: agePointModel.selectedHouseSystem
                 )
             }
         }

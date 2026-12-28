@@ -19,6 +19,7 @@ struct SynastryMidpointComparisonView: View {
     let first: NamedChart
     let second: NamedChart
 
+    @Environment(\.exportCaption) private var exportCaption
     @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
     private var activeConfigs: [UserConfiguration]
 
@@ -242,12 +243,19 @@ struct SynastryMidpointComparisonView: View {
 
     private var exportContent: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack {
-                Text(t(SynastryKeys.resultsTitleMidpointComparison))
-                    .font(.title2.weight(.semibold))
-                Text("(\(dialLabel))")
-                    .font(.title3)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(t(SynastryKeys.resultsTitleMidpointComparison))
+                        .font(.title2.weight(.semibold))
+                    Text("(\(dialLabel))")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                }
+                if let config = exportCaption?.config, !config.isEmpty {
+                    Text(config)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             midpointSection(ownerName: first.name, matches: firstMatches, scrollable: false)

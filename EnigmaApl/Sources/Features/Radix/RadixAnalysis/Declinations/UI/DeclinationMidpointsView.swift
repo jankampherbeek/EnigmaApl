@@ -179,6 +179,7 @@ struct DeclinationMidpointsView: View {
         DeclinationsListExport.exportPDF(
             title:     t(DeclinationsKeys.decMidpointsTitle),
             chartName: chartSession.selected?.name ?? "",
+            config:    chartSession.selected.map { ChartConfigSummary.text(for: $0.baseRequest.calculationConfig) } ?? "",
             columns:   columns,
             rows:      rows,
             filename:  "Declination midpoints.pdf"

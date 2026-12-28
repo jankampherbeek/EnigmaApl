@@ -182,7 +182,7 @@ struct DeclinationLongEquivalentsView: View {
             VStack(alignment: .leading, spacing: 16) {
                 Text(t(DeclinationsKeys.equivalentsTitle))
                     .font(.title2.weight(.semibold))
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true)
 
                 if equivalents.isEmpty {
                     Text(t(DeclinationsKeys.equivalentsNoData))
@@ -385,6 +385,7 @@ struct DeclinationLongEquivalentsView: View {
         DeclinationsListExport.exportPDF(
             title:     t(DeclinationsKeys.equivalentsTitle),
             chartName: chartSession.selected?.name ?? "",
+            config:    chartSession.selected.map { ChartConfigSummary.text(for: $0.baseRequest.calculationConfig) } ?? "",
             columns:   columns,
             rows:      rows,
             filename:  "Longitude equivalents.pdf"

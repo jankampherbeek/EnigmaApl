@@ -25,7 +25,7 @@ struct PrimDirResultsScreen: View {
                 Text(t(PrimDirKeys.resultsTitle))
                     .font(.title2.weight(.semibold))
 
-                ChartNameHeader()
+                ChartNameHeader(showsConfig: true)
 
                 if !primDirModel.methodDescription.isEmpty {
                     Text(primDirModel.methodDescription)
