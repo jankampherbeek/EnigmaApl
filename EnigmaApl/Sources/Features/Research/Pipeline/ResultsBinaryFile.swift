@@ -102,7 +102,7 @@ public final nonisolated class ResultsBinaryFile {
         var rs32 = UInt32(recordSize).littleEndian
         withUnsafeMutableBytes(of: &rs32) { header.replaceSubrange(20..<24, with: $0) }
         // factorCount
-        let factors = config.enabledFactors
+        let factors = config.factorLayouts.map(\.factor)   // order of storage
         var fc32 = UInt32(factors.count).littleEndian
         withUnsafeMutableBytes(of: &fc32) { header.replaceSubrange(24..<28, with: $0) }
         // coordinateFlags

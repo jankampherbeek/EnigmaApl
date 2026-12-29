@@ -320,7 +320,7 @@ struct SecondaryResults: View {
     private var sortedResults: [FactorResult] {
         secondaryModel.results
             .map { FactorResult(factor: $0.key, position: $0.value) }
-            .sorted { $0.factor.rawValue < $1.factor.rawValue }
+            .sorted { $0.factor.standardIndex < $1.factor.standardIndex }
     }
 
     private var foundMatches: [FoundAspect] {

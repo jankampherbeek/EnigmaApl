@@ -38,7 +38,7 @@ struct AllDeclinationsView: View {
                     longitude:   longitude
                 )
             }
-            .sorted { $0.factor.rawValue < $1.factor.rawValue }
+            .sorted { $0.factor.standardIndex < $1.factor.standardIndex }
     }
 
     private var obliquity: Double {

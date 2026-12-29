@@ -75,7 +75,7 @@ public nonisolated struct FactorsInSignsWorker {
             throw FactorsInSignsError.eclipticalNotEnabled
         }
 
-        let layouts = config.factorLayouts
+        let layouts = config.factorLayoutsInStandardOrder
         let recordCount = Int(binaryFile.recordCount)
 
         // Accumulators: [factorIndex][signIndex 0-11] → (dataCount, controlCount)

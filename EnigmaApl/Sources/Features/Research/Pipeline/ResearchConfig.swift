@@ -97,15 +97,16 @@ public nonisolated struct ResearchConfig: Codable, Sendable {
 
     // MARK: - Computed layout
 
-    /// Resolved `Factors` values from `enabledFactorIds`.
+    /// Resolved `Factors` values from `enabledFactorIds`, in the standard order.
     public var enabledFactors: [Factors] {
-        enabledFactorIds.compactMap { Factors(rawValue: $0) }
+        Factors.inStandardOrder(enabledFactorIds.compactMap { Factors(rawValue: $0) })
     }
 
-    /// Per-factor layout entries in stable order (Factors.allCases order, filtered to enabled).
+    /// Per-factor layout entries in the order of storage: by raw value. This order is part of the file format, it
+    /// should not follow the standard order of the factors: existing files would then be read incorrectly.
     public var factorLayouts: [FactorLayout] {
         var offset = 0
-        let ordered = Factors.allCases.filter { enabledFactors.contains($0) }
+        let ordered = enabledFactors.sorted { $0.rawValue < $1.rawValue }
         return ordered.map { factor in
             let layout = FactorLayout(
                 factor: factor,
@@ -117,6 +118,11 @@ public nonisolated struct ResearchConfig: Codable, Sendable {
             offset += layout.byteSize
             return layout
         }
+    }
+
+    /// The same layout entries (with the same offsets) in the standard order of the factors, to present results.
+    public var factorLayoutsInStandardOrder: [FactorLayout] {
+        factorLayouts.sorted { $0.factor.standardIndex < $1.factor.standardIndex }
     }
 
     /// Total byte size of the variable data region per record.

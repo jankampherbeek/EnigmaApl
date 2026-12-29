@@ -62,7 +62,7 @@ public nonisolated struct UnaspectWorker {
         guard config.useEcliptical else { throw UnaspectWorkerError.eclipticalNotEnabled }
         guard !aspectAngles.isEmpty else { throw UnaspectWorkerError.noAspectsConfigured }
 
-        let layouts = config.factorLayouts
+        let layouts = config.factorLayoutsInStandardOrder
         let recordCount = Int(binaryFile.recordCount)
         let n = layouts.count
 

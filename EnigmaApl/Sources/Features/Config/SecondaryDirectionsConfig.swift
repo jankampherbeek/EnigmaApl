@@ -6,14 +6,14 @@ import Foundation
 
 /// Configuration for secondary directions.
 public nonisolated struct SecondaryDirectionsConfig: Codable, Sendable {
-    public let factors: [Factors]
+    @InStandardOrder public var factors: [Factors]
     public let orb: Double
 
     public init(
         factors: [Factors] = SecondaryDirectionsConfig.defaultFactors,
         orb: Double = 1.0
     ) {
-        self.factors = factors
+        _factors = InStandardOrder(wrappedValue: factors)
         self.orb = orb
     }
 

@@ -40,7 +40,7 @@ struct SynastryMidpointsOrchestrator {
     static func inStandardOrder(_ matches: [MidpointMatch]) -> [MidpointMatch] {
         matches
             .map { match in
-                guard match.factor1.rawValue > match.factor2.rawValue else { return match }
+                guard match.factor1.standardIndex > match.factor2.standardIndex else { return match }
                 return MidpointMatch(
                     factor1: match.factor2,
                     factor2: match.factor1,
@@ -52,8 +52,8 @@ struct SynastryMidpointsOrchestrator {
                 )
             }
             .sorted {
-                ($0.factor1.rawValue, $0.factor2.rawValue, $0.matchingFactor.rawValue)
-                    < ($1.factor1.rawValue, $1.factor2.rawValue, $1.matchingFactor.rawValue)
+                ($0.factor1.standardIndex, $0.factor2.standardIndex, $0.matchingFactor.standardIndex)
+                    < ($1.factor1.standardIndex, $1.factor2.standardIndex, $1.matchingFactor.standardIndex)
             }
     }
 

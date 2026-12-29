@@ -48,8 +48,8 @@ public nonisolated enum PrimaryTimeKey: Int, CaseIterable, Codable, Sendable {
 
 /// Configuration for primary directions.
 public nonisolated struct PrimaryDirectionsConfig: Codable, Sendable {
-    public let promissors: [Factors]
-    public let significators: [Factors]
+    @InStandardOrder public var promissors: [Factors]
+    @InStandardOrder public var significators: [Factors]
     public let orb: Double
     public let method: PrimaryMethod
     public let approach: PrimaryApproach
@@ -63,8 +63,8 @@ public nonisolated struct PrimaryDirectionsConfig: Codable, Sendable {
         approach: PrimaryApproach = .mundane,
         timeKey: PrimaryTimeKey = .naibod
     ) {
-        self.promissors = promissors
-        self.significators = significators
+        _promissors = InStandardOrder(wrappedValue: promissors)
+        _significators = InStandardOrder(wrappedValue: significators)
         self.orb = orb
         self.method = method
         self.approach = approach
@@ -76,6 +76,6 @@ public nonisolated struct PrimaryDirectionsConfig: Codable, Sendable {
     ]
 
     public static let defaultSignificators: [Factors] = [
-        .sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn, .mc, .ascendant
+        .sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn, .ascendant, .mc
     ]
 }

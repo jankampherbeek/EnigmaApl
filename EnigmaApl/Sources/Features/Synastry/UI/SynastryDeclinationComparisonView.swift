@@ -97,7 +97,7 @@ struct SynastryDeclinationComparisonView: View {
                     .font(.callout)
             } else {
                 table(isFirst: isFirst, matches: matches.sorted {
-                    ($0.ownFactor.rawValue, $0.otherFactor.rawValue) < ($1.ownFactor.rawValue, $1.otherFactor.rawValue)
+                    ($0.ownFactor.standardIndex, $0.otherFactor.standardIndex) < ($1.ownFactor.standardIndex, $1.otherFactor.standardIndex)
                 }, scrollable: scrollable)
             }
         }

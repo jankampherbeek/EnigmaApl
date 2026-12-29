@@ -365,7 +365,7 @@ enum BlaSchemaPresentables {
         let knownPoints = sequence.filter { factors[$0] != nil }
         let extraPoints = factors.keys
             .filter { !sequence.contains($0) }
-            .sorted { $0.rawValue < $1.rawValue }
+            .sorted { $0.standardIndex < $1.standardIndex }
         return (knownPoints + extraPoints).map { point in
             let position = factors[point]!
             return PresentableReinforcementFactor(factor: BlaGlyphs.factorGlyph(point), position: position, positionGlyph: BlaGlyphs.signGlyph(position))

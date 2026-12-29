@@ -25,7 +25,11 @@ public nonisolated enum CalculationTypes: Int, CaseIterable, Sendable {
 
 // MARK: - Factors
 
-/// Factors, lights, planets, mathematical points etc. 
+/// Factors, lights, planets, mathematical points etc.
+///
+/// The order of the cases is the standard order in which factors are shown. The raw values do not follow that order:
+/// they are stored in configurations and research projects, so an existing raw value should never be changed.
+/// Use `standardIndex` to sort factors, not `rawValue`.
 public nonisolated enum Factors: Int, CaseIterable, Codable, Sendable {
     case sun = 0
     case moon = 1
@@ -39,26 +43,17 @@ public nonisolated enum Factors: Int, CaseIterable, Codable, Sendable {
     case neptune = 9
     case pluto = 10
     case northNode = 11
+    case southNode = 54
     case chiron = 13
-    case persephoneRam = 14
-    case hermesRam = 15
-    case demeterRam = 16
-    case cupidoUra = 17
-    case hadesUra = 18
-    case zeusUra = 19
-    case kronosUra = 20
-    case apollonUra = 21
-    case admetosUra = 22
-    case vulcanusUra = 23
-    case poseidonUra = 24
-    case eris = 25
     case pholus = 26
     case ceres = 27
     case pallas = 28
     case juno = 29
     case vesta = 30
-    case isis = 31
+    case hygieia = 41
+    case astraea = 42
     case nessus = 32
+    case eris = 25
     case huya = 33
     case varuna = 34
     case ixion = 35
@@ -67,24 +62,32 @@ public nonisolated enum Factors: Int, CaseIterable, Codable, Sendable {
     case orcus = 38
     case makemake = 39
     case sedna = 40
-    case hygieia = 41
-    case astraea = 42
+    case cupidoUra = 17
+    case hadesUra = 18
+    case zeusUra = 19
+    case kronosUra = 20
+    case apollonUra = 21
+    case admetosUra = 22
+    case vulcanusUra = 23
+    case poseidonUra = 24
+    case persephoneRam = 14
+    case hermesRam = 15
+    case demeterRam = 16
+    case isis = 31
+    case persephoneCarteret = 47
+    case vulcanusCarteret = 48
     case apogeeMean = 43
     case apogeeKoch = 44
     case apogeeInterpolated = 45
-    case persephoneCarteret = 47
-    case vulcanusCarteret = 48
-//    case perigeeInterpolated = 49
+    case apogeeDuval = 58
     case priapus = 50
     case priapusKoch = 51
-    case dragon = 52
-    case beast = 53
-    case southNode = 54
+    case priapusInterpolated = 60
+    case priapusDuval = 59
     case blackSun = 56
     case diamond = 57
-    case apogeeDuval = 58
-    case priapusDuval = 59
-    case priapusInterpolated = 60
+    case dragon = 52
+    case beast = 53
     case ascendant = 1001
     case mc = 1002
     case eastPoint = 1003
@@ -232,6 +235,12 @@ public nonisolated enum Factors: Int, CaseIterable, Codable, Sendable {
     /// Factors that are internal to a specific Progressive feature (LogTimeScale, AgePoint)
     /// and must not appear in general factor-selection UI (config screens, pickers, etc.).
     static let selectableCases: [Factors] = allCases.filter { $0 != .logTimeScale && $0 != .agePoint }
+
+    private static let standardIndices: [Factors: Int] =
+        Dictionary(uniqueKeysWithValues: allCases.enumerated().map { ($1, $0) })
+
+    /// Position of this factor in the standard order: the order of the cases in this enum.
+    var standardIndex: Int { Factors.standardIndices[self] ?? Int.max }
 
     /// Returns the given factors in the standard order: the order of this enum.
     static func inStandardOrder(_ factors: [Factors]) -> [Factors] {

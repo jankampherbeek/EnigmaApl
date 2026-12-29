@@ -88,7 +88,7 @@ struct ProgressiveCalendarTimelineCanvas: View {
             default: set.insert(Self.factor(for: event.kind))
             }
         }
-        return set.sorted { $0.rawValue < $1.rawValue }
+        return set.sorted { $0.standardIndex < $1.standardIndex }
     }
 
     private var otherEvents: [ProgressiveCalendarEvent] {

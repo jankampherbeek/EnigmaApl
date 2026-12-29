@@ -29,7 +29,7 @@ struct PrimaryDirectionsConfigTests {
     @Test("PrimaryDirectionsConfig: default significators are correct")
     func testDefaultSignificators() {
         let config = PrimaryDirectionsConfig()
-        let expected: [Factors] = [.sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn, .mc, .ascendant]
+        let expected: [Factors] = [.sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn, .ascendant, .mc]
         #expect(config.significators == expected)
     }
 

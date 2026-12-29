@@ -287,7 +287,7 @@ struct TransitResults: View {
     private var sortedResults: [FactorResult] {
         transitModel.results
             .map { FactorResult(factor: $0.key, position: $0.value) }
-            .sorted { $0.factor.rawValue < $1.factor.rawValue }
+            .sorted { $0.factor.standardIndex < $1.factor.standardIndex }
     }
 
     private var foundMatches: [FoundAspect] {

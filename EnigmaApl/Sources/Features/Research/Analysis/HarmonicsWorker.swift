@@ -52,7 +52,7 @@ public nonisolated struct HarmonicsWorker {
     public func run() throws -> HarmonicsResult {
         guard config.useEcliptical else { throw HarmonicsWorkerError.eclipticalNotEnabled }
 
-        let layouts = config.factorLayouts
+        let layouts = config.factorLayoutsInStandardOrder
         let recordCount = Int(binaryFile.recordCount)
         let n = layouts.count
         let h = Double(harmonicNumber)

@@ -281,7 +281,7 @@ struct SymbolicResults: View {
     private var sortedResults: [FactorResult] {
         symbolicModel.results
             .map { FactorResult(factor: $0.key, longitude: $0.value.longitude) }
-            .sorted { $0.factor.rawValue < $1.factor.rawValue }
+            .sorted { $0.factor.standardIndex < $1.factor.standardIndex }
     }
 
     private var foundMatches: [FoundAspect] {

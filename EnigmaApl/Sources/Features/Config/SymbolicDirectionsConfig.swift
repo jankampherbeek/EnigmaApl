@@ -20,7 +20,7 @@ public nonisolated enum SymbolicTimeKey: Int, CaseIterable, Codable, Sendable {
 
 /// Configuration for symbolic directions.
 public nonisolated struct SymbolicDirectionsConfig: Codable, Sendable {
-    public let factors: [Factors]
+    @InStandardOrder public var factors: [Factors]
     public let orb: Double
     public let timeKey: SymbolicTimeKey
 
@@ -29,13 +29,13 @@ public nonisolated struct SymbolicDirectionsConfig: Codable, Sendable {
         orb: Double = 1.0,
         timeKey: SymbolicTimeKey = .oneDegree
     ) {
-        self.factors = factors
+        _factors = InStandardOrder(wrappedValue: factors)
         self.orb = orb
         self.timeKey = timeKey
     }
 
     public static let defaultFactors: [Factors] = [
         .sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn,
-        .uranus, .neptune, .pluto, .chiron, .northNode, .mc, .ascendant
+        .uranus, .neptune, .pluto, .northNode, .chiron, .ascendant, .mc
     ]
 }

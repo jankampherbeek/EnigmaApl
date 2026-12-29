@@ -31,8 +31,7 @@ struct AllHarmonicsView: View {
             harmonic: harmonicNumber
         )
         // Show the factors in the order of the Factors enum (same as EnigmaWin).
-        let order = Dictionary(uniqueKeysWithValues: Factors.allCases.enumerated().map { ($1, $0) })
-        return positions.sorted { (order[$0.factor] ?? Int.max) < (order[$1.factor] ?? Int.max) }
+        return positions.sorted { $0.factor.standardIndex < $1.factor.standardIndex }
     }
 
     var body: some View {

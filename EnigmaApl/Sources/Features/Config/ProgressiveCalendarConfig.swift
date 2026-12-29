@@ -16,12 +16,12 @@ public nonisolated struct ProgressiveCalendarConfig: Codable, Sendable {
     public let useSecondaryDirections: Bool
     public let useSymbolicDirections: Bool
 
-    public let transitFactors: [Factors]
-    public let secondaryDirectionFactors: [Factors]
-    public let symbolicDirectionFactors: [Factors]
+    @InStandardOrder public var transitFactors: [Factors]
+    @InStandardOrder public var secondaryDirectionFactors: [Factors]
+    @InStandardOrder public var symbolicDirectionFactors: [Factors]
     public let symbolicKey: SymbolicKeys
 
-    public let radixFactors: [Factors]
+    @InStandardOrder public var radixFactors: [Factors]
     public let aspects: [Aspects]
 
     public let aspectOrb: Double
@@ -62,11 +62,11 @@ public nonisolated struct ProgressiveCalendarConfig: Codable, Sendable {
         self.useTransits = useTransits
         self.useSecondaryDirections = useSecondaryDirections
         self.useSymbolicDirections = useSymbolicDirections
-        self.transitFactors = transitFactors
-        self.secondaryDirectionFactors = secondaryDirectionFactors
-        self.symbolicDirectionFactors = symbolicDirectionFactors
+        _transitFactors = InStandardOrder(wrappedValue: transitFactors)
+        _secondaryDirectionFactors = InStandardOrder(wrappedValue: secondaryDirectionFactors)
+        _symbolicDirectionFactors = InStandardOrder(wrappedValue: symbolicDirectionFactors)
         self.symbolicKey = symbolicKey
-        self.radixFactors = radixFactors
+        _radixFactors = InStandardOrder(wrappedValue: radixFactors)
         self.aspects = aspects
         self.aspectOrb = aspectOrb
         self.parallelOrb = parallelOrb

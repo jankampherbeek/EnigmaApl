@@ -76,9 +76,14 @@ final class SynastryModel: ObservableObject {
 
     /// Adds an already-calculated chart (e.g. from the current ChartSession) to the selection.
     /// A new selection never replaces an existing one; duplicates (by name + JulianDay) are ignored.
+    /// The search is finished as soon as a second (or later) chart is selected, so the search results are removed.
     func addFromSession(_ named: NamedChart) {
         guard !selectedCharts.contains(where: { $0.name == named.name && $0.chart.JulianDay == named.chart.JulianDay }) else { return }
         selectedCharts.append(named)
+        if canCombine {
+            searchResults = []
+            searchError = nil
+        }
     }
 
     func removeChart(id: UUID) {

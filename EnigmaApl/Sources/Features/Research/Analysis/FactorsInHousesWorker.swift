@@ -65,7 +65,7 @@ public nonisolated struct FactorsInHousesWorker {
     public func run() throws -> FactorsInHousesResult {
         guard config.useEcliptical else { throw FactorsInHousesError.eclipticalNotEnabled }
 
-        let layouts = config.factorLayouts
+        let layouts = config.factorLayoutsInStandardOrder
         let recordCount = Int(binaryFile.recordCount)
         guard !cuspLongitudesByRecord.isEmpty else { throw FactorsInHousesError.noCuspData }
         let nrOfHouses = cuspLongitudesByRecord[0].count

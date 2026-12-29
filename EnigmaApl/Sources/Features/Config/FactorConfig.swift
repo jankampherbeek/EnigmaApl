@@ -24,10 +24,17 @@ public nonisolated struct FactorSettings: Codable, Equatable, Sendable {
 
 /// Configuration for which celestial factors are active and how they participate in orb calculations.
 public nonisolated struct FactorConfig: Codable, Sendable {
+    /// Always in the standard order of the factors.
     public let factorSettings: [FactorSettings]
 
     public init(factorSettings: [FactorSettings] = FactorConfig.defaultSettings) {
-        self.factorSettings = factorSettings
+        self.factorSettings = factorSettings.sorted { $0.factor.standardIndex < $1.factor.standardIndex }
+    }
+
+    /// A saved configuration can have another order.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(factorSettings: try container.decode([FactorSettings].self, forKey: .factorSettings))
     }
 
     /// Default western tropical configuration: classic planets and angles active, all others inactive.

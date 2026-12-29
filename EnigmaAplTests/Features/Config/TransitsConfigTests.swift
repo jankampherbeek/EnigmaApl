@@ -17,7 +17,7 @@ struct TransitsConfigTests {
     func testDefaultFactors() {
         let config = TransitsConfig()
         let expected: [Factors] = [.sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn,
-                                    .uranus, .neptune, .pluto, .chiron, .northNode]
+                                    .uranus, .neptune, .pluto, .northNode, .chiron]
         #expect(config.factors == expected)
     }
 

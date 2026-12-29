@@ -58,7 +58,7 @@ public nonisolated struct MidpointsWorker {
         guard config.useEcliptical else { throw MidpointsWorkerError.eclipticalNotEnabled }
         guard !dialSizes.isEmpty   else { throw MidpointsWorkerError.noDialSizesConfigured }
 
-        let layouts = config.factorLayouts
+        let layouts = config.factorLayoutsInStandardOrder
         let recordCount = Int(binaryFile.recordCount)
         let n = layouts.count
 
@@ -136,9 +136,9 @@ public nonisolated struct MidpointsWorker {
             ))
         }
         return MidpointsResult(counts: counts.sorted {
-            if $0.factorA.rawValue != $1.factorA.rawValue { return $0.factorA.rawValue < $1.factorA.rawValue }
-            if $0.factorB.rawValue != $1.factorB.rawValue { return $0.factorB.rawValue < $1.factorB.rawValue }
-            return $0.occupant.rawValue < $1.occupant.rawValue
+            if $0.factorA.standardIndex != $1.factorA.standardIndex { return $0.factorA.standardIndex < $1.factorA.standardIndex }
+            if $0.factorB.standardIndex != $1.factorB.standardIndex { return $0.factorB.standardIndex < $1.factorB.standardIndex }
+            return $0.occupant.standardIndex < $1.occupant.standardIndex
         }, skippedRecords: skipped)
     }
 }

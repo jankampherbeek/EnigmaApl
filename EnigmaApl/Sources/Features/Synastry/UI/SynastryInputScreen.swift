@@ -47,7 +47,9 @@ struct SynastryInputScreen: View {
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SynastryKeys.helpInput))
         }
-        .onChange(of: synastryModel.selectedCharts.map(\.id)) { _, _ in
+        .onChange(of: synastryModel.selectedCharts.map(\.id)) { oldIds, newIds in
+            // The model removes the search results; an empty query also prevents the text 'no results'.
+            if newIds.count > oldIds.count && synastryModel.canCombine { query = "" }
             synastryNav.closeResult()
         }
     }

@@ -55,7 +55,7 @@ public nonisolated struct ParallelsWorker {
     public func run() throws -> ParallelsResult {
         guard config.useEquatorial else { throw ParallelsWorkerError.equatorialNotEnabled }
 
-        let layouts = config.factorLayouts
+        let layouts = config.factorLayoutsInStandardOrder
         let recordCount = Int(binaryFile.recordCount)
         let n = layouts.count
 

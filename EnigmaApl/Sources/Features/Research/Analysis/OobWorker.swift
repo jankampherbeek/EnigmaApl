@@ -60,7 +60,7 @@ public nonisolated struct OobWorker {
     public func run() throws -> OobResult {
         guard config.useEquatorial else { throw OobWorkerError.equatorialNotEnabled }
 
-        let layouts = config.factorLayouts
+        let layouts = config.factorLayoutsInStandardOrder
         let recordCount = Int(binaryFile.recordCount)
         let n = layouts.count
 

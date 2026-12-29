@@ -19,7 +19,7 @@ struct SymbolicDirectionsConfigTests {
     func testDefaultFactors() {
         let config = SymbolicDirectionsConfig()
         let expected: [Factors] = [.sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn,
-                                    .uranus, .neptune, .pluto, .chiron, .northNode, .mc, .ascendant]
+                                    .uranus, .neptune, .pluto, .northNode, .chiron, .ascendant, .mc]
         #expect(config.factors == expected)
     }
 

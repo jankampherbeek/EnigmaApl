@@ -66,7 +66,7 @@ public nonisolated struct AspectsWorker {
         guard config.useEcliptical else { throw AspectsWorkerError.eclipticalNotEnabled }
         guard !aspectAngles.isEmpty else { throw AspectsWorkerError.noAspectsConfigured }
 
-        let layouts = config.factorLayouts
+        let layouts = config.factorLayoutsInStandardOrder
         let recordCount = Int(binaryFile.recordCount)
         let n = layouts.count
         let m = aspectAngles.count

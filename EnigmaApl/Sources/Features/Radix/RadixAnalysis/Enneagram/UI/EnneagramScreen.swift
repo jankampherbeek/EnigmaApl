@@ -19,7 +19,7 @@ struct EnneagramOptionsView: View {
     /// Display order matches the Windows reference application.
     private static let supportedFactors: [Factors] = [
         .sun, .moon, .mercury, .venus, .mars, .jupiter, .saturn,
-        .uranus, .neptune, .pluto, .chiron, .northNode, .apogeeMean
+        .uranus, .neptune, .pluto, .northNode, .chiron, .apogeeMean
     ]
 
     private func t(_ key: String) -> String {

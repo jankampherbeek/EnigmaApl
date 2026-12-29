@@ -109,7 +109,7 @@ struct ZodiacDivisionsResultsView: View {
 
     private var positionsTab: some View {
         // The table shows the factors in the standard order; the wheel uses the order of the angles.
-        let rows = computedRows.sorted { $0.factor.rawValue < $1.factor.rawValue }
+        let rows = computedRows.sorted { $0.factor.standardIndex < $1.factor.standardIndex }
         return Group {
             if rows.isEmpty {
                 Text(t(ZodiacDivisionsKeys.noResults))

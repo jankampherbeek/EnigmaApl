@@ -25,7 +25,7 @@ final class BlaSchemaOrchestrator {
         let knownPoints = sequence.filter { chart.points[$0] != nil }
         let extraPoints = chart.points.keys
             .filter { !sequence.contains($0) }
-            .sorted { $0.rawValue < $1.rawValue }
+            .sorted { $0.standardIndex < $1.standardIndex }
         let orderedPoints = knownPoints + extraPoints
         let details = orderedPoints.map { BlaSchemaPositions.createBlaPointDetails(point: $0, chart: chart) }
         self.pointDetails = details

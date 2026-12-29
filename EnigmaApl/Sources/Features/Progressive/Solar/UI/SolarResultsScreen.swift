@@ -391,7 +391,7 @@ struct SolarResultsScreen: View {
     private var sortedPositions: [FactorPosition] {
         solarReturnModel.positions
             .map { FactorPosition(factor: $0.key, position: $0.value) }
-            .sorted { $0.factor.rawValue < $1.factor.rawValue }
+            .sorted { $0.factor.standardIndex < $1.factor.standardIndex }
     }
 
     /// Builds the solar WheelPlotItems positioned on the radix ascendant.

@@ -410,8 +410,8 @@ nonisolated struct ResultsExporter {
             if seen.insert(key).inserted { pairs.append((c.factor1, c.factor2)) }
         }
         pairs.sort {
-            if $0.0.rawValue != $1.0.rawValue { return $0.0.rawValue < $1.0.rawValue }
-            return $0.1.rawValue < $1.1.rawValue
+            if $0.0.standardIndex != $1.0.standardIndex { return $0.0.standardIndex < $1.0.standardIndex }
+            return $0.1.standardIndex < $1.1.standardIndex
         }
 
         func parallelCount(_ f1: Factors, _ f2: Factors, isContra: Bool) -> (data: Int, control: Int) {

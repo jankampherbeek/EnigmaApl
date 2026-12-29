@@ -2293,8 +2293,8 @@ private struct ParallelsResultView: View {
             if seen.insert(key).inserted { pairs.append((c.factor1, c.factor2)) }
         }
         return pairs.sorted {
-            if $0.0.rawValue != $1.0.rawValue { return $0.0.rawValue < $1.0.rawValue }
-            return $0.1.rawValue < $1.1.rawValue
+            if $0.0.standardIndex != $1.0.standardIndex { return $0.0.standardIndex < $1.0.standardIndex }
+            return $0.1.standardIndex < $1.1.standardIndex
         }
     }
 

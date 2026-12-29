@@ -342,7 +342,7 @@ struct DeclinationDiagramView: View {
                     declination: position.declination
                 )
             }
-            .sorted { $0.factor.rawValue < $1.factor.rawValue }   // order of the Factors enum
+            .sorted { $0.factor.standardIndex < $1.factor.standardIndex }   // order of the Factors enum
     }
 
     private var obliquity: Double {
