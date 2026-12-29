@@ -64,7 +64,7 @@
 "view.researchprojectdetailscreen.label.projectiontype"     = "Projectietype";
 "view.researchprojectdetailscreen.label.lunarnode"          = "Maansknoop type";
 "view.researchprojectdetailscreen.label.blackmoon"          = "Zwarte Maan correctie";
-"view.researchprojectdetailscreen.label.lotstype"           = "Loten type";
+"view.researchprojectdetailscreen.label.lotstype"           = "Lots-type";
 "view.researchprojectdetailscreen.label.datafile"           = "Gegevensbestand";
 "view.researchprojectdetailscreen.button.selectfile"        = "Kies bestand...";
 "view.researchprojectdetailscreen.label.filetype"           = "Bestandstype";

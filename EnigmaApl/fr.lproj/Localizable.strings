@@ -368,8 +368,8 @@
 "enum.radixinspector.analysisvsp" = "Point Étoile de Vénus";
 "enum.radixinspector.analysisparans" = "Parans";
 "enum.radixinspector.analysisharmonicorbs" = "Orbes harmoniques";
-"enum.radixinspector.analysislots" = "Parts helléniques";
-"enum.radixinspector.analysisblaschema" = "Schéma BLA";
+"enum.radixinspector.analysislots" = "Parts hellénistiques";
+"enum.radixinspector.analysisblaschema" = "Schéma ILA";
 "enum.radixinspector.analysiscountings" = "Comptages";
 "enum.radixinspector.analysisharmonicexactaspects" = "Aspects exacts dans les harmoniques";
 "enum.radixinspector.newchart" = "Nouveau thème natal";

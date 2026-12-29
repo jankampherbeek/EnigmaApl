@@ -41,6 +41,7 @@ nonisolated struct BlaSchemaKeys {
     static let housePositionsTitle = "view.blaschemascreen.positions.houses.title"
 
     // Shared column headers
+    static let colFactor = "view.blaschemascreen.col.factor"
     static let colPosition = "view.blaschemascreen.col.position"
     static let colHouse = "view.blaschemascreen.col.house"
     static let colCusp = "view.blaschemascreen.col.cusp"

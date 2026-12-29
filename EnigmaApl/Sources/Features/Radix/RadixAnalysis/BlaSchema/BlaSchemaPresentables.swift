@@ -53,6 +53,7 @@ enum BlaDetailKind: CaseIterable, Hashable {
 struct PresentableBlaPosition: Identifiable {
     let id = UUID()
     let factor: String
+    let factorName: String
     let position: String
     let sign: String
     let house: String
@@ -158,6 +159,10 @@ private enum BlaGlyphs {
     static func factorGlyph(_ factor: Factors) -> String {
         GlyphSelector.getGlyphForFactor(factor)
     }
+
+    static func factorName(_ factor: Factors) -> String {
+        NSLocalizedString(factor.localizedName, bundle: .main, comment: "")
+    }
 }
 
 // MARK: - Factories
@@ -171,7 +176,8 @@ enum BlaSchemaPresentables {
             let (dms, sign, _) = PositionInDegreesConversion.DoubleToDmsSign(normalized(pd.longitude))
             let signGlyph = sign.map { GlyphSelector.getGlyphForSign($0) } ?? "?"
             return PresentableBlaPosition(
-                factor: BlaGlyphs.factorGlyph(pd.point), position: dms, sign: signGlyph,
+                factor: BlaGlyphs.factorGlyph(pd.point), factorName: BlaGlyphs.factorName(pd.point),
+                position: dms, sign: signGlyph,
                 house: "\(pd.house)", decanate: BlaGlyphs.decanateGlyph(pd.decanate)
             )
         }

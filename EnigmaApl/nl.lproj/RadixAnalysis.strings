@@ -15,8 +15,8 @@
 "view.analysisscreen.btn.fixstars"             = "Vaste sterren";
 "view.analysisscreen.btn.parans"               = "Paranen";
 "view.analysisscreen.btn.harmonicorbs"         = "Harmonic orbs";
-"view.analysisscreen.btn.lots"                 = "Hellenistische loten";
-"view.analysisscreen.btn.blaschema"            = "BLA Schema";
+"view.analysisscreen.btn.lots"                 = "Hellenistische lots";
+"view.analysisscreen.btn.blaschema"            = "ZLA schema";
 "view.analysisscreen.btn.countings"            = "Tellingen";
 "view.analysisscreen.help"                     = "Het analyse-scherm geeft toegang tot analytische hulpmiddelen. Aspecten toont aspectrelaties tussen factoren. Middelpunten toont middelpuntstructuren en bezette middelpunten. Harmonics toont posities in harmonics en resonanties.";
 "view.analysisscreen.group.general"            = "Algemeen";

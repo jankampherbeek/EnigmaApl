@@ -369,7 +369,7 @@
 "enum.radixinspector.analysisparans" = "Parans";
 "enum.radixinspector.analysisharmonicorbs" = "Harmonic Orbs";
 "enum.radixinspector.analysislots" = "Hellenistic lots";
-"enum.radixinspector.analysisblaschema" = "BLA Schema";
+"enum.radixinspector.analysisblaschema" = "ILA schema";
 "enum.radixinspector.analysiscountings" = "Countings";
 "enum.radixinspector.analysisharmonicexactaspects" = "Harmonic exact aspects";
 "enum.radixinspector.newchart" = "New Chart";

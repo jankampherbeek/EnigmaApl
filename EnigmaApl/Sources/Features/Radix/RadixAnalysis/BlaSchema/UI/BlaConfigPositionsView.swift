@@ -43,6 +43,7 @@ struct BlaConfigPositionsView: View {
                 title: t(BlaSchemaKeys.positionsTitle),
                 columns: [
                     BlaTableColumn("", width: 30),
+                    BlaTableColumn(t(BlaSchemaKeys.colFactor), width: 200),
                     BlaTableColumn(t(BlaSchemaKeys.colPosition), width: 100, alignment: .trailing),
                     BlaTableColumn("", width: 24),
                     BlaTableColumn(t(BlaSchemaKeys.colHouse), width: 50, alignment: .trailing),
@@ -51,6 +52,7 @@ struct BlaConfigPositionsView: View {
                 rows: model.blaPositions.map { pos in
                     [
                         BlaCell(pos.factor, kind: .glyph),
+                        BlaCell(pos.factorName),
                         BlaCell(pos.position),
                         BlaCell(pos.sign, kind: .glyph),
                         BlaCell(pos.house),

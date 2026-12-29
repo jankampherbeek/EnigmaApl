@@ -27,7 +27,7 @@
 
 // Ergebnisse
 "view.primdir.results.title"                = "Primäre Direktionen";
-"view.primdir.results.noresults"            = "Geben Sie einen Datumsbereich ein und klicken Sie auf Berechnen, um primäre Direktionen zu sehen.";
+"view.primdir.results.noresults"            = "Geben Sie einen Datumsbereich ein oder wählen Sie ein Ereignis aus und klicken Sie auf Berechnen, um primäre Direktionen zu sehen.";
 "view.primdir.results.noresults.event"      = "Wählen Sie ein Ereignis aus und klicken Sie auf Berechnen, um aktive primäre Direktionen zu sehen.";
 "view.primdir.results.nohits"              = "Keine primären Direktionen im ausgewählten Zeitraum gefunden.";
 "view.primdir.results.nohits.event"        = "Keine primären Direktionen innerhalb des Orbs am ausgewählten Ereignisdatum.";

@@ -63,7 +63,7 @@
 "view.configedit.calc.observerposition"      = "Position de l'observateur";
 "view.configedit.calc.projectiontype"        = "Type de projection";
 "view.configedit.calc.lunarnode"             = "Nœud lunaire";
-"view.configedit.calc.lotstype"              = "Sorts";
+"view.configedit.calc.lotstype"              = "Parts";
 "view.configedit.calc.stationarypercentage"  = "% stationnaire";
 "view.configedit.calc.slowpercentage"        = "% lent";
 "view.configedit.calc.stationaryfooter"      = "Pourcentage de vitesse pour stationnaire.";
@@ -215,7 +215,7 @@
 "view.configedit.calc.help.line1" = "Indiquez ce que vous souhaitez utiliser pour le calcul.";
 "view.configedit.calc.help.line2" = "Si vous souhaitez utiliser la parallaxe, choisissez Topocentrique pour 'Observateur'.";
 "view.configedit.calc.help.line3" = "Laissez le type de projection sur 'Par défaut : bidimensionnel'. Choisissez 'Longitude oblique' uniquement si vous travaillez avec la méthode de l'École du Bélier.";
-"view.configedit.calc.help.line5" = "Choisissez 'Avec secte' si vous souhaitez faire la distinction entre le jour et la nuit pour la Part de Fortune et d'autres sorts. Sinon, choisissez 'Sans secte'.";
+"view.configedit.calc.help.line5" = "Choisissez 'Avec secte' si vous souhaitez faire la distinction entre le jour et la nuit pour la Part de Fortune et d'autres parts. Sinon, choisissez 'Sans secte'.";
 "view.configedit.calc.help.line6" = "Avec 'Stationnaire' et 'Lent', vous indiquez à quel pourcentage de la vitesse quotidienne moyenne vous considérez une planète comme stationnaire ou lente.";
 "view.configedit.calc.help.line7" = "Cliquez sur le bouton 'Enregistrer' dans la barre d'outils pour valider vos modifications.";
 "view.configedit.calc.help.line8" = "Lorsque vous avez terminé vos modifications, cliquez sur le bouton 'Retour à l'aperçu' dans la barre d'outils pour revenir à la vue d'ensemble de la configuration.";

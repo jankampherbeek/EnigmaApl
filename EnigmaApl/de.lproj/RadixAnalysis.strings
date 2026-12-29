@@ -15,8 +15,8 @@
 "view.analysisscreen.btn.fixstars"             = "Fixsterne";
 "view.analysisscreen.btn.parans"               = "Parans";
 "view.analysisscreen.btn.harmonicorbs"         = "Harmonic-Orbis";
-"view.analysisscreen.btn.lots"                 = "Hellenistische Lose";
-"view.analysisscreen.btn.blaschema"            = "BLA-Schema";
+"view.analysisscreen.btn.lots"                 = "Hellenistische Lots";
+"view.analysisscreen.btn.blaschema"            = "ILA-Schema";
 "view.analysisscreen.btn.countings"            = "Zählungen";
 "view.analysisscreen.help"                     = "Der Analyse-Bildschirm bietet Zugang zu analytischen Werkzeugen. Aspekte zeigt Aspektbeziehungen zwischen Faktoren. Halbsummen zeigt Halbsummenstrukturen und besetzte Halbsummen. Harmonics zeigt Positionen in Harmonics und Resonanzen.";
 "view.analysisscreen.group.general"            = "Allgemein";

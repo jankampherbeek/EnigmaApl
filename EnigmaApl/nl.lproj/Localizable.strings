@@ -368,8 +368,8 @@
 "enum.radixinspector.analysisvsp" = "Venus Sterpunt";
 "enum.radixinspector.analysisparans" = "Paranen";
 "enum.radixinspector.analysisharmonicorbs" = "Harmonic orbs";
-"enum.radixinspector.analysislots" = "Hellenistische loten";
-"enum.radixinspector.analysisblaschema" = "BLA Schema";
+"enum.radixinspector.analysislots" = "Hellenistische lots";
+"enum.radixinspector.analysisblaschema" = "ZLA schema";
 "enum.radixinspector.analysiscountings" = "Tellingen";
 "enum.radixinspector.analysisharmonicexactaspects" = "Exacte aspecten in harmonics";
 "enum.radixinspector.newchart" = "Nieuwe horoscoop";

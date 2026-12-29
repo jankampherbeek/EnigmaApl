@@ -1,6 +1,6 @@
 /* BlaSchema.strings (en) */
 
-"view.blaschemascreen.title" = "BLA Schema";
+"view.blaschemascreen.title" = "ILA schema";
 "view.blaschemascreen.nochart" = "No chart selected.";
 "view.blaschemascreen.explanation" = "This schema was originally developed by the Dutch researcher/astrologer Cees Jansen. It is based on the 'Invisible Luminaries Astrology' as defined by the Dutch astrologer George Bode. Familiarity with this technique is required to use this schema.";
 
@@ -29,6 +29,7 @@
 "view.blaschemascreen.positions.title" = "Positions";
 "view.blaschemascreen.positions.houses.title" = "Houses";
 
+"view.blaschemascreen.col.factor" = "Factor";
 "view.blaschemascreen.col.position" = "Position";
 "view.blaschemascreen.col.house" = "House";
 "view.blaschemascreen.col.cusp" = "Cusp";

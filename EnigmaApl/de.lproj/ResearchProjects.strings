@@ -64,7 +64,7 @@
 "view.researchprojectdetailscreen.label.projectiontype"     = "Projektionstyp";
 "view.researchprojectdetailscreen.label.lunarnode"          = "Mondknoten-Typ";
 "view.researchprojectdetailscreen.label.blackmoon"          = "Schwarzmond-Korrektur";
-"view.researchprojectdetailscreen.label.lotstype"           = "Los-Typ";
+"view.researchprojectdetailscreen.label.lotstype"           = "Lots-Typ";
 "view.researchprojectdetailscreen.label.datafile"           = "Datendatei";
 "view.researchprojectdetailscreen.button.selectfile"        = "Datei auswählen...";
 "view.researchprojectdetailscreen.label.filetype"           = "Dateityp";
