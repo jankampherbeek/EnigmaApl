@@ -808,20 +808,22 @@ struct ResearchProjectConfigScreen: View {
             ? researchDoubleFromSexagesimal(parallelOrbDeg, parallelOrbMin)
             : nil
 
-        let enabledAspectIds: [Int]? = (draft.inquiry == .aspects)
-            ? selectedAspects.map(\.rawValue).sorted()
-            : nil
+        // Aspects: the aspects selected in this screen. Unaspected: the aspects that are in use in the configuration.
+        let enabledAspectIds: [Int]? = switch draft.inquiry {
+        case .aspects:  selectedAspects.map(\.rawValue).sorted()
+        case .unaspect: activeConfig?.aspectConfig.usedAspectIds
+        default:        nil
+        }
 
         // Orb percentages of factors and aspects, used for the aspect orb (as in the radix analysis).
         var factorOrbPercentages: [OrbPercentage]? = nil
         var aspectOrbPercentages: [OrbPercentage]? = nil
-        // Aspects: only the selected aspects. Unaspected: all aspects, as that inquiry checks every aspect.
         if draft.inquiry == .aspects || draft.inquiry == .unaspect, let config = activeConfig {
             factorOrbPercentages = config.factorConfig.factorSettings
                 .filter { selectedFactors.contains($0.factor) }
                 .map { OrbPercentage(id: $0.factor.rawValue, percentage: $0.orbPercentage) }
             aspectOrbPercentages = config.aspectConfig.aspectSettings
-                .filter { draft.inquiry == .unaspect || selectedAspects.contains($0.aspect) }
+                .filter { (enabledAspectIds ?? []).contains($0.aspect.rawValue) }
                 .map { OrbPercentage(id: $0.aspect.rawValue, percentage: $0.orbPercentage) }
         }
 

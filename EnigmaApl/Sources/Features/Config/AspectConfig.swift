@@ -61,6 +61,11 @@ public nonisolated struct AspectConfig: Codable, Sendable {
         self.aspectSettings = aspectSettings
     }
 
+    /// Raw values of the aspects that are in use, in ascending order.
+    public var usedAspectIds: [Int] {
+        aspectSettings.filter(\.isUsed).map(\.aspect.rawValue).sorted()
+    }
+
     public static let defaultSettings: [AspectSettings] = Aspects.allCases.map { aspect in
         switch aspect {
         case .conjunction, .opposition:

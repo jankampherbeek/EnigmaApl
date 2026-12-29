@@ -58,7 +58,9 @@ public nonisolated struct ResearchConfig: Codable, Sendable {
 
     // MARK: - Optional inquiry-specific settings
 
-    /// Aspect raw values (Int) selected for this project. Only used when inquiry == .aspects.
+    /// Aspect raw values (Int) for this project. Only used when inquiry == .aspects (the selected aspects)
+    /// or .unaspect (the aspects in use in the configuration). nil for older .unaspect projects: these use
+    /// a fixed list of aspects.
     public let enabledAspectIds: [Int]?
     /// Override orb in degrees for aspects. nil = use the value from OrbConfig.
     public let aspectOrbOverride: Double?
@@ -77,8 +79,8 @@ public nonisolated struct ResearchConfig: Codable, Sendable {
     /// Orb percentages of the selected factors, copied from the configuration. Only used when
     /// inquiry == .aspects or .unaspect. nil (older projects) = 100% for every factor.
     public let factorOrbPercentages: [OrbPercentage]?
-    /// Orb percentages of the aspects, copied from the configuration: the selected aspects for
-    /// .aspects, all aspects for .unaspect. nil (older projects) = 100% for every aspect.
+    /// Orb percentages of the aspects, copied from the configuration, for the aspects in
+    /// `enabledAspectIds`. nil (older projects) = 100% for every aspect.
     public let aspectOrbPercentages: [OrbPercentage]?
 
     // MARK: - Derived coordinate flags
