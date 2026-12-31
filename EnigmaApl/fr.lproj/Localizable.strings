@@ -380,7 +380,7 @@
 "enum.progressivesection.events" = "Événements";
 "enum.progressivesection.primary" = "Directions primaires";
 "enum.progressivesection.secondary" = "Directions secondaires";
-"enum.progressivesection.transit" = "Transit";
+"enum.progressivesection.transit" = "Transits";
 "enum.progressivesection.symbolic" = "Directions symboliques";
 "enum.progressivesection.solar" = "Solaire";
 "enum.progressivesection.prenatal" = "PréNatal";

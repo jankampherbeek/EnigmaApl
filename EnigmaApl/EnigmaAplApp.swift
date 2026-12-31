@@ -65,9 +65,11 @@ struct EnigmaAplApp: App {
             SettingsScreen()
         }
 
-        Window("Over Enigma", id: "about") {
+        Window(Text(NSLocalizedString("about.title", tableName: "About", bundle: .main, comment: "")), id: "about") {
             AboutView()
         }
         .windowResizability(.contentSize)
+        // Prevents the automatic item for this window in the Window menu
+        .commandsRemoved()
     }
 }
