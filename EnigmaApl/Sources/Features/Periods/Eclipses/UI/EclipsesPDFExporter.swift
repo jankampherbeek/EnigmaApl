@@ -210,10 +210,10 @@ struct EclipsesPDFExporter {
 
     private static func formatDateTime(_ jd: Double, seWrapper: SEWrapper) -> String {
         let dt     = seWrapper.dateFromJulianDay(jd)
-        let hour   = Int(dt.Time.HourDecimal)
-        let minute = Int((dt.Time.HourDecimal - Double(hour)) * 60)
-        return String(format: "%d-%02d-%02d %02d:%02d",
-                      dt.Date.Year, dt.Date.Month, dt.Date.Day, hour, minute)
+        let totalSeconds = min(Int((dt.Time.HourDecimal * 3600.0).rounded()), 86_399)
+        return String(format: "%d-%02d-%02d %02d:%02d:%02d",
+                      dt.Date.Year, dt.Date.Month, dt.Date.Day,
+                      totalSeconds / 3600, totalSeconds % 3600 / 60, totalSeconds % 60)
     }
 
     private static func formatDegrees(_ longitude: Double) -> String {

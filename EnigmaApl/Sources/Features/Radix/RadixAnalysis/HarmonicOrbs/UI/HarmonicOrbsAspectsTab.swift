@@ -91,7 +91,7 @@ struct HarmonicOrbsAspectsTab: View {
 
     // Column widths for the list table
     private let glyphW: CGFloat = 60
-    private let orbW: CGFloat   = 70
+    private let orbW: CGFloat   = 85
     private let exactW: CGFloat = 100
 
     // MARK: Computed data
@@ -134,7 +134,7 @@ struct HarmonicOrbsAspectsTab: View {
     }
 
     private var rows: [AspectRow] {
-        foundAspects.map(makeRow)
+        AspectsOrchestrator.sortedByExactness(foundAspects).map(makeRow)
     }
 
     // MARK: Body
@@ -253,8 +253,7 @@ struct HarmonicOrbsAspectsTab: View {
     }
 
     private func orbText(_ orb: Double) -> String {
-        let totalMin = Int(abs(orb) * 60)
-        return "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
+        PositionInDegreesConversion.DoubleToDms(orb)
     }
 
     private func t(_ key: String) -> String {

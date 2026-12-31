@@ -18,7 +18,7 @@ struct ProgressiveCalendarResultsScreen: View {
 
     private let glyphW: CGFloat = 32
     private let dateW: CGFloat = 150
-    private let orbW: CGFloat = 70
+    private let orbW: CGFloat = 85
     private let targetW: CGFloat = 60
     private let typeW: CGFloat = 60
     private let posW: CGFloat = 110
@@ -327,8 +327,7 @@ struct ProgressiveCalendarResultsScreen: View {
     // MARK: - Formatting helpers
 
     private func orbText(_ orb: Double) -> String {
-        let totalMin = Int(abs(orb) * 60)
-        return "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
+        PositionInDegreesConversion.DoubleToDms(orb)
     }
 
     private func dateTimeStr(_ jd: Double) -> String {

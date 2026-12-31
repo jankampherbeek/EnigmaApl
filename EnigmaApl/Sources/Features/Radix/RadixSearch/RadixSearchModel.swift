@@ -60,14 +60,8 @@ final class RadixSearchModel: ObservableObject {
         return parseTimeZoneOffset(preferredDT?.timeZoneIdentifier ?? "+00:00")
     }
 
-    /// Parses a timezone identifier string like "+01:00" or "-05:30" into decimal hours.
+    /// Parses a timezone identifier string like "+01:00", "-05:30" or "+00:19:32" into decimal hours.
     static func parseTimeZoneOffset(_ identifier: String) -> Double {
-        guard identifier.count >= 6 else { return 0.0 }
-        let sign: Double = identifier.first == "-" ? -1.0 : 1.0
-        let parts = identifier.dropFirst().split(separator: ":")
-        guard parts.count >= 2,
-              let hours = Double(parts[0]),
-              let minutes = Double(parts[1]) else { return 0.0 }
-        return sign * (hours + minutes / 60.0)
+        Double(UTOffsetText.totalSeconds(identifier) ?? 0) / 3600.0
     }
 }

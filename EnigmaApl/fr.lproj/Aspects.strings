@@ -11,4 +11,4 @@
 "view.aspectsscreen.col.factor2"         = "Facteur 2";
 "view.aspectsscreen.col.orb"             = "Orbe";
 "view.aspectsscreen.col.exactness"       = "Exactitude";
-"view.aspectsscreen.help"                = "La grille des aspects montre les aspects dans une matrice. La liste des aspects montre tous les aspects trouvés avec le facteur, l'aspect, l'orbe et l'exactitude. L'exactitude est de 100% pour un aspect exact et diminue à mesure que l'orbe augmente.";
+"view.aspectsscreen.help"                = "La grille des aspects montre quels aspects existent entre les facteurs actifs. Les glyphes des facteurs apparaissent sur la diagonale ; les cellules en dessous contiennent un glyphe d'aspect dans la couleur configurée lorsqu'un aspect est présent.\n\nLa liste des aspects affiche tous les aspects trouvés triés par exactitude, le plus exact en premier. La colonne orbe indique l'écart réel par rapport à l'angle exact en degrés, minutes et secondes. Le pourcentage d'exactitude indique la proximité de l'aspect avec l'exact : 100 % signifie exact, 0 % signifie que l'orbe est à son maximum.";

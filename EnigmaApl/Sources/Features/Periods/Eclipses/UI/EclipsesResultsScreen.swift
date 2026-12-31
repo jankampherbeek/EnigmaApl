@@ -88,7 +88,7 @@ struct EclipsesResultsScreen: View {
                     .font(.system(.body, design: .monospaced))
                     .frame(height: rowHeight)
             }
-            .width(min: 130, ideal: 155)
+            .width(min: 155, ideal: 175)
 
             TableColumn(ec(EclipsesKeys.colPosition)) { event in
                 positionCell(event.longitude)
@@ -114,7 +114,7 @@ struct EclipsesResultsScreen: View {
                     .font(.system(.body, design: .monospaced))
                     .frame(height: rowHeight)
             }
-            .width(min: 130, ideal: 155)
+            .width(min: 155, ideal: 175)
 
             TableColumn(ec(EclipsesKeys.colPosition)) { event in
                 positionCell(event.longitude)
@@ -176,10 +176,10 @@ struct EclipsesResultsScreen: View {
 
     private func formatDateTime(_ jd: Double) -> String {
         let dt = seWrapper.dateFromJulianDay(jd)
-        let hour = Int(dt.Time.HourDecimal)
-        let minute = Int((dt.Time.HourDecimal - Double(hour)) * 60)
-        return String(format: "%d-%02d-%02d %02d:%02d",
-                      dt.Date.Year, dt.Date.Month, dt.Date.Day, hour, minute)
+        let totalSeconds = min(Int((dt.Time.HourDecimal * 3600.0).rounded()), 86_399)
+        return String(format: "%d-%02d-%02d %02d:%02d:%02d",
+                      dt.Date.Year, dt.Date.Month, dt.Date.Day,
+                      totalSeconds / 3600, totalSeconds % 3600 / 60, totalSeconds % 60)
     }
 
     private func signGlyph(_ longitude: Double) -> String {

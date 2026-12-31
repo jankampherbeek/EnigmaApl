@@ -11,4 +11,4 @@
 "view.aspectsscreen.col.factor2"         = "Factor 2";
 "view.aspectsscreen.col.orb"             = "Orb";
 "view.aspectsscreen.col.exactness"       = "Nauwkeurigheid";
-"view.aspectsscreen.help"                = "De aspectentrap toont aspecten in een matrix. De aspectenlijst toont alle gevonden aspecten met factor, aspect, orb en nauwkeurigheid. De nauwkeurigheid is 100% bij een exact aspect en daalt naarmate de orb groter wordt.";
+"view.aspectsscreen.help"                = "De aspectentrap toont welke aspecten er bestaan tussen de actieve factoren. De factor-glyphs staan op de diagonaal; de cellen eronder bevatten een aspect-glyph in de geconfigureerde kleur als er een aspect aanwezig is.\n\nDe aspectenlijst toont alle gevonden aspecten gesorteerd op exactheid, meest exact eerst. De orb-kolom toont de werkelijke afwijking van de exacte hoek in graden, minuten en seconden. Het exactheidspercentage geeft aan hoe dicht het aspect bij exact is: 100% betekent exact, 0% betekent dat de orb op het maximum staat.";

@@ -75,6 +75,14 @@ struct AspectsOrchestrator {
         return found.sorted { $0.orb < $1.orb }
     }
 
+    /// Sorts by exactness, the orb in proportion to the maximum orb; the most exact aspect comes first.
+    static func sortedByExactness(_ aspects: [FoundAspect]) -> [FoundAspect] {
+        func relativeOrb(_ aspect: FoundAspect) -> Double {
+            aspect.maxOrb > 0 ? aspect.orb / aspect.maxOrb : 0
+        }
+        return aspects.sorted { (relativeOrb($0), $0.orb) < (relativeOrb($1), $1.orb) }
+    }
+
     // MARK: - Private helpers
 
     /// Returns (factor, ecliptic longitude) for all used factors that have a position in the chart.

@@ -39,7 +39,7 @@ struct SolarResultsScreen: View {
     private let solarGlyphW:  CGFloat = 36
     private let aspectGlyphW: CGFloat = 36
     private let radixGlyphW:  CGFloat = 36
-    private let orbW:         CGFloat = 70
+    private let orbW:         CGFloat = 85
 
     private var theme: WheelTheme { blackWhite ? .blackWhite : .color }
 
@@ -431,8 +431,7 @@ struct SolarResultsScreen: View {
         return found
             .sorted { $0.orb < $1.orb }
             .map { aspect in
-                let totalMin = Int(abs(aspect.orb) * 60)
-                let orbText  = "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
+                let orbText  = PositionInDegreesConversion.DoubleToDms(aspect.orb)
                 return AspectRow(
                     solarGlyph:  GlyphSelector.getGlyphForFactor(aspect.factor1),
                     aspectGlyph: GlyphSelector.getGlyphForAspect(aspect.aspect),

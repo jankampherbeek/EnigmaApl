@@ -92,7 +92,7 @@ struct AspectsScreen: View {
     // Column widths for the list table
     private let glyphW: CGFloat = 36
     private let nameW: CGFloat  = 120
-    private let orbW: CGFloat   = 70
+    private let orbW: CGFloat   = 85
     private let exactW: CGFloat = 100
 
     // MARK: Computed data
@@ -135,7 +135,7 @@ struct AspectsScreen: View {
     }
 
     private var rows: [AspectRow] {
-        foundAspects.map(makeRow)
+        AspectsOrchestrator.sortedByExactness(foundAspects).map(makeRow)
     }
 
     // MARK: Body
@@ -288,13 +288,8 @@ struct AspectsScreen: View {
             aspectName:   NSLocalizedString(found.aspect.rbKey, comment: ""),
             factor2Glyph: GlyphSelector.getGlyphForFactor(found.factor2),
             factor2Name:  NSLocalizedString(found.factor2.localizedName, comment: ""),
-            orbText:      orbText(found.orb),
+            orbText:      PositionInDegreesConversion.DoubleToDms(found.orb),
             exactness:    exactness
         )
-    }
-
-    private func orbText(_ orb: Double) -> String {
-        let totalMin = Int(abs(orb) * 60)
-        return "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
     }
 }

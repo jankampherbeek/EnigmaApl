@@ -35,7 +35,7 @@ struct TzResolver {
 
         // LMT override
         if tzRow.format.contains("LMT") || tzRow.rule == "LMT", let lon = longitude {
-            let offsetSec = Int((lon / 15.0) * 3600.0)
+            let offsetSec = Int((lon / 15.0 * 3600.0).rounded())
             return ZoneInfo(offsetSeconds: offsetSec, tzName: "LMT", dstUsed: false, isInvalid: false, isAmbiguous: false)
         }
 

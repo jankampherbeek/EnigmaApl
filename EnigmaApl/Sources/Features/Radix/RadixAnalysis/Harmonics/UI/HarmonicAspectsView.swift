@@ -18,7 +18,7 @@ struct HarmonicAspectsView: View {
 
     // Column widths
     private let glyphW: CGFloat = 60
-    private let orbW:   CGFloat = 70
+    private let orbW:   CGFloat = 85
     private let exactW: CGFloat = 100
 
     private func t(_ key: String) -> String {
@@ -28,13 +28,13 @@ struct HarmonicAspectsView: View {
     private var foundAspects: [FoundAspect] {
         guard let chart = chartSession.selectedChart,
               let config = activeConfigs.first else { return [] }
-        return HarmonicsOrchestrator.aspects(
+        return AspectsOrchestrator.sortedByExactness(HarmonicsOrchestrator.aspects(
             chart: chart,
             factorConfig: config.factorConfig,
             aspectConfig: config.aspectConfig,
             orbConfig: config.orbConfig,
             harmonic: harmonicNumber
-        )
+        ))
     }
 
     var body: some View {
@@ -150,7 +150,7 @@ struct HarmonicAspectsView: View {
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
                 .accessibilityLabel(NSLocalizedString(found.factor2.localizedName, comment: ""))
-            Text(orbText(found.orb))
+            Text(PositionInDegreesConversion.DoubleToDms(found.orb))
                 .frame(width: orbW, alignment: .trailing)
                 .foregroundStyle(.secondary)
             Text("\(exactness(found))%")
@@ -163,11 +163,6 @@ struct HarmonicAspectsView: View {
     }
 
     // MARK: - Helpers
-
-    private func orbText(_ orb: Double) -> String {
-        let totalMin = Int(abs(orb) * 60)
-        return "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
-    }
 
     private func exactness(_ found: FoundAspect) -> Int {
         guard found.maxOrb > 0 else { return 100 }

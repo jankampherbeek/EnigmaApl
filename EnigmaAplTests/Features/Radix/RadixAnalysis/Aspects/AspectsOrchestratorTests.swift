@@ -9,6 +9,18 @@ struct AspectsOrchestratorTests {
 
     private let delta = 1e-8
 
+    @Test("AspectsOrchestrator: list is sorted by exactness, not by the size of the orb")
+    func testSortedByExactness() {
+        func found(_ aspect: Aspects, _ orb: Double, _ maxOrb: Double) -> FoundAspect {
+            FoundAspect(factor1: .sun, factor2: .moon, aspect: aspect, orb: orb, maxOrb: maxOrb)
+        }
+        // Exactness: 50%, 80%, 100% (without orb) and 100%.
+        let sorted = AspectsOrchestrator.sortedByExactness([
+            found(.sextile, 1.0, 2.0), found(.trine, 2.0, 10.0), found(.square, 0.0, 0.0), found(.conjunction, 0.01, 10.0)
+        ])
+        #expect(sorted.map(\.aspect) == [.square, .conjunction, .trine, .sextile])
+    }
+
     // MARK: - Happy flow
 
     @Test("AspectsOrchestrator: exact conjunction is found")

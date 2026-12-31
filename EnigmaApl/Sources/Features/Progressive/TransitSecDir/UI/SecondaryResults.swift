@@ -41,7 +41,7 @@ struct SecondaryResults: View {
 
     // Column widths – matches tab
     private let glyphW:  CGFloat = 36
-    private let orbW:    CGFloat = 70
+    private let orbW:    CGFloat = 85
     private let exactW:  CGFloat = 100
 
     var body: some View {
@@ -353,8 +353,7 @@ struct SecondaryResults: View {
             let exactness = found.maxOrb > 0
                 ? max(0, min(100, Int((1.0 - found.orb / found.maxOrb) * 100)))
                 : 100
-            let totalMin = Int(abs(found.orb) * 60)
-            let orbText  = "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
+            let orbText  = PositionInDegreesConversion.DoubleToDms(found.orb)
             rows.append((found.orb, AspectMatchRow(
                 progressedGlyph: GlyphSelector.getGlyphForFactor(found.factor1),
                 aspectGlyph:     GlyphSelector.getGlyphForAspect(found.aspect),
@@ -368,8 +367,7 @@ struct SecondaryResults: View {
             let exactness = found.maxOrb > 0
                 ? max(0, min(100, Int((1.0 - found.orb / found.maxOrb) * 100)))
                 : 100
-            let totalMin = Int(abs(found.orb) * 60)
-            let orbText  = "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
+            let orbText  = PositionInDegreesConversion.DoubleToDms(found.orb)
             rows.append((found.orb, AspectMatchRow(
                 progressedGlyph: GlyphSelector.getGlyphForFactor(found.factor1),
                 aspectGlyph:     found.isContraParallel ? "\u{F010}" : "\u{F000}",

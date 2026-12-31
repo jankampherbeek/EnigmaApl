@@ -205,8 +205,7 @@ struct SynastryDeclinationComparisonView: View {
     }
 
     private func orbText(_ orb: Double) -> String {
-        let totalMin = Int(abs(orb) * 60)
-        return "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
+        PositionInDegreesConversion.DoubleToDms(orb)
     }
 
     // MARK: - PDF export

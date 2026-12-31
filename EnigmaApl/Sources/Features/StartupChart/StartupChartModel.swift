@@ -124,9 +124,7 @@ final class StartupChartModel {
 
     /// UT offset as stored with a horoscope, e.g. "+01:00" (local time ahead of UT) or "-05:30".
     static func offsetIdentifier(_ offsetSeconds: Int) -> String {
-        let sign = offsetSeconds >= 0 ? "+" : "-"
-        let totalMinutes = abs(offsetSeconds) / 60
-        return String(format: "\(sign)%02d:%02d", totalMinutes / 60, totalMinutes % 60)
+        UTOffsetText.text(totalSeconds: offsetSeconds)
     }
 
     /// Local date and time in the format of RadixInputScreen, so a stored startup chart can be edited.

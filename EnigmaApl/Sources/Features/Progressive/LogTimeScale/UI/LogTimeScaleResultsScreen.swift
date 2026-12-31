@@ -36,7 +36,7 @@ struct LogTimeScaleResultsScreen: View {
     // Column widths – aspects table
     private let aspectW: CGFloat = 36
     private let radixW:  CGFloat = 36
-    private let orbW:    CGFloat = 70
+    private let orbW:    CGFloat = 85
     private let exactW:  CGFloat = 100
 
     private var hasResults: Bool {
@@ -413,8 +413,7 @@ struct LogTimeScaleResultsScreen: View {
             let exactness = aspect.maxOrb > 0
                 ? max(0, min(100, Int((1.0 - aspect.orb / aspect.maxOrb) * 100)))
                 : 100
-            let totalMin = Int(abs(aspect.orb) * 60)
-            let orbText  = "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
+            let orbText  = PositionInDegreesConversion.DoubleToDms(aspect.orb)
             return AspectRow(
                 aspectGlyph: GlyphSelector.getGlyphForAspect(aspect.aspect),
                 radixGlyph:  GlyphSelector.getGlyphForFactor(aspect.factor2),

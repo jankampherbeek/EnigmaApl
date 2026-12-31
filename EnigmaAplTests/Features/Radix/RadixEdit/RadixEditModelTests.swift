@@ -38,6 +38,19 @@ struct RadixEditModelTests {
         #expect(model.initialUTOffsetDirection == .later)
     }
 
+    @Test("Offset with seconds: read from the current format, also when the stored text has no seconds",
+          arguments: ["1930 CE 01-15 12:00:00 (UT+00:19:32) Greg.", "1930 CE 01-15 12:00:00 (UT+00:19) Greg."])
+    func testOffsetSeconds(originalInput: String) throws {
+        let context = try makeContext()
+        let localJD = SEWrapperTestCoordinator.shared.getSEWrapper().julianDay(
+            date: AstronomicalDate(Year: 1930, Month: 1, Day: 15), time: AstronomicalTime(Hour: 12, Minute: 0, Second: 0))
+        let horoscope = makeHoroscope(julianDate: localJD - 1172.0 / 86_400.0, originalInput: originalInput, context: context)
+        let model = RadixEditModel(horoscope: horoscope)
+        #expect(model.initialOffsetHour == 0 && model.initialOffsetMinute == 19 && model.initialOffsetSecond == 32)
+        let hours = try #require(RadixEditModel.timeZoneOffsetHours(for: horoscope))
+        #expect(abs(hours - 1172.0 / 3600.0) < 1e-9)
+    }
+
     @Test("Legacy format: date, time and offset are read instead of falling back to defaults")
     func testLegacyFormat() throws {
         let context = try makeContext()

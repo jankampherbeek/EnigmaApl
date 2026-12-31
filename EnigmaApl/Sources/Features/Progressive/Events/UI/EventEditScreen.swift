@@ -63,11 +63,10 @@ struct EventEditScreen: View {
         _model = StateObject(wrappedValue: EventEditModel())
 
         // Reconstruct local date/time from UT Julian Day and stored offset.
-        let (dir, offH, offM) = Self.parseTZ(event.timeZoneIdentifier)
-        let offsetFraction = Double(offH * 3600 + offM * 60) / 86_400.0
-        let localJD = dir == .later
-            ? event.julianDate + offsetFraction
-            : event.julianDate - offsetFraction
+        let storedOffset = UTOffsetText.totalSeconds(event.timeZoneIdentifier) ?? 0
+        let dir: UTOffsetDirection = storedOffset < 0 ? .earlier : .later
+        let absOffset = abs(storedOffset)
+        let localJD = event.julianDate + Double(storedOffset) / 86_400.0
         let localDT = SEWrapper().dateFromJulianDay(localJD)
 
         // Derive year text and count from astronomical year.
@@ -110,9 +109,9 @@ struct EventEditScreen: View {
         _hour              = State(initialValue: localDT.Time.Hour)
         _minute            = State(initialValue: localDT.Time.Minute)
         _second            = State(initialValue: localDT.Time.Second)
-        _offsetHour        = State(initialValue: offH)
-        _offsetMinute      = State(initialValue: offM)
-        _offsetSecond      = State(initialValue: 0)
+        _offsetHour        = State(initialValue: absOffset / 3600)
+        _offsetMinute      = State(initialValue: absOffset % 3600 / 60)
+        _offsetSecond      = State(initialValue: absOffset % 60)
         _calendarStyle     = State(initialValue: .gregorian)
         _yearCount         = State(initialValue: yCount)
         _utOffsetDirection = State(initialValue: dir)
@@ -320,18 +319,20 @@ struct EventEditScreen: View {
         let standardSec = abs(rawOffset)
         offsetHour = standardSec / 3600
         offsetMinute = (standardSec % 3600) / 60
+        offsetSecond = standardSec % 60
         utOffsetDirection = rawOffset >= 0 ? .later : .earlier
         dstOption = zone.dstUsed ? .dst : .noDST
     }
 
-    /// The total offset from UT, daylight saving time included, e.g. "+02:00" or "-04:00".
+    /// The total offset from UT, daylight saving time included, e.g. "+02:00", or "+00:19:32" when it has seconds.
     /// Convention: 'Later' means the local time is later than UT (east of Greenwich, "+").
     private func utOffsetIdentifier() -> String {
-        let standardMinutes = offsetHour * 60 + offsetMinute
-        let totalMinutes = (utOffsetDirection == .later ? standardMinutes : -standardMinutes) + (dstOption == .dst ? 60 : 0)
-        let sign = totalMinutes < 0 ? "-" : "+"
-        let absMinutes = abs(totalMinutes)
-        return String(format: "\(sign)%02d:%02d", absMinutes / 60, absMinutes % 60)
+        UTOffsetText.text(totalSeconds: utOffsetSeconds())
+    }
+
+    private func utOffsetSeconds() -> Int {
+        UTOffsetText.totalSeconds(hour: offsetHour, minute: offsetMinute, second: offsetSecond,
+                                  direction: utOffsetDirection, dst: dstOption)
     }
 
     private func originalInputString() -> String {
@@ -388,18 +389,6 @@ struct EventEditScreen: View {
     }
 
     // MARK: - Static helpers for init
-
-    /// Parses a stored timezone identifier like "+01:00" or "-05:30".
-    /// Convention: "+" → .later (local time later than UT, east), "-" → .earlier (local time earlier than UT, west).
-    private static func parseTZ(_ tzId: String) -> (UTOffsetDirection, Int, Int) {
-        guard !tzId.isEmpty else { return (.later, 0, 0) }
-        let dir: UTOffsetDirection = tzId.hasPrefix("-") ? .earlier : .later
-        let tail = String(tzId.dropFirst())
-        let parts = tail.split(separator: ":")
-        let h = Int(parts.first ?? "") ?? 0
-        let m = parts.count > 1 ? (Int(parts[1]) ?? 0) : 0
-        return (dir, h, m)
-    }
 
     /// Converts a decimal coordinate to degrees, minutes, seconds, and a negative flag.
     private nonisolated static func toDms(_ decimal: Double) -> (Int, Int, Int, Bool) {

@@ -269,18 +269,20 @@ struct EventInputScreen: View {
         let standardSec = abs(rawOffset)
         offsetHour = standardSec / 3600
         offsetMinute = (standardSec % 3600) / 60
+        offsetSecond = standardSec % 60
         utOffsetDirection = rawOffset >= 0 ? .later : .earlier
         dstOption = zone.dstUsed ? .dst : .noDST
     }
 
-    /// The total offset from UT, daylight saving time included, e.g. "+02:00" or "-04:00".
+    /// The total offset from UT, daylight saving time included, e.g. "+02:00", or "+00:19:32" when it has seconds.
     /// Convention: 'Later' means the local time is later than UT (east of Greenwich, "+").
     private func utOffsetIdentifier() -> String {
-        let standardMinutes = offsetHour * 60 + offsetMinute
-        let totalMinutes = (utOffsetDirection == .later ? standardMinutes : -standardMinutes) + (dstOption == .dst ? 60 : 0)
-        let sign = totalMinutes < 0 ? "-" : "+"
-        let absMinutes = abs(totalMinutes)
-        return String(format: "\(sign)%02d:%02d", absMinutes / 60, absMinutes % 60)
+        UTOffsetText.text(totalSeconds: utOffsetSeconds())
+    }
+
+    private func utOffsetSeconds() -> Int {
+        UTOffsetText.totalSeconds(hour: offsetHour, minute: offsetMinute, second: offsetSecond,
+                                  direction: utOffsetDirection, dst: dstOption)
     }
 
     private func originalInputString() -> String {

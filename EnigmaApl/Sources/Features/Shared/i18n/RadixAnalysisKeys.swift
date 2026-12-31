@@ -23,7 +23,6 @@ nonisolated struct RadixAnalysisKeys {
     static let btnLots                = "view.analysisscreen.btn.lots"
     static let btnBlaSchema           = "view.analysisscreen.btn.blaschema"
     static let btnCountings           = "view.analysisscreen.btn.countings"
-    static let help                  = "view.analysisscreen.help"
     static let groupGeneral          = "view.analysisscreen.group.general"
     static let groupHarmonics        = "view.analysisscreen.group.harmonics"
     static let groupZodiac           = "view.analysisscreen.group.zodiac"

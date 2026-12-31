@@ -336,6 +336,12 @@ struct TimezoneResolutionTests {
         #expect(zone.tzName == "LMT", "Expected LMT for ancient date, got '\(zone.tzName)'")
     }
 
+    @Test("timezoneInfo: Amsterdam 1930 — offset with seconds, +0:19:32")
+    func testAmsterdam1930() async throws {
+        let zone = try orch.timezoneInfo(tzName: "Europe/Amsterdam", dateTime: dt(1930, 1, 15, 12, 0, 0))
+        #expect(zone.offsetSeconds == 1172)
+    }
+
     // MARK: DST boundary edge cases (Amsterdam 2025)
 
     @Test("timezoneInfo: just before DST start — CET, no DST")

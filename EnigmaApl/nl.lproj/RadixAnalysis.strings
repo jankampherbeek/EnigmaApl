@@ -18,7 +18,6 @@
 "view.analysisscreen.btn.lots"                 = "Hellenistische lots";
 "view.analysisscreen.btn.blaschema"            = "ZLA schema";
 "view.analysisscreen.btn.countings"            = "Tellingen";
-"view.analysisscreen.help"                     = "Het analyse-scherm geeft toegang tot analytische hulpmiddelen. Aspecten toont aspectrelaties tussen factoren. Middelpunten toont middelpuntstructuren en bezette middelpunten. Harmonics toont posities in harmonics en resonanties.";
 "view.analysisscreen.group.general"            = "Algemeen";
 "view.analysisscreen.group.harmonics"          = "Harmonics";
 "view.analysisscreen.group.zodiac"             = "Dierenriem";

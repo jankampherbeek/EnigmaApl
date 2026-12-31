@@ -7,7 +7,6 @@ import SwiftUI
 
 struct AnalysisScreen: View {
     @EnvironmentObject private var app: AppState
-    @State private var showHelp = false
 
     var body: some View {
         List {
@@ -28,15 +27,6 @@ struct AnalysisScreen: View {
             }
         }
         .navigationTitle(t(RadixAnalysisKeys.title))
-        .columnToolbar {
-            Button { showHelp = true } label: {
-                Image(systemName: "questionmark.circle")
-            }
-            .accessibilityLabel(SharedText.help)
-        }
-        .sheet(isPresented: $showHelp) {
-            WheelHelpSheet(helpText: t(RadixAnalysisKeys.help))
-        }
     }
 
     private func t(_ key: String) -> String {

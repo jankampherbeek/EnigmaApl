@@ -78,7 +78,7 @@ struct RadixEditScreen: View {
         _second = State(initialValue: model.initialSecond)
         _offsetHour = State(initialValue: model.initialOffsetHour)
         _offsetMinute = State(initialValue: model.initialOffsetMinute)
-        _offsetSecond = State(initialValue: 0)
+        _offsetSecond = State(initialValue: model.initialOffsetSecond)
         _calendarStyle = State(initialValue: model.initialCalendarStyle)
         _yearCount = State(initialValue: model.initialYearCount)
         _utOffsetDirection = State(initialValue: model.initialUTOffsetDirection)
@@ -143,6 +143,7 @@ struct RadixEditScreen: View {
         let standardSec = abs(rawOffset)
         offsetHour = standardSec / 3600
         offsetMinute = (standardSec % 3600) / 60
+        offsetSecond = standardSec % 60
         utOffsetDirection = rawOffset >= 0 ? .later : .earlier
         dstOption = zone.dstUsed ? .dst : .noDST
     }
@@ -190,21 +191,21 @@ struct RadixEditScreen: View {
         radixNav.setInspector(.overview)
     }
 
-    /// The total offset from UT, daylight saving time included, e.g. "+02:00" or "-04:00".
+    /// The total offset from UT, daylight saving time included, e.g. "+02:00", or "+00:19:32" when it has seconds.
     /// Convention: 'Later' means the local time is later than UT (east of Greenwich, "+").
     private func utOffsetIdentifier() -> String {
-        let totalMinutes = Int((utOffsetDecimalHours() * 60.0).rounded())
-        let sign = totalMinutes < 0 ? "-" : "+"
-        let absMinutes = abs(totalMinutes)
-        return String(format: "\(sign)%02d:%02d", absMinutes / 60, absMinutes % 60)
+        UTOffsetText.text(totalSeconds: utOffsetSeconds())
+    }
+
+    private func utOffsetSeconds() -> Int {
+        UTOffsetText.totalSeconds(hour: offsetHour, minute: offsetMinute, second: offsetSecond,
+                                  direction: utOffsetDirection, dst: dstOption)
     }
 
     /// Offset of the local time from UT in decimal hours, daylight saving time included.
     /// Convention: 'Later' means the local time is later than UT (east of Greenwich, positive offset).
     private func utOffsetDecimalHours() -> Double {
-        let standardMinutes = Double(offsetHour * 60 + offsetMinute)
-        let signed = utOffsetDirection == .later ? standardMinutes : -standardMinutes
-        return (signed + (dstOption == .dst ? 60.0 : 0.0)) / 60.0
+        Double(utOffsetSeconds()) / 3600.0
     }
 
     private func originalInputString() -> String {

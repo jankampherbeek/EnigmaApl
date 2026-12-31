@@ -16,7 +16,7 @@ struct HarmonicMatchesView: View {
     @State private var showHelp      = false
 
     private let glyphW: CGFloat = 28
-    private let orbW:   CGFloat = 70
+    private let orbW:   CGFloat = 85
     private let exactW: CGFloat = 100
 
     private func t(_ key: String) -> String {
@@ -164,8 +164,7 @@ struct HarmonicMatchesView: View {
     // MARK: - Helpers
 
     private func orbText(_ orb: Double) -> String {
-        let totalMin = Int(abs(orb) * 60)
-        return "\(totalMin / 60)°\(String(format: "%02d", totalMin % 60))'"
+        PositionInDegreesConversion.DoubleToDms(orb)
     }
 
     private func exactness(_ match: HarmonicMatch) -> Int {
