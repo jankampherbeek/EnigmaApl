@@ -121,7 +121,7 @@ struct DetailColumn: View {
                         case .newChart:
                             RadixInputScreen()
                         case .positions:
-                            PositionsScreen().withChartNameHeader()
+                            PositionsScreen()
                         case .analysisAspects:
                             AspectsScreen()
                         case .analysisMidpoints:

@@ -30,13 +30,8 @@ struct PositionsScreen: View {
     /// Elsewhere all columns are shown; when the column is too narrow the table scrolls horizontally.
     private var isCompact: Bool { hSizeClass == .compact }
 
-    private func orderedFactors(for chart: FullChart) -> [Factors] {
-        Factors.allCases.filter { factor in
-            factor.calculationType != .Mundane
-                && factor.calculationType != .Unknown
-                && !chart.omittedFactors.contains(factor)
-                && usedFactors.contains(factor)
-        }
+    private func positionRows(for chart: FullChart) -> [PositionRow] {
+        PositionRow.rows(for: chart, usedFactors: usedFactors, config: calcConfig)
     }
 
     // Full column widths (iPad / regular size class)
@@ -59,12 +54,14 @@ struct PositionsScreen: View {
         NSLocalizedString(key, tableName: "RadixPositions", bundle: .main, comment: "")
     }
 
-    private func dms(_ number: Double) -> String {
-        PositionInDegreesConversion.DoubleToDms(number)
+    /// A missing value is shown as "-".
+    private func dms(_ number: Double?) -> String {
+        number.map { PositionInDegreesConversion.DoubleToDms($0) } ?? "-"
     }
 
-    private func decimal(_ number: Double) -> String {
-        DecimalFormat.fixed(number, 4)
+    /// A missing value is shown as "-".
+    private func decimal(_ number: Double?) -> String {
+        number.map { DecimalFormat.fixed($0, 6) } ?? "-"
     }
 
     @ViewBuilder
@@ -132,34 +129,20 @@ struct PositionsScreen: View {
 
                 Divider()
 
-                let planetRows = orderedFactors(for: chart).compactMap { factor -> (Factors, FullFactorPosition)? in
-                    guard let position = chart.Coordinates[factor],
-                          !position.ecliptical.isEmpty,
-                          !position.equatorial.isEmpty,
-                          !position.horizontal.isEmpty else {
-                        return nil
-                    }
-                    return (factor, position)
-                }
+                let planetRows = positionRows(for: chart)
 
                 ForEach(planetRows.indices, id: \.self) { index in
-                    let factor = planetRows[index].0
-                    let position = planetRows[index].1
-                    let ecliptical = position.ecliptical[0]
-                    let equatorial = position.equatorial[0]
-                    let horizontal = position.horizontal[0]
-
-                    let speedType = SpeedOrchestrator().determine(speed: ecliptical.mainPosSpeed, for: factor, config: calcConfig)
+                    let row = planetRows[index]
                     HStack(spacing: 12) {
-                        glyphCell(factor, width: planetColumnWidths[0])
-                        lengthCell(ecliptical.mainPos, width: planetColumnWidths[1])
-                        tableCell(speedType == .direct ? "" : speedType.abbreviation, width: planetColumnWidths[2], alignment: .trailing)
-                        tableCell(dms(ecliptical.deviation), width: planetColumnWidths[3], alignment: .trailing)
-                        tableCell(dms(equatorial.mainPos), width: planetColumnWidths[4], alignment: .trailing)
-                        tableCell(dms(equatorial.deviation), width: planetColumnWidths[5], alignment: .trailing)
-                        tableCell(decimal(ecliptical.distance), width: planetColumnWidths[6], alignment: .trailing)
-                        tableCell(dms(horizontal.azimuth), width: planetColumnWidths[7], alignment: .trailing)
-                        tableCell(dms(horizontal.altitude), width: planetColumnWidths[8], alignment: .trailing)
+                        glyphCell(row.factor, width: planetColumnWidths[0])
+                        lengthCell(row.longitude, width: planetColumnWidths[1])
+                        tableCell(row.speedText, width: planetColumnWidths[2], alignment: .trailing)
+                        tableCell(dms(row.latitude), width: planetColumnWidths[3], alignment: .trailing)
+                        tableCell(dms(row.rightAscension), width: planetColumnWidths[4], alignment: .trailing)
+                        tableCell(dms(row.declination), width: planetColumnWidths[5], alignment: .trailing)
+                        tableCell(decimal(row.distance), width: planetColumnWidths[6], alignment: .trailing)
+                        tableCell(dms(row.azimuth), width: planetColumnWidths[7], alignment: .trailing)
+                        tableCell(dms(row.altitude), width: planetColumnWidths[8], alignment: .trailing)
                     }
                     .padding(.vertical, 6)
                     .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
@@ -236,25 +219,20 @@ struct PositionsScreen: View {
     }
 
     @ViewBuilder
-    private func compactPlanetRow(factor: Factors, position: FullFactorPosition, index: Int) -> some View {
-        let ecliptical = position.ecliptical[0]
-        let equatorial = position.equatorial[0]
-        let horizontal = position.horizontal[0]
-
-        let speedType = SpeedOrchestrator().determine(speed: ecliptical.mainPosSpeed, for: factor, config: CalculationConfig())
+    private func compactPlanetRow(_ row: PositionRow, index: Int) -> some View {
         HStack(spacing: 12) {
-            glyphCell(factor, width: compactGlyphWidth)
+            glyphCell(row.factor, width: compactGlyphWidth)
             if selectedSystem == .ecliptical {
-                lengthCell(ecliptical.mainPos, width: compactLengthWidth)
-                tableCell(speedType == .direct ? "" : speedType.abbreviation, width: compactSpeedWidth, alignment: .trailing)
-                tableCell(dms(equatorial.deviation), width: compactLatitudeWidth, alignment: .trailing)
+                lengthCell(row.longitude, width: compactLengthWidth)
+                tableCell(row.speedText, width: compactSpeedWidth, alignment: .trailing)
+                tableCell(dms(row.declination), width: compactLatitudeWidth, alignment: .trailing)
             } else if selectedSystem == .equatorial {
-                tableCell(dms(equatorial.mainPos), width: compactRAWidth, alignment: .trailing)
-                tableCell(dms(equatorial.deviation), width: compactDeclWidth, alignment: .trailing)
-                tableCell(decimal(ecliptical.distance), width: compactDistWidth, alignment: .trailing)
+                tableCell(dms(row.rightAscension), width: compactRAWidth, alignment: .trailing)
+                tableCell(dms(row.declination), width: compactDeclWidth, alignment: .trailing)
+                tableCell(decimal(row.distance), width: compactDistWidth, alignment: .trailing)
             } else {
-                tableCell(dms(horizontal.azimuth), width: compactAzimuthWidth, alignment: .trailing)
-                tableCell(dms(horizontal.altitude), width: compactAltitudeWidth, alignment: .trailing)
+                tableCell(dms(row.azimuth), width: compactAzimuthWidth, alignment: .trailing)
+                tableCell(dms(row.altitude), width: compactAltitudeWidth, alignment: .trailing)
             }
         }
         .padding(.vertical, 6)
@@ -268,18 +246,10 @@ struct PositionsScreen: View {
                 compactPlanetsHeader()
                 Divider()
 
-                let planetRows = orderedFactors(for: chart).compactMap { factor -> (Factors, FullFactorPosition)? in
-                    guard let position = chart.Coordinates[factor],
-                          !position.ecliptical.isEmpty,
-                          !position.equatorial.isEmpty,
-                          !position.horizontal.isEmpty else {
-                        return nil
-                    }
-                    return (factor, position)
-                }
+                let planetRows = positionRows(for: chart)
 
                 ForEach(planetRows.indices, id: \.self) { index in
-                    compactPlanetRow(factor: planetRows[index].0, position: planetRows[index].1, index: index)
+                    compactPlanetRow(planetRows[index], index: index)
                 }
             }
             .textSelection(.enabled)
@@ -338,10 +308,68 @@ struct PositionsScreen: View {
         }
     }
 
+    // MARK: - PDF export
+
+    private func exportPDF() {
+        guard let chart = chartSession.selectedChart else { return }
+        let caption = ExportCaption(
+            name:   chartSession.selected?.name ?? "",
+            config: chartSession.selected.map { ChartConfigSummary.text(for: $0.baseRequest.calculationConfig) } ?? "")
+        guard let data = PositionsPDFExporter.makePDF(
+            title:   t(PositionsKeys.title),
+            caption: caption,
+            tables:  [planetsPDFTable(for: chart), cuspsPDFTable(for: chart)]) else { return }
+        PositionsPDFExporter.save(data, filename: "Positions.pdf")
+    }
+
+    private func planetsPDFTable(for chart: FullChart) -> PositionsPDFExporter.Table {
+        PositionsPDFExporter.Table(
+            columns: [
+                ("", 30), (t(PositionsKeys.length), 100), (t(PositionsKeys.speed), 35), (t(PositionsKeys.latitude), 95),
+                (t(PositionsKeys.rightAscension), 110), (t(PositionsKeys.declination), 95), (t(PositionsKeys.distance), 90),
+                (t(PositionsKeys.azimuth), 95), (t(PositionsKeys.altitude), 95)
+            ],
+            rows: positionRows(for: chart).map { row in
+                [
+                    .init(glyph: GlyphSelector.getGlyphForFactor(row.factor)), lengthPDFCell(row.longitude), .init(text: row.speedText),
+                    .init(text: dms(row.latitude)), .init(text: dms(row.rightAscension)), .init(text: dms(row.declination)),
+                    .init(text: decimal(row.distance)), .init(text: dms(row.azimuth)), .init(text: dms(row.altitude))
+                ]
+            })
+    }
+
+    private func cuspsPDFTable(for chart: FullChart) -> PositionsPDFExporter.Table {
+        PositionsPDFExporter.Table(
+            columns: [
+                (t(PositionsKeys.cusp), 50), (t(PositionsKeys.length), 100), (t(PositionsKeys.rightAscension), 110),
+                (t(PositionsKeys.declination), 95), (t(PositionsKeys.azimuth), 95), (t(PositionsKeys.altitude), 95)
+            ],
+            rows: cuspRows(for: chart).map { label, cusp in
+                [
+                    .init(text: label), lengthPDFCell(cusp.longitude), .init(text: dms(cusp.rightAscension)),
+                    .init(text: dms(cusp.declination)), .init(text: dms(cusp.horizontal.azimuth)), .init(text: dms(cusp.horizontal.altitude))
+                ]
+            },
+            warning: chart.HousePositions.porphyryFallback ? t(PositionsKeys.porphyryFallback) : "")
+    }
+
+    private func lengthPDFCell(_ longitude: Double) -> PositionsPDFExporter.Cell {
+        let (dmsString, sign, success) = PositionInDegreesConversion.DoubleToDmsSign(longitude)
+        guard success, let sign else { return .init(text: dms(longitude)) }
+        return .init(text: dmsString, glyph: GlyphSelector.getGlyphForSign(sign))
+    }
+
     // MARK: - Body
 
     var body: some View {
-        Group {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(t(PositionsKeys.title))
+                    .font(.title2.weight(.semibold))
+                ChartNameHeader(showsConfig: true)
+            }
+            .padding([.horizontal, .top])
+
             if let chart = chartSession.selectedChart {
                 if isCompact {
                     VStack(spacing: 0) {
@@ -382,6 +410,12 @@ struct PositionsScreen: View {
             }
         }
         .columnToolbar {
+            Button { exportPDF() } label: {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .disabled(chartSession.selectedChart == nil)
+            .help(t(PositionsKeys.exportPDF))
+            .accessibilityLabel(t(PositionsKeys.exportPDF))
             Button {
                 showHelp = true
             } label: {

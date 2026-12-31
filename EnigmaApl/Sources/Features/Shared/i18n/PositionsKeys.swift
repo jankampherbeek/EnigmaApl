@@ -6,6 +6,7 @@
 nonisolated struct PositionsKeys {
     private init() {}
 
+    static let title           = "positions.title"
     static let length          = "positions.header.length"
     static let speed           = "positions.header.speed"
     static let latitude        = "positions.header.latitude"
@@ -22,6 +23,7 @@ nonisolated struct PositionsKeys {
     static let cuspAscendant   = "positions.cusp.ascendant"
     static let cuspMc          = "positions.cusp.mc"
     static let empty           = "positions.empty"
+    static let exportPDF       = "positions.export.pdf"
     static let help            = "positions.help"
     static let porphyryFallback = "positions.warning.porphyryfallback"
 }
