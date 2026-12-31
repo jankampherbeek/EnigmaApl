@@ -3,3 +3,7 @@
 *.db-wal
 EnigmaApl/CSwissEphemeris/se/
 EnigmaApl.xcodeproj/
+
+# SSH keys
+githubkey
+githubkey.pub
