@@ -14,7 +14,7 @@
 "view.radixinputscreen.country" = "Land";
 "view.radixinputscreen.country.placeholder" = "Type het begin van de naam van het land";
 "view.radixinputscreen.city.placeholder" = "Type het begin van de naam van de plaats";
-"view.radixinputscreen.nameoflocation" = "Naam van locatie";
+"view.radixinputscreen.nameoflocation" = "Naam van plaats";
 "view.radixinputscreen.longitude" = "Lengtegraad";
 "view.radixinputscreen.latitude" = "Breedtegraad";
 "view.radixinputscreen.year" = "Jaar";
@@ -36,7 +36,7 @@
 // MARK: - Validation
 "view.radixinputscreen.validation.nameempty" = "Naam is verplicht";
 "view.radixinputscreen.validation.invalidyear" = "Voer een geldig jaar in voor de geselecteerde jaartelling";
-"view.radixinputscreen.validation.locationmissing" = "Voer de breedte en lengte van de locatie in";
+"view.radixinputscreen.validation.locationmissing" = "Voer de breedte en lengte van de plaats in";
 "view.radixinputscreen.validation.datetimemissing" = "Voer de datum (jaar, maand, dag) en tijd (minimaal het uur) in";
 
 // MARK: - Accessibility

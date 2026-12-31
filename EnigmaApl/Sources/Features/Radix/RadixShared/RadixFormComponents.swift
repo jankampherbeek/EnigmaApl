@@ -597,13 +597,8 @@ struct LocationSection: View {
     }
 
     private func decimalToDms(_ decimal: Double) -> (Int, Int, Int, Bool) {
-        let negative = decimal < 0
-        let abs = Swift.abs(decimal)
-        let degrees = Int(abs)
-        let minutesFrac = (abs - Double(degrees)) * 60
-        let minutes = Int(minutesFrac)
-        let seconds = Int((minutesFrac - Double(minutes)) * 60)
-        return (degrees, minutes, seconds, negative)
+        let dms = GeoCoordinateConversion.components(fromDecimalDegrees: decimal)
+        return (dms.degrees, dms.minutes, dms.seconds, !dms.isPositiveDirection)
     }
 }
 

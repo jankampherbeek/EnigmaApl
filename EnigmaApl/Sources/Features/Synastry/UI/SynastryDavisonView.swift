@@ -176,15 +176,11 @@ struct SynastryDavisonView: View {
 
     /// Formats a plain geographic coordinate as DMS with a hemisphere letter.
     private func coordText(_ value: Double, isLat: Bool) -> String {
-        let absValue = Swift.abs(value)
-        let deg = Int(absValue)
-        let minFrac = (absValue - Double(deg)) * 60.0
-        let min = Int(minFrac)
-        let sec = Int((minFrac - Double(min)) * 60.0)
+        let dms = GeoCoordinateConversion.components(fromDecimalDegrees: value)
         let hemi: String
-        if isLat { hemi = value >= 0 ? "N" : "S" }
-        else      { hemi = value >= 0 ? "E" : "W" }
-        return String(format: "%d° %02d′ %02d″ %@", deg, min, sec, hemi)
+        if isLat { hemi = dms.isPositiveDirection ? "N" : "S" }
+        else      { hemi = dms.isPositiveDirection ? "E" : "W" }
+        return String(format: "%d° %02d′ %02d″ %@", dms.degrees, dms.minutes, dms.seconds, hemi)
     }
 
     private var wheelControls: some View {

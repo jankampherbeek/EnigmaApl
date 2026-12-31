@@ -326,12 +326,7 @@ final class RadixEditModel: ObservableObject {
     }
 
     static func decimalToDMS(_ decimal: Double) -> (degrees: Int, minutes: Int, seconds: Int, negative: Bool) {
-        let negative = decimal < 0
-        let absolute = abs(decimal)
-        let degrees = Int(absolute)
-        let minutesFrac = (absolute - Double(degrees)) * 60
-        let minutes = Int(minutesFrac)
-        let seconds = Int((minutesFrac - Double(minutes)) * 60)
-        return (degrees, minutes, seconds, negative)
+        let dms = GeoCoordinateConversion.components(fromDecimalDegrees: decimal)
+        return (dms.degrees, dms.minutes, dms.seconds, !dms.isPositiveDirection)
     }
 }

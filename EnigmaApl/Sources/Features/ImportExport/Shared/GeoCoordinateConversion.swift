@@ -4,12 +4,15 @@
 
 import Foundation
 
-/// Shared degrees/minutes/seconds <-> decimal-degrees conversion for the
-/// exchange-format parsers (QCK, AAF'97, Astro-Databank XML). Each format has
+/// Shared degrees/minutes/seconds <-> decimal-degrees conversion for geographic coordinates, used by the
+/// screens and by the exchange-format parsers (QCK, AAF'97, Astro-Databank XML). Each format has
 /// its own textual coordinate syntax, but they all resolve to this same
 /// arithmetic and to the same validation ranges used by the Enigma domain
 /// model (`HoroscopeModel.latitude`/`.longitude`: decimal degrees, West/South negative).
-enum GeoCoordinateConversion {
+///
+/// Geographic coordinates are always rounded to the nearest second. Astronomical positions are truncated
+/// instead, see `PositionInDegreesConversion`.
+nonisolated enum GeoCoordinateConversion {
 
     /// Converts degrees/minutes/seconds into decimal degrees. `isPositiveDirection`
     /// is true for North/East, false for South/West.
@@ -27,7 +30,7 @@ enum GeoCoordinateConversion {
     }
 
     /// Splits a decimal-degree value back into non-negative degrees/minutes/seconds
-    /// plus a direction flag, for writers that emit DMS text.
+    /// plus a direction flag. Seconds are rounded, with carry into minutes and degrees.
     static func components(fromDecimalDegrees value: Double) -> (degrees: Int, minutes: Int, seconds: Int, isPositiveDirection: Bool) {
         let isPositiveDirection = value >= 0
         let magnitude = abs(value)
@@ -40,5 +43,11 @@ enum GeoCoordinateConversion {
         if seconds >= 60 { seconds -= 60; carriedMinutes += 1 }
         if carriedMinutes >= 60 { carriedMinutes -= 60; carriedDegrees += 1 }
         return (carriedDegrees, carriedMinutes, seconds, isPositiveDirection)
+    }
+
+    /// Text for the absolute value of a coordinate, e.g. 52°13'05". The caller adds the direction.
+    static func dmsText(fromDecimalDegrees value: Double) -> String {
+        let dms = components(fromDecimalDegrees: value)
+        return String(format: "%d°%02d'%02d\"", dms.degrees, dms.minutes, dms.seconds)
     }
 }

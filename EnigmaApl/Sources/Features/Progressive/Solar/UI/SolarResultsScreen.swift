@@ -356,8 +356,8 @@ struct SolarResultsScreen: View {
             let geoLat  = solarReturnModel.geoLat
             let longDir = geoLong >= 0 ? t(SolarReturnKeys.east) : t(SolarReturnKeys.west)
             let latDir  = geoLat  >= 0 ? t(SolarReturnKeys.north) : t(SolarReturnKeys.south)
-            let longDms = PositionInDegreesConversion.DoubleToDms(abs(geoLong))
-            let latDms  = PositionInDegreesConversion.DoubleToDms(abs(geoLat))
+            let longDms = GeoCoordinateConversion.dmsText(fromDecimalDegrees: geoLong)
+            let latDms  = GeoCoordinateConversion.dmsText(fromDecimalDegrees: geoLat)
             LabeledContent(t(SolarReturnKeys.detailsSolarLocation),
                            value: "\(longDms) \(longDir) / \(latDms) \(latDir)")
 

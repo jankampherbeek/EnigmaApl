@@ -257,8 +257,8 @@ struct SolarInputScreen: View {
 
     /// Formats a positive decimal value as "d:mm:ss", the format of the relocation fields.
     private func formatDms(_ value: Double) -> String {
-        let totalSeconds = Int((value * 3600.0).rounded())
-        return String(format: "%d:%02d:%02d", totalSeconds / 3600, totalSeconds % 3600 / 60, totalSeconds % 60)
+        let dms = GeoCoordinateConversion.components(fromDecimalDegrees: value)
+        return String(format: "%d:%02d:%02d", dms.degrees, dms.minutes, dms.seconds)
     }
 
     private func parseDms(_ text: String) -> Double? {

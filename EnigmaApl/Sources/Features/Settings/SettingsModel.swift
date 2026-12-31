@@ -106,8 +106,8 @@ final class SettingsModel: ObservableObject {
     }
 
     private static func decimalToDms(_ decimal: Double) -> (Int, Int, Int, Bool) {
-        let totalSeconds = Int((Swift.abs(decimal) * 3600.0).rounded())
-        return (totalSeconds / 3600, (totalSeconds % 3600) / 60, totalSeconds % 60, decimal < 0)
+        let dms = GeoCoordinateConversion.components(fromDecimalDegrees: decimal)
+        return (dms.degrees, dms.minutes, dms.seconds, !dms.isPositiveDirection)
     }
 
     /// Lets the user select the default research folder in an open panel.
