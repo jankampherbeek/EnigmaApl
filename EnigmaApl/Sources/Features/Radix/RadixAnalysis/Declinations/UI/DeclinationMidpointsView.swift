@@ -14,7 +14,6 @@ struct DeclinationMidpointsView: View {
 
     @State private var blackWhite    = false
     @State private var showHelp      = false
-    @State private var showExport    = false
 
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "Declinations", bundle: .main, comment: "")
@@ -84,26 +83,17 @@ struct DeclinationMidpointsView: View {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
-            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
-            Button { showExport = true } label: {
-                Image(systemName: "square.and.arrow.up")
+            .accessibilityLabel(SharedText.blackWhite(isOn: blackWhite))
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnDeclinations, part: t(DeclinationsKeys.btnMidpoints),
+                                 title: t(DeclinationsKeys.decMidpointsTitle), isEmpty: arcItems.isEmpty) {
+                exportArcCanvas.exportFigure()
+                midpointsTable
             }
-            .help(t(DeclinationsKeys.exportImage))
-            .accessibilityLabel(t(DeclinationsKeys.exportImage))
-            Button { exportList() } label: {
-                Image(systemName: "list.bullet.rectangle")
-            }
-            .disabled(occupiedMidpoints.isEmpty)
-            .help(t(DeclinationsKeys.exportList))
-            .accessibilityLabel(t(DeclinationsKeys.exportList))
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "declinations")
-        }
-        .sheet(isPresented: $showExport) {
-            WheelExportSheet(wheelView: exportArcCanvas)
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
@@ -111,13 +101,13 @@ struct DeclinationMidpointsView: View {
                     Text(t(DeclinationsKeys.decMidpointsHelp))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }
@@ -152,40 +142,6 @@ struct DeclinationMidpointsView: View {
         )
     }
 
-    // MARK: - List export
-
-    @MainActor
-    private func exportList() {
-        let columns = [
-            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColF1),        width: 28, alignment: .center),
-            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColF2),        width: 28, alignment: .center),
-            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColMidpoint),  width: 90, alignment: .trailing),
-            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColOccupant),  width: 28, alignment: .center),
-            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColOccDecl),   width: 90, alignment: .trailing),
-            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColOrb),       width: 90, alignment: .trailing),
-            DeclListColumn(header: t(DeclinationsKeys.decMidpointsColExactness), width: 90, alignment: .trailing)
-        ]
-        let rows: [[DeclListCell]] = occupiedMidpoints.map { item in
-            [
-                .glyph(GlyphSelector.getGlyphForFactor(item.midpoint.factor1)),
-                .glyph(GlyphSelector.getGlyphForFactor(item.midpoint.factor2)),
-                DeclListCell(PositionInDegreesConversion.DoubleToDms(item.midpoint.position)),
-                .glyph(GlyphSelector.getGlyphForFactor(item.occupyingFactor)),
-                DeclListCell(PositionInDegreesConversion.DoubleToDms(item.occupyingPosition)),
-                DeclListCell(orbText(item.actualOrb)),
-                DeclListCell(DecimalFormat.fixed(item.exactness, 2) + "%")
-            ]
-        }
-        DeclinationsListExport.exportPDF(
-            title:     t(DeclinationsKeys.decMidpointsTitle),
-            chartName: chartSession.selected?.name ?? "",
-            config:    chartSession.selected.map { ChartConfigSummary.text(for: $0.baseRequest.calculationConfig) } ?? "",
-            columns:   columns,
-            rows:      rows,
-            filename:  "Declination midpoints.pdf"
-        )
-    }
-
     // MARK: - Midpoints table
 
     @ViewBuilder
@@ -197,7 +153,7 @@ struct DeclinationMidpointsView: View {
                 .font(.callout)
         } else {
             GroupBox {
-                ScrollView(.horizontal, showsIndicators: true) {
+                TableScrollView {
                     VStack(spacing: 0) {
                         tableHeader
                         Divider()
@@ -243,12 +199,12 @@ struct DeclinationMidpointsView: View {
             Text(GlyphSelector.getGlyphForFactor(item.midpoint.factor1))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: 28, alignment: .center)
-                .accessibilityLabel(item.midpoint.factor1.localizedName)
+                .accessibilityLabel(NSLocalizedString(item.midpoint.factor1.localizedName, comment: ""))
 
             Text(GlyphSelector.getGlyphForFactor(item.midpoint.factor2))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: 28, alignment: .center)
-                .accessibilityLabel(item.midpoint.factor2.localizedName)
+                .accessibilityLabel(NSLocalizedString(item.midpoint.factor2.localizedName, comment: ""))
 
             Text(PositionInDegreesConversion.DoubleToDms(item.midpoint.position))
                 .frame(width: 90, alignment: .trailing)
@@ -258,7 +214,7 @@ struct DeclinationMidpointsView: View {
             Text(GlyphSelector.getGlyphForFactor(item.occupyingFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: 28, alignment: .center)
-                .accessibilityLabel(item.occupyingFactor.localizedName)
+                .accessibilityLabel(NSLocalizedString(item.occupyingFactor.localizedName, comment: ""))
 
             Text(PositionInDegreesConversion.DoubleToDms(item.occupyingPosition))
                 .frame(width: 90, alignment: .trailing)

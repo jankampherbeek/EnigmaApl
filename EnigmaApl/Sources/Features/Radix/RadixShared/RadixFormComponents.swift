@@ -287,7 +287,7 @@ struct ChartInfoSection: View {
             FieldBlock(ri("view.radixinputscreen.roddenrating")) {
                 Picker(ri("view.radixinputscreen.roddenrating"), selection: $roddenRating) {
                     ForEach(RoddenRating.allCases) { rating in
-                        Text(rating.displayText).tag(rating)
+                        Text(NSLocalizedString(rating.rbKey, comment: "")).tag(rating)
                     }
                 }
                 .pickerStyle(.menu)

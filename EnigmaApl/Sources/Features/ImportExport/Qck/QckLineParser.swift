@@ -26,7 +26,7 @@ enum QckLineParser {
 
         guard chars.count == 100 || (chars.count == 101 && chars[100] == " ") else {
             messages.append(.fatal(
-                "Invalid record length: expected 100 or 101 characters, got \(chars.count).",
+                ImportExportKeys.msgQckInvalidLength, chars.count,
                 recordNumber: recordNumber
             ))
             return (nil, messages)
@@ -46,12 +46,12 @@ enum QckLineParser {
 
         let dateValidation = AstronomicalDateValidation.validateDateComponents(year: year, month: month, day: day, gregorian: true)
         guard dateValidation.isValid else {
-            messages.append(.fatal(dateValidation.message ?? "Invalid date.", recordNumber: recordNumber, field: "date"))
+            messages.append(.fatal(ImportExportKeys.msgInvalidDate, "\(day)-\(month)-\(year)", recordNumber: recordNumber, field: "date"))
             return (nil, messages)
         }
         if GregorianCutover.isBeforeCutover(year: year, month: month, day: day) {
             messages.append(.warning(
-                "Date is before the Gregorian cutover (1582-10-15); QCK has no explicit calendar attribute, Gregorian was assumed.",
+                ImportExportKeys.msgQckBeforeCutover,
                 recordNumber: recordNumber, field: "date"
             ))
         }
@@ -98,7 +98,7 @@ enum QckLineParser {
     private static func parseMonth(_ raw: String, recordNumber: Int, messages: inout [ExchangeMessage]) -> Int? {
         let key = raw.trimmingCharacters(in: .whitespaces).uppercased()
         guard let month = months[key] else {
-            messages.append(.fatal("Unrecognized month abbreviation '\(raw)'.", recordNumber: recordNumber, field: "month"))
+            messages.append(.fatal(ImportExportKeys.msgQckInvalidMonth, raw, recordNumber: recordNumber, field: "month"))
             return nil
         }
         return month
@@ -107,7 +107,7 @@ enum QckLineParser {
     private static func parseInt(_ raw: String, field: String, recordNumber: Int, messages: inout [ExchangeMessage]) -> Int? {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
         guard let value = Int(trimmed) else {
-            messages.append(.fatal("Field '\(field)' is not a valid number: '\(raw)'.", recordNumber: recordNumber, field: field))
+            messages.append(.fatal(ImportExportKeys.msgQckInvalidNumber, ExchangeMessage.fieldName(field), raw, recordNumber: recordNumber, field: field))
             return nil
         }
         return value
@@ -116,7 +116,7 @@ enum QckLineParser {
     private static func parseYear(_ raw: String, recordNumber: Int, messages: inout [ExchangeMessage]) -> Int? {
         guard let year = parseInt(raw, field: "year", recordNumber: recordNumber, messages: &messages) else { return nil }
         guard year >= -9999 && year <= 99999 else {
-            messages.append(.fatal("Year \(year) is outside the supported QCK range (-9999...99999).", recordNumber: recordNumber, field: "year"))
+            messages.append(.fatal(ImportExportKeys.msgQckYearRange, year, recordNumber: recordNumber, field: "year"))
             return nil
         }
         return year
@@ -127,22 +127,22 @@ enum QckLineParser {
         let trimmed = raw.trimmingCharacters(in: .whitespaces)
         let parts = trimmed.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
         guard parts.count == 2 else {
-            messages.append(.fatal("Invalid time format: '\(raw)'.", recordNumber: recordNumber, field: "time"))
+            messages.append(.fatal(ImportExportKeys.msgQckInvalidTime, raw, recordNumber: recordNumber, field: "time"))
             return nil
         }
         let ampm = parts[1].uppercased()
         guard ampm == "AM" || ampm == "PM" else {
-            messages.append(.fatal("Invalid AM/PM indicator: '\(parts[1])'.", recordNumber: recordNumber, field: "time"))
+            messages.append(.fatal(ImportExportKeys.msgQckInvalidAmPm, parts[1], recordNumber: recordNumber, field: "time"))
             return nil
         }
         let clock = parts[0].split(separator: ":").map(String.init)
         guard clock.count == 3,
               let hour12Raw = Int(clock[0]), let minute = Int(clock[1]), let second = Int(clock[2]) else {
-            messages.append(.fatal("Invalid time format: '\(raw)'.", recordNumber: recordNumber, field: "time"))
+            messages.append(.fatal(ImportExportKeys.msgQckInvalidTime, raw, recordNumber: recordNumber, field: "time"))
             return nil
         }
         guard hour12Raw >= 0 && hour12Raw <= 12, minute >= 0 && minute <= 59, second >= 0 && second <= 59 else {
-            messages.append(.fatal("Time components out of range: '\(raw)'.", recordNumber: recordNumber, field: "time"))
+            messages.append(.fatal(ImportExportKeys.msgQckTimeRange, raw, recordNumber: recordNumber, field: "time"))
             return nil
         }
         let isPM = ampm == "PM"
@@ -155,7 +155,7 @@ enum QckLineParser {
             hour24 = isPM ? hour12 + 12 : hour12
         }
         if hour12Raw == 0 {
-            messages.append(.warning("Time field used the historical '00:mm:ss' form; interpreted as 12:mm:ss.", recordNumber: recordNumber, field: "time"))
+            messages.append(.warning(ImportExportKeys.msgQckNoonBug, recordNumber: recordNumber, field: "time"))
         }
         return (hour24, minute, second, isPM)
     }
@@ -170,7 +170,7 @@ enum QckLineParser {
         else if rest.hasPrefix("+") { rest = rest.dropFirst() }
         let parts = rest.split(separator: ":").map(String.init)
         guard parts.count == 2, let hours = Int(parts[0]), let minutes = Int(parts[1]), minutes >= 0 && minutes <= 59 else {
-            messages.append(.fatal("Invalid QCK correction: '\(raw)'.", recordNumber: recordNumber, field: "correction"))
+            messages.append(.fatal(ImportExportKeys.msgQckInvalidCorrection, raw, recordNumber: recordNumber, field: "correction"))
             return nil
         }
         return sign * (hours * 60 + minutes)
@@ -179,7 +179,7 @@ enum QckLineParser {
     /// Longitude "DDD[E|W]MM'SS" at fixed sub-offsets relative to `base`.
     private static func parseLongitude(_ chars: [Character], base: Int, recordNumber: Int, messages: inout [ExchangeMessage]) -> Double? {
         guard chars.count >= base + 9 else {
-            messages.append(.fatal("Longitude field is too short.", recordNumber: recordNumber, field: "longitude"))
+            messages.append(.fatal(ImportExportKeys.msgQckShortLongitude, recordNumber: recordNumber, field: "longitude"))
             return nil
         }
         let degStr = String(chars[base..<(base + 3)])
@@ -187,16 +187,16 @@ enum QckLineParser {
         let minStr = String(chars[(base + 4)..<(base + 6)])
         let secStr = String(chars[(base + 7)..<(base + 9)])
         guard let degrees = Int(degStr), let minutes = Int(minStr), let seconds = Int(secStr) else {
-            messages.append(.fatal("Invalid longitude: '\(String(chars[base..<(base + 9)]))'.", recordNumber: recordNumber, field: "longitude"))
+            messages.append(.fatal(ImportExportKeys.msgQckInvalidLongitude, String(chars[base..<(base + 9)]), recordNumber: recordNumber, field: "longitude"))
             return nil
         }
         let dir = String(dirChar).uppercased()
         guard dir == "E" || dir == "W" else {
-            messages.append(.fatal("Invalid longitude direction: '\(dirChar)'.", recordNumber: recordNumber, field: "longitude"))
+            messages.append(.fatal(ImportExportKeys.msgQckLongitudeDirection, dirChar, recordNumber: recordNumber, field: "longitude"))
             return nil
         }
         guard GeoCoordinateConversion.isValidLongitude(degrees: degrees, minutes: minutes, seconds: seconds) else {
-            messages.append(.fatal("Longitude out of range: '\(String(chars[base..<(base + 9)]))'.", recordNumber: recordNumber, field: "longitude"))
+            messages.append(.fatal(ImportExportKeys.msgQckLongitudeRange, String(chars[base..<(base + 9)]), recordNumber: recordNumber, field: "longitude"))
             return nil
         }
         return GeoCoordinateConversion.decimalDegrees(degrees: degrees, minutes: minutes, seconds: seconds, isPositiveDirection: dir == "E")
@@ -205,7 +205,7 @@ enum QckLineParser {
     /// Latitude "DD[N|S]MM'SS" at fixed sub-offsets relative to `base`.
     private static func parseLatitude(_ chars: [Character], base: Int, recordNumber: Int, messages: inout [ExchangeMessage]) -> Double? {
         guard chars.count >= base + 8 else {
-            messages.append(.fatal("Latitude field is too short.", recordNumber: recordNumber, field: "latitude"))
+            messages.append(.fatal(ImportExportKeys.msgQckShortLatitude, recordNumber: recordNumber, field: "latitude"))
             return nil
         }
         let degStr = String(chars[base..<(base + 2)])
@@ -213,16 +213,16 @@ enum QckLineParser {
         let minStr = String(chars[(base + 3)..<(base + 5)])
         let secStr = String(chars[(base + 6)..<(base + 8)])
         guard let degrees = Int(degStr), let minutes = Int(minStr), let seconds = Int(secStr) else {
-            messages.append(.fatal("Invalid latitude: '\(String(chars[base..<(base + 8)]))'.", recordNumber: recordNumber, field: "latitude"))
+            messages.append(.fatal(ImportExportKeys.msgQckInvalidLatitude, String(chars[base..<(base + 8)]), recordNumber: recordNumber, field: "latitude"))
             return nil
         }
         let dir = String(dirChar).uppercased()
         guard dir == "N" || dir == "S" else {
-            messages.append(.fatal("Invalid latitude direction: '\(dirChar)'.", recordNumber: recordNumber, field: "latitude"))
+            messages.append(.fatal(ImportExportKeys.msgQckLatitudeDirection, dirChar, recordNumber: recordNumber, field: "latitude"))
             return nil
         }
         guard GeoCoordinateConversion.isValidLatitude(degrees: degrees, minutes: minutes, seconds: seconds) else {
-            messages.append(.fatal("Latitude out of range: '\(String(chars[base..<(base + 8)]))'.", recordNumber: recordNumber, field: "latitude"))
+            messages.append(.fatal(ImportExportKeys.msgQckLatitudeRange, String(chars[base..<(base + 8)]), recordNumber: recordNumber, field: "latitude"))
             return nil
         }
         return GeoCoordinateConversion.decimalDegrees(degrees: degrees, minutes: minutes, seconds: seconds, isPositiveDirection: dir == "N")

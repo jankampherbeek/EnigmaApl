@@ -43,7 +43,7 @@ struct EnneagramTypeDescriptionSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Type \(type) — \(typeName)")
+            Text("\(t(EnneagramKeys.colType)) \(type) — \(typeName)")
                 .font(.title2.weight(.semibold))
             AdaptiveScrollView {
                 Text(description)
@@ -52,7 +52,7 @@ struct EnneagramTypeDescriptionSheet: View {
             }
             HStack {
                 Spacer()
-                Button("OK") { dismiss() }
+                Button(SharedText.ok) { dismiss() }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
             }

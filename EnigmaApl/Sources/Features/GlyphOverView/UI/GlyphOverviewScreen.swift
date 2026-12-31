@@ -29,7 +29,7 @@ struct GlyphOverviewScreen: View {
                         Image(systemName: "questionmark.circle")
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Help")
+                    .accessibilityLabel(SharedText.help)
                     Spacer()
                 }
                 .padding()

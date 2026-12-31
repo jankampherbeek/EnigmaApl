@@ -87,4 +87,10 @@ nonisolated struct ProgressiveCalendarKeys {
 
     // MARK: - Timeline diagram
     static let diagramSelectedDate    = "view.progressivecalendar.diagram.selecteddate"
+    static let legendParallel = "view.progressivecalendar.diagram.legend.parallel"
+    static let legendContraParallel = "view.progressivecalendar.diagram.legend.contraparallel"
+    static let legendStation = "view.progressivecalendar.diagram.legend.station"
+    static let legendOOB = "view.progressivecalendar.diagram.legend.oob"
+    static let legendDeclination = "view.progressivecalendar.diagram.legend.declination"
+    static let legendCusp = "view.progressivecalendar.diagram.legend.cusp"
 }

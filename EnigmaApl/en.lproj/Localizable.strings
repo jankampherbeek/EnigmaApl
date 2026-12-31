@@ -247,13 +247,13 @@
 "enum.lunarnodetypes.true" = "True Node";
 // Rodden Rating
 "enum.roddenrating.none" = "Unknown";
-"enum.roddenrating.aa" = "Accurate";
-"enum.roddenrating.a" = "Quoted";
-"enum.roddenrating.b" = "(Auto)biography";
-"enum.roddenrating.c" = "Caution, no source";
-"enum.roddenrating.dd" = "Dirty Data";
-"enum.roddenrating.x" = "No time of birth";
-"enum.roddenrating.xx" = "No date of birth";
+"enum.roddenrating.aa" = "AA - Accurate";
+"enum.roddenrating.a" = "A - Quoted";
+"enum.roddenrating.b" = "B - (Auto)biography";
+"enum.roddenrating.c" = "C - Caution, no source";
+"enum.roddenrating.dd" = "DD - Dirty Data";
+"enum.roddenrating.x" = "X - No time of birth";
+"enum.roddenrating.xx" = "XX - No date of birth";
 // Observer positions
 "enum.observerpos.geocentric" = "Geocentric";
 "enum.observerpos.topocentric" = "Topocentric";
@@ -402,3 +402,7 @@
 "enum.importexportsection.enigma" = "Enigma";
 "enum.importexportsection.quickchart" = "QuickChart";
 "enum.importexportsection.aaf97" = "AAF'97";
+
+"enum.factor.agepoint"     = "Age Point";
+"enum.zodiactype.sidereal" = "Sidereal";
+"enum.zodiactype.tropical" = "Tropical";

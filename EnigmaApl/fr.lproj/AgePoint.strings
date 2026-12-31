@@ -34,3 +34,8 @@
 "view.agepoint.overview.age"       = "%d";
 
 "view.agepointresults.help"        = "Le contenu de cet écran dépend du choix effectué dans l'écran de saisie.\n\nSi vous avez choisi 'Position pour Événement', vous voyez trois onglets. L'onglet 'Positions' affiche la position exacte du Point de l'Âge. L'onglet 'Correspondances' affiche les aspects et mi-points par rapport au radix. L'astérisque '*' représente la position du Point de l'Âge. L'onglet 'Roue' affiche le thème natal avec la position du Point de l'Âge indiquée par une flèche.\n\nSi vous avez choisi 'Vue d'ensemble', vous voyez deux onglets. L'onglet 'Positions' liste la position du Point de l'Âge pour chaque année de 0 à 71. Pour les âges 0–48, l'âge correspondant du second cycle est également affiché (ex. 0/72, 1/73 … 48/120). L'onglet 'Roue' affiche le thème natal avec des repères annuels dans l'anneau extérieur.\n\nPour les deux thèmes, les icônes en haut permettent de basculer entre couleur et noir/blanc, d'afficher ou masquer les aspects, et d'exporter le thème en PNG.";
+
+/* Errors */
+"view.agepoint.error.nochart" = "Aucun thème sélectionné.";
+"view.agepoint.error.houses"  = "Le calcul des maisons a échoué.";
+"view.agepoint.error.noevent" = "Aucun événement sélectionné.";

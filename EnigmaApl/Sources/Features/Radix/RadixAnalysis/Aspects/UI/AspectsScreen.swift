@@ -39,7 +39,7 @@ private struct AspectGridView: View {
     private let gridColor         = Color.secondary.opacity(0.35)
 
     var body: some View {
-        ScrollView([.horizontal, .vertical], showsIndicators: true) {
+        TableScrollView([.horizontal, .vertical]) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(0..<factors.count, id: \.self) { i in
                     HStack(spacing: 0) {
@@ -84,6 +84,10 @@ struct AspectsScreen: View {
     @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
     private var activeConfigs: [UserConfiguration]
     @State private var showHelp = false
+
+    private func t(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "Aspects", bundle: .main, comment: "")
+    }
 
     // Column widths for the list table
     private let glyphW: CGFloat = 36
@@ -142,56 +146,71 @@ struct AspectsScreen: View {
                 Button {
                     radixNav.setInspector(.analysis)
                 } label: {
-                    Label("Terug naar Analyse", systemImage: "chevron.left")
+                    Label(t(AspectsScreenKeys.back), systemImage: "chevron.left")
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
 
-                Text("Aspecten")
+                Text(t(AspectsScreenKeys.title))
                     .font(.title2.weight(.semibold))
                 ChartNameHeader(showsConfig: true)
 
                 if chartSession.selectedChart == nil {
                     ContentUnavailableView(
-                        "Geen horoscoop",
+                        t(AspectsScreenKeys.noChartTitle),
                         systemImage: "circle.dashed",
-                        description: Text("Bereken of selecteer een horoscoop om aspecten te zien.")
+                        description: Text(t(AspectsScreenKeys.noChartDescription))
                     )
                 } else {
-                    // Aspect grid, left-aligned
-                    if !activeFactors.isEmpty {
-                        Text("Aspectentrap")
-                            .font(.headline)
-                        AspectGridView(
-                            factors: activeFactors,
-                            aspectLookup: aspectLookup
-                        )
-                        .fixedSize()
-                    }
-
-                    // Aspect list below
-                    Text("Aspectenlijst")
-                        .font(.headline)
-                    if rows.isEmpty {
-                        Text("Geen aspecten gevonden voor de huidige configuratie.")
-                            .foregroundStyle(.secondary)
-                            .font(.callout)
-                    } else {
-                        aspectsTable
-                    }
+                    resultContent
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnAspects, title: t(AspectsScreenKeys.title)) {
+                resultContent
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
-            WheelHelpSheet(helpText: "De aspectentrap toont aspecten in een matrix. De aspectenlijst toont alle gevonden aspecten met factor, aspect, orb en nauwkeurigheid. De nauwkeurigheid is 100% bij een exacte conjunctie en daalt naarmate de orb groter wordt.")
+            WheelHelpSheet(helpText: t(AspectsScreenKeys.help))
+        }
+    }
+
+    // MARK: Results
+
+    /// Grid and list, for the screen and for the export.
+    @ViewBuilder
+    private var resultContent: some View {
+        // Aspect grid, left-aligned
+        if !activeFactors.isEmpty {
+            HeadedBlock {
+                Text(t(AspectsScreenKeys.gridTitle))
+                    .font(.headline)
+                AspectGridView(
+                    factors: activeFactors,
+                    aspectLookup: aspectLookup
+                )
+                .fixedSize()
+            }
+        }
+
+        HeadedBlock {
+            // Aspect list below
+            Text(t(AspectsScreenKeys.listTitle))
+                .font(.headline)
+            if rows.isEmpty {
+                Text(t(AspectsScreenKeys.listEmpty))
+                    .foregroundStyle(.secondary)
+                    .font(.callout)
+            } else {
+                aspectsTable
+            }
         }
     }
 
@@ -200,18 +219,18 @@ struct AspectsScreen: View {
     @ViewBuilder
     private var aspectsTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: true) {
+            TableScrollView {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 8) {
                         Spacer().frame(width: glyphW)
-                        Text("Factor 1").frame(width: nameW, alignment: .leading)
+                        Text(t(AspectsScreenKeys.colFactor1)).frame(width: nameW, alignment: .leading)
                         Spacer().frame(width: glyphW)
-                        Text("Aspect").frame(width: nameW, alignment: .leading)
+                        Text(t(AspectsScreenKeys.colAspect)).frame(width: nameW, alignment: .leading)
                         Spacer().frame(width: glyphW)
-                        Text("Factor 2").frame(width: nameW, alignment: .leading)
-                        Text("Orb").frame(width: orbW, alignment: .trailing)
-                        Text("Nauwkeurigheid").frame(width: exactW, alignment: .trailing)
+                        Text(t(AspectsScreenKeys.colFactor2)).frame(width: nameW, alignment: .leading)
+                        Text(t(AspectsScreenKeys.colOrb)).frame(width: orbW, alignment: .trailing)
+                        Text(t(AspectsScreenKeys.colExactness)).frame(width: exactW, alignment: .trailing)
                     }
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)

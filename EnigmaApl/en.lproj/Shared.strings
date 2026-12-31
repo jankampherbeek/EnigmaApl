@@ -7,3 +7,32 @@
 "shared.config.houses" = "Houses: %@";
 "shared.config.tropical" = "Tropical";
 "shared.config.sidereal" = "Sidereal (%@)";
+
+/* Shared buttons, dates and messages */
+"shared.btn.ok"                     = "OK";
+"shared.btn.cancel"                 = "Cancel";
+"shared.btn.help"                   = "Help";
+"shared.btn.export"                 = "Export";
+"shared.btn.exportpdf"              = "Export to PDF";
+"shared.btn.color"                  = "Switch to color";
+"shared.btn.blackwhite"             = "Switch to black and white";
+"shared.btn.showaspects"            = "Show aspects";
+"shared.btn.hideaspects"            = "Hide aspects";
+"shared.btn.showtime"               = "Show time";
+"shared.btn.hidetime"               = "Hide time";
+"shared.factsheet.notfound"         = "The factsheet was not found.";
+"shared.date.placeholder"           = "yyyy/mm/dd";
+"shared.time.placeholder"           = "hh:mm:ss";
+"shared.date.invalidmonth"          = "Month must be between 1 and 12";
+"shared.date.invalidday"            = "Day must be at least 1";
+"shared.date.daytoolarge.gregorian" = "Day %1$d is invalid for month %2$d in the Gregorian calendar (max %3$d)";
+"shared.date.daytoolarge.julian"    = "Day %1$d is invalid for month %2$d in the Julian calendar (max %3$d)";
+"shared.date.invalid"               = "Invalid date";
+
+"shared.calendar.gregorian.short" = "Greg.";
+"shared.calendar.julian.short"    = "Jul.";
+
+/* Database with locations */
+"shared.locationdb.notfound"    = "The database with locations was not found.";
+"shared.locationdb.cannotopen"  = "The database with locations cannot be opened: %@";
+"shared.locationdb.queryfailed" = "The locations could not be read.";

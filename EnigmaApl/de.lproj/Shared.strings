@@ -7,3 +7,32 @@
 "shared.config.houses" = "Häuser: %@";
 "shared.config.tropical" = "Tropisch";
 "shared.config.sidereal" = "Siderisch (%@)";
+
+/* Shared buttons, dates and messages */
+"shared.btn.ok"                     = "OK";
+"shared.btn.cancel"                 = "Abbrechen";
+"shared.btn.help"                   = "Hilfe";
+"shared.btn.export"                 = "Exportieren";
+"shared.btn.exportpdf"              = "Als PDF exportieren";
+"shared.btn.color"                  = "Zu Farbe wechseln";
+"shared.btn.blackwhite"             = "Zu Schwarz-Weiß wechseln";
+"shared.btn.showaspects"            = "Aspekte anzeigen";
+"shared.btn.hideaspects"            = "Aspekte ausblenden";
+"shared.btn.showtime"               = "Zeit anzeigen";
+"shared.btn.hidetime"               = "Zeit ausblenden";
+"shared.factsheet.notfound"         = "Das Factsheet wurde nicht gefunden.";
+"shared.date.placeholder"           = "jjjj/mm/tt";
+"shared.time.placeholder"           = "hh:mm:ss";
+"shared.date.invalidmonth"          = "Der Monat muss zwischen 1 und 12 liegen";
+"shared.date.invalidday"            = "Der Tag muss mindestens 1 sein";
+"shared.date.daytoolarge.gregorian" = "Tag %1$d ist ungültig für Monat %2$d im gregorianischen Kalender (maximal %3$d)";
+"shared.date.daytoolarge.julian"    = "Tag %1$d ist ungültig für Monat %2$d im julianischen Kalender (maximal %3$d)";
+"shared.date.invalid"               = "Ungültiges Datum";
+
+"shared.calendar.gregorian.short" = "Greg.";
+"shared.calendar.julian.short"    = "Jul.";
+
+/* Database with locations */
+"shared.locationdb.notfound"    = "Die Datenbank mit Orten wurde nicht gefunden.";
+"shared.locationdb.cannotopen"  = "Die Datenbank mit Orten kann nicht geöffnet werden: %@";
+"shared.locationdb.queryfailed" = "Die Orte konnten nicht gelesen werden.";

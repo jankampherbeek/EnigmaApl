@@ -114,12 +114,12 @@ struct ProgressiveMidpointsTab: View {
             Text(GlyphSelector.getGlyphForFactor(match.factor1))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(match.factor1.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.factor1.localizedName, comment: ""))
 
             Text(GlyphSelector.getGlyphForFactor(match.factor2))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(match.factor2.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.factor2.localizedName, comment: ""))
 
             positionText(match.midpointPosition)
                 .frame(width: posW, alignment: .trailing)
@@ -128,7 +128,7 @@ struct ProgressiveMidpointsTab: View {
                 Text(GlyphSelector.getGlyphForFactor(match.matchingFactor))
                     .font(.custom("EnigmaAstrology3", size: 18))
                     .frame(width: glyphW, alignment: .center)
-                    .accessibilityLabel(match.matchingFactor.localizedName)
+                    .accessibilityLabel(NSLocalizedString(match.matchingFactor.localizedName, comment: ""))
             }
 
             Text(orbText(match.actualOrb))

@@ -79,7 +79,7 @@ struct PositionsScreen: View {
         Text(GlyphSelector.getGlyphForFactor(factor))
             .font(.custom("EnigmaAstrology3", size: 18))
             .frame(width: width, alignment: .leading)
-            .accessibilityLabel(factor.localizedName)
+            .accessibilityLabel(NSLocalizedString(factor.localizedName, comment: ""))
     }
 
     private func lengthAttributedString(dmsString: String, sign: Signs) -> AttributedString {
@@ -319,7 +319,7 @@ struct PositionsScreen: View {
             title:   t(PositionsKeys.title),
             caption: caption,
             tables:  [planetsPDFTable(for: chart), cuspsPDFTable(for: chart)]) else { return }
-        PositionsPDFExporter.save(data, filename: "Positions.pdf")
+        PositionsPDFExporter.save(data, filename: AnalysisExportName.baseName(analysis: t(PositionsKeys.title)) + ".pdf")
     }
 
     private func planetsPDFTable(for chart: FullChart) -> PositionsPDFExporter.Table {
@@ -421,7 +421,7 @@ struct PositionsScreen: View {
             } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
@@ -429,13 +429,13 @@ struct PositionsScreen: View {
                     Text(t(PositionsKeys.help))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }

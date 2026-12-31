@@ -31,7 +31,7 @@ struct SynastryInputScreen: View {
                         Image(systemName: "questionmark.circle")
                     }
                     .buttonStyle(.bordered)
-                    .accessibilityLabel("Help")
+                    .accessibilityLabel(SharedText.help)
                 }
 
                 selectedSection

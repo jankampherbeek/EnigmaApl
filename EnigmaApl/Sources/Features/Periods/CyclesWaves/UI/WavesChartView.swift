@@ -37,7 +37,7 @@ struct WavesChartView: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "waves")
         }
         .sheet(isPresented: $showHelp) {
@@ -54,7 +54,7 @@ struct WavesChartView: View {
                 Button(w(WavesKeys.chartExport)) {
                     if let data = renderChartToPNG() {
                         #if os(macOS)
-                        savePanel(data: data, defaultName: "waves.png", ext: "png")
+                        savePanel(data: data, defaultName: AnalysisExportName.baseName(analysis: w(WavesKeys.title), part: w(WavesKeys.tabChart)) + ".png", ext: "png")
                         #endif
                     }
                 }
@@ -183,7 +183,7 @@ struct WavesChartView: View {
                     let csv = buildCSV()
                     if let data = csv.data(using: .utf8) {
                         #if os(macOS)
-                        savePanel(data: data, defaultName: "waves.csv", ext: "csv")
+                        savePanel(data: data, defaultName: AnalysisExportName.baseName(analysis: w(WavesKeys.title), part: w(WavesKeys.tabPositions)) + ".csv", ext: "csv")
                         #endif
                     }
                 }

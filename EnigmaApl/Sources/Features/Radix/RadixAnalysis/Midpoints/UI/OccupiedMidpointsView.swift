@@ -35,6 +35,14 @@ struct OccupiedMidpointsView: View {
         )
     }
 
+    private var dialText: String {
+        switch dialType {
+        case .dial360: return t(MidpointsKeys.dial360)
+        case .dial90:  return t(MidpointsKeys.dial90)
+        case .dial45:  return t(MidpointsKeys.dial45)
+        }
+    }
+
     var body: some View {
         AdaptiveScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -60,10 +68,16 @@ struct OccupiedMidpointsView: View {
             .padding()
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnMidpoints, part: t(MidpointsKeys.btnOccupiedMidpoints),
+                                 title: t(MidpointsKeys.occupiedTitle), details: dialText, isEmpty: matches.isEmpty) {
+                MidpointTreeCanvas(matches: matches)
+                    .frame(width: AnalysisExportLayout.contentWidth, alignment: .leading)
+                matchesTable
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "midpoints")
         }
         .sheet(isPresented: $showHelp) {
@@ -72,13 +86,13 @@ struct OccupiedMidpointsView: View {
                     Text(t(MidpointsKeys.occupiedHelp))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }
@@ -91,7 +105,7 @@ struct OccupiedMidpointsView: View {
     @ViewBuilder
     private var matchesTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: true) {
+            TableScrollView {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 8) {
@@ -129,12 +143,12 @@ struct OccupiedMidpointsView: View {
             Text(GlyphSelector.getGlyphForFactor(match.factor1))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(match.factor1.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.factor1.localizedName, comment: ""))
 
             Text(GlyphSelector.getGlyphForFactor(match.factor2))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(match.factor2.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.factor2.localizedName, comment: ""))
 
             positionText(match.midpointPosition)
                 .frame(width: posW, alignment: .trailing)
@@ -142,7 +156,7 @@ struct OccupiedMidpointsView: View {
             Text(GlyphSelector.getGlyphForFactor(match.matchingFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(match.matchingFactor.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.matchingFactor.localizedName, comment: ""))
 
             Text(orbText(match.actualOrb))
                 .frame(width: orbW, alignment: .trailing)

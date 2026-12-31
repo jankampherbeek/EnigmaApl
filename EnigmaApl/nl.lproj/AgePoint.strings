@@ -34,3 +34,8 @@
 "view.agepoint.overview.age"       = "%d";
 
 "view.agepointresults.help"        = "De inhoud van dit scherm is afhankelijk van de keuze die je in het invoerscherm maakte.\n\nAls je 'Positie voor Gebeurtenis' hebt gekozen zie je drie tabs. De tab 'Posities' toont de exacte positie van het Leeftijdspunt. De tab 'Overeenkomsten' toont aspecten en middelpunten met de radix. Het sterretje '*' staat voor de positie van het Leeftijdspunt. De tab 'Wiel' toont de horoscoop met de positie van het Leeftijdspunt aangegeven met een pijl.\n\nAls je 'Overzicht' hebt gekozen zie je twee tabs. De tab 'Posities' geeft een lijst met de positie van het Leeftijdspunt per jaar van 0 tot 71. Voor de leeftijden 0–48 wordt ook de bijbehorende tweede-cyclus leeftijd getoond (bijv. 0/72, 1/73 … 48/120). In de tab 'Wiel' zie je de horoscoopfiguur met jaarmarkeringen in de buitenste rand.\n\nVoor beide horoscoopfiguren kun je via de iconen bovenin wisselen tussen kleur en zwart/wit, aspecten tonen of verbergen en de figuur exporteren naar PNG.";
+
+/* Errors */
+"view.agepoint.error.nochart" = "Geen horoscoop geselecteerd.";
+"view.agepoint.error.houses"  = "De huizen konden niet worden berekend.";
+"view.agepoint.error.noevent" = "Geen gebeurtenis geselecteerd.";

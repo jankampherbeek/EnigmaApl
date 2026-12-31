@@ -34,13 +34,13 @@ nonisolated enum LegacyTextEncoding {
         }
         if let legacyText = String(data: data, encoding: legacyEncoding) {
             return DecodedFile(content: legacyText, messages: [
-                .warning("File encoding could not be confirmed; decoded using \(name(for: legacyEncoding)).")
+                .warning(ImportExportKeys.msgEncodingUnconfirmed, name(for: legacyEncoding))
             ])
         }
         // Fall back to lossy legacy decoding rather than failing outright.
         let lossyText = String(decoding: data, as: UTF8.self)
         return DecodedFile(content: lossyText, messages: [
-            .warning("File could not be decoded as \(name(for: legacyEncoding)); fell back to a lossy UTF-8 reading.")
+            .warning(ImportExportKeys.msgEncodingLossy, name(for: legacyEncoding))
         ])
     }
 
@@ -64,12 +64,12 @@ nonisolated enum LegacyTextEncoding {
         }
         if let legacyText = String(data: data, encoding: legacyEncoding) {
             return DecodedFile(content: legacyText, messages: [
-                .warning("File is not valid UTF-8; decoded using \(name(for: legacyEncoding)).")
+                .warning(ImportExportKeys.msgEncodingNotUtf8, name(for: legacyEncoding))
             ])
         }
         let lossyText = String(decoding: data, as: UTF8.self)
         return DecodedFile(content: lossyText, messages: [
-            .warning("File could not be decoded as UTF-8 or \(name(for: legacyEncoding)); fell back to a lossy UTF-8 reading.")
+            .warning(ImportExportKeys.msgEncodingLossyUtf8, name(for: legacyEncoding))
         ])
     }
 
@@ -77,7 +77,7 @@ nonisolated enum LegacyTextEncoding {
         switch encoding {
         case .windowsCP1252: return "Windows-1252"
         case .isoLatin1: return "ISO-8859-1"
-        default: return "the configured legacy encoding"
+        default: return String.localizedName(of: encoding)
         }
     }
 }

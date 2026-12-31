@@ -51,7 +51,7 @@ final class RadixInputModel: ObservableObject {
         guard dateValidation.isValid else {
             lastRequest = nil
             lastChart = nil
-            lastError = dateValidation.message ?? "Invalid date"
+            lastError = dateValidation.message ?? SharedText.text(SharedKeys.invalidDate)
             return
         }
 

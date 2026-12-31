@@ -48,7 +48,7 @@ struct PreNatalInputScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(PreNatalKeys.help))
@@ -245,14 +245,14 @@ struct PreNatalInputScreen: View {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(t(PreNatalKeys.combineDateLabel)).font(.caption).foregroundStyle(.secondary)
-                    TextField("yyyy/mm/dd", text: $combineDate)
+                    TextField(SharedText.text(SharedKeys.datePlaceholder), text: $combineDate)
                         .textFieldStyle(.roundedBorder)
                         .frame(maxWidth: 160)
                         .font(.body.monospacedDigit())
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(t(PreNatalKeys.combineTimeLabel)).font(.caption).foregroundStyle(.secondary)
-                    TextField("hh:mm:ss", text: $combineTime)
+                    TextField(SharedText.text(SharedKeys.timePlaceholder), text: $combineTime)
                         .textFieldStyle(.roundedBorder)
                         .frame(maxWidth: 160)
                         .font(.body.monospacedDigit())

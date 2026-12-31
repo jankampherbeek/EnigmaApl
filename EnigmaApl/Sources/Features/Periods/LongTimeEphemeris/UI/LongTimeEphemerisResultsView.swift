@@ -47,7 +47,7 @@ struct LongTimeEphemerisResultsView: View {
                 Button { showHelp = true } label: {
                     Image(systemName: "questionmark.circle")
                 }
-                .accessibilityLabel("Help")
+                .accessibilityLabel(SharedText.help)
             }
             .sheet(isPresented: $showHelp) {
                 WheelHelpSheet(helpText: lte(LongTimeEphemerisKeys.helpResults))
@@ -95,7 +95,7 @@ struct LongTimeEphemerisResultsView: View {
     private func triggerCsvExport() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [UTType.commaSeparatedText]
-        panel.nameFieldStringValue = "LongTimeEphemeris.csv"
+        panel.nameFieldStringValue = AnalysisExportName.baseName(analysis: lte(LongTimeEphemerisKeys.title)) + ".csv"
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
             LteCsvExporter.export(

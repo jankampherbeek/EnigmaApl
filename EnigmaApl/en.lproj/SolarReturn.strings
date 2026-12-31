@@ -53,3 +53,9 @@
 
 // Help
 "view.solarreturn.results.help"             = "You see five tabs. The first tab, 'Solar Chart', shows the horoscope drawing of the calculated solar return. The tab 'Combined Chart' shows the radix with the solar return positions in the outer extra ring. Via 'Positions' you get a table with all positions and via 'Aspects with Radix' a table with the aspects formed between the solar return positions and the radix. The last tab 'Details' provides information about the calculation used.\n\nThe horoscope charts can be switched between colour and black-and-white, you can hide the aspect lines, and you can export the chart.";
+
+/* Input */
+"view.solarreturn.longitude.placeholder" = "ddd:mm:ss";
+"view.solarreturn.latitude.placeholder"  = "dd:mm:ss";
+"view.solarreturn.error.age"             = "Please enter a valid age (integer > 0).";
+"view.solarreturn.error.coordinates"     = "Invalid coordinates. Use format ddd:mm:ss.";

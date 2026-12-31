@@ -36,20 +36,24 @@ final class FixStarModel: ObservableObject {
         uniqueKeysWithValues: StarDefinitions.allCases.map { ($0.astronomicalName, $0) }
     )
 
+    private func t(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "FixStar", bundle: .main, comment: "")
+    }
+
     func calculate(namedChart: NamedChart?, config: UserConfiguration, orbOverride: Double) {
         errorMessage = nil
         positionEntries = []
         matches = []
 
         guard let namedChart else {
-            errorMessage = "No chart selected."
+            errorMessage = t(FixStarKeys.noChart)
             return
         }
         let chart = namedChart.chart
 
         let selectedStarSettings = config.fixStarConfig.fixStarSettings.filter { $0.isUsed }
         guard !selectedStarSettings.isEmpty else {
-            errorMessage = "No fixed stars selected in the configuration."
+            errorMessage = t(FixStarKeys.noStarsSelected)
             return
         }
 

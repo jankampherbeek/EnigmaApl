@@ -78,7 +78,7 @@ struct FixStarInputScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(FixStarKeys.helpInput))

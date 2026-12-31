@@ -94,7 +94,7 @@ struct ResearchProjectsOverview: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ResearchProjectsKeys.overviewHelp))
@@ -206,7 +206,7 @@ struct ResearchProjectInputScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ResearchProjectsKeys.newHelp))
@@ -349,7 +349,7 @@ struct ResearchProjectConfigScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ResearchProjectsKeys.configHelp))
@@ -984,7 +984,7 @@ struct ResearchProjectListScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(mode == .all
@@ -1415,7 +1415,7 @@ struct ResearchProjectDetailScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ResearchProjectsKeys.detailHelp))
@@ -1539,12 +1539,28 @@ struct ResearchProjectDetailScreen: View {
         }
     }
 
+    /// Name of a field in a data file, as used in DataImportError, in the language of the user.
+    private func localizedField(_ field: String) -> String {
+        switch field {
+        case "year":                         return t(ResearchProjectsKeys.detailFieldYear)
+        case "month":                        return t(ResearchProjectsKeys.detailFieldMonth)
+        case "day":                          return t(ResearchProjectsKeys.detailFieldDay)
+        case "hour":                         return t(ResearchProjectsKeys.detailFieldHour)
+        case "minute":                       return t(ResearchProjectsKeys.detailFieldMinute)
+        case "second":                       return t(ResearchProjectsKeys.detailFieldSecond)
+        case "geoLat", "latitude":           return t(ResearchProjectsKeys.detailFieldLatitude)
+        case "geoLon", "longitude":          return t(ResearchProjectsKeys.detailFieldLongitude)
+        case "offset", "timezone", "zone+dst": return t(ResearchProjectsKeys.detailFieldOffset)
+        default:                             return field
+        }
+    }
+
     private func localizedMessage(for error: DataImportError) -> String {
         switch error {
         case .parseError(let line, let text):
             return String(format: t(ResearchProjectsKeys.detailFileErrorLine), line, text)
         case .valueOutOfRange(let line, let field, let value):
-            return String(format: t(ResearchProjectsKeys.detailFileErrorRange), line, field, value)
+            return String(format: t(ResearchProjectsKeys.detailFileErrorRange), line, localizedField(field), value)
         case .noData:
             return t(ResearchProjectsKeys.detailFileErrorNoData)
         case .sourceUnreadable(let path):
@@ -1590,11 +1606,11 @@ struct ResearchProjectDetailScreen: View {
                 let detail: String
                 switch error as? ImportOrchestratorError {
                 case .parseFailed(let inner):
-                    detail = "Parse: \(inner.localizedDescription)"
+                    detail = (inner as? DataImportError).map(localizedMessage) ?? inner.localizedDescription
                 case .databaseFailed(let inner):
-                    detail = "Database: \(inner.localizedDescription)"
+                    detail = inner.localizedDescription
                 case .noRecordsAfterImport:
-                    detail = "No records found in the file."
+                    detail = t(ResearchProjectsKeys.detailFileErrorNoData)
                 case .none:
                     detail = error.localizedDescription
                 }
@@ -1741,7 +1757,7 @@ private struct InlineResultView: View {
     private func exportResult() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.commaSeparatedText]
-        panel.nameFieldStringValue = "results.csv"
+        panel.nameFieldStringValue = t(ResearchProjectsKeys.resultFileName) + ".csv"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do {
             try ResultsExporter().export(result, to: url.path, divisor: divisor)

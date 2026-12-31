@@ -13,7 +13,6 @@ struct AllDeclinationsView: View {
     private var activeConfigs: [UserConfiguration]
 
     @State private var blackWhite    = false
-    @State private var showExport    = false
     @State private var showHelp      = false
 
     private func t(_ key: String) -> String {
@@ -75,21 +74,17 @@ struct AllDeclinationsView: View {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
-            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
-            Button { showExport = true } label: {
-                Image(systemName: "square.and.arrow.up")
+            .accessibilityLabel(SharedText.blackWhite(isOn: blackWhite))
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnDeclinations, part: t(DeclinationsKeys.btnAllDeclinations),
+                                 title: t(DeclinationsKeys.allDeclinationsTitle), isEmpty: stripItems.isEmpty) {
+                stripCanvas.exportFigure()
+                declinationsTable
             }
-            .accessibilityLabel("Export")
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "declinations")
-        }
-        .sheet(isPresented: $showExport) {
-            WheelExportSheet(
-                wheelView: DeclStripCanvas(items: stripItems, obliquity: obliquity, blackWhite: blackWhite)
-            )
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
@@ -97,13 +92,13 @@ struct AllDeclinationsView: View {
                     Text(t(DeclinationsKeys.allDeclinationsHelp))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }
@@ -156,7 +151,7 @@ struct AllDeclinationsView: View {
             Text(item.glyph)
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: 28, alignment: .center)
-                .accessibilityLabel(item.factor.localizedName)
+                .accessibilityLabel(NSLocalizedString(item.factor.localizedName, comment: ""))
 
             longitudeText(item.longitude)
                 .frame(width: 130, alignment: .trailing)

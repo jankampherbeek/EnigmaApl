@@ -21,6 +21,7 @@ import AppKit
 struct AdaptiveScrollView<Content: View>: View {
     private let content: Content
 
+    @Environment(\.isExporting) private var isExporting
     @State private var needs = ScrollNeeds()
     /// Size of the scroll view itself, whether or not scrollers are shown.
     @State private var outerSize: CGSize = .zero
@@ -45,7 +46,17 @@ struct AdaptiveScrollView<Content: View>: View {
         #endif
     }
 
+    @ViewBuilder
     var body: some View {
+        // Scroll views are not drawn in an export.
+        if isExporting {
+            VStack { content }
+        } else {
+            scrollView
+        }
+    }
+
+    private var scrollView: some View {
         ScrollView(scrollsHorizontally ? [.vertical, .horizontal] : .vertical) {
             AdaptiveScrollLayout(outerSize: outerSize, scrollerWidth: scrollerWidth, report: { newNeeds in
                 if abs(newNeeds.minimumWidth - needs.minimumWidth) >= 1

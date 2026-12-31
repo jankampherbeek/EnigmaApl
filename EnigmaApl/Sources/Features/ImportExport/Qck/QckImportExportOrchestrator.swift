@@ -59,7 +59,7 @@ struct QckImportExportOrchestrator {
         do {
             try context.save()
         } catch {
-            result.messages.append(.fatal("Failed to save imported charts: \(error.localizedDescription)"))
+            result.messages.append(.fatal(ImportExportKeys.msgSaveFailed, error.localizedDescription))
         }
         return result
     }
@@ -76,11 +76,11 @@ struct QckImportExportOrchestrator {
         var recordNumber = 0
         for chart in charts {
             guard let dateTime = chart.dateTimes.first(where: { $0.isPreferred }) ?? chart.dateTimes.first else {
-                messages.append(.warning("Chart '\(chart.name)' has no date/time and was skipped.", field: "dateTime"))
+                messages.append(.warning(ImportExportKeys.msgNoDateTime, chart.name, field: "dateTime"))
                 continue
             }
             guard let latitude = chart.latitude, let longitude = chart.longitude else {
-                messages.append(.warning("Chart '\(chart.name)' has no coordinates and was skipped.", field: "coordinates"))
+                messages.append(.warning(ImportExportKeys.msgNoCoordinates, chart.name, field: "coordinates"))
                 continue
             }
             recordNumber += 1
@@ -107,7 +107,7 @@ struct QckImportExportOrchestrator {
         let text = lines.isEmpty ? "" : lines.joined(separator: "\r\n") + "\r\n"
         let (data, hadLoss) = LegacyTextEncoding.encode(text, legacyEncoding: legacyEncoding)
         if hadLoss {
-            messages.append(.warning("Some characters could not be represented in the legacy export encoding and were replaced."))
+            messages.append(.warning(ImportExportKeys.msgEncodingLoss))
         }
         return (data, messages)
     }

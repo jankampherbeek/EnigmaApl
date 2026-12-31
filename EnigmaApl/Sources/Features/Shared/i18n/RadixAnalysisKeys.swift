@@ -72,4 +72,9 @@ nonisolated struct RadixAnalysisKeys {
     static let matchesHelp        = "view.harmonicmatchesview.help"
     static let drawingHelp        = "view.harmonicdrawingview.help"
     static let aspectsHelp        = "view.harmonicaspectsview.help"
+
+    // Export of an analysis
+    static let exportButton       = "view.analysisexport.button"
+    static let exportTitle        = "view.analysisexport.title"
+    static let exportFailed       = "view.analysisexport.failed"
 }

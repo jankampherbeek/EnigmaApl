@@ -39,7 +39,7 @@ private struct HarmonicOrbsAspectGridView: View {
     private let gridColor         = Color.secondary.opacity(0.35)
 
     var body: some View {
-        ScrollView([.horizontal, .vertical], showsIndicators: true) {
+        TableScrollView([.horizontal, .vertical]) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(0..<factors.count, id: \.self) { i in
                     HStack(spacing: 0) {
@@ -82,10 +82,12 @@ private struct HarmonicOrbsAspectGridView: View {
 /// same way as AspectsScreen, but using the harmonic-orb aspects instead of the active
 /// configuration's aspect/orb settings.
 struct HarmonicOrbsAspectsTab: View {
+    /// The active configuration.
+    let config: UserConfiguration?
+
     @EnvironmentObject private var chartSession: ChartSession
+    @Environment(\.isExporting) private var isExporting
     @EnvironmentObject private var harmonicOrbsModel: HarmonicOrbsModel
-    @Query(filter: #Predicate<UserConfiguration> { $0.isActive == true })
-    private var activeConfigs: [UserConfiguration]
 
     // Column widths for the list table
     private let glyphW: CGFloat = 60
@@ -97,7 +99,7 @@ struct HarmonicOrbsAspectsTab: View {
     /// Factors used in calculations, in Factors-enum order, present in the chart.
     private var activeFactors: [Factors] {
         guard let chart = chartSession.selectedChart,
-              let config = activeConfigs.first else { return [] }
+              let config else { return [] }
         let chartKeys = Set(chart.Coordinates.keys)
         return config.factorConfig.factorSettings
             .filter { $0.isUsed && chartKeys.contains($0.factor) }
@@ -106,7 +108,7 @@ struct HarmonicOrbsAspectsTab: View {
 
     private var foundAspects: [FoundAspect] {
         guard let chart = chartSession.selectedChart,
-              let config = activeConfigs.first else { return [] }
+              let config else { return [] }
         return HarmonicOrbsOrchestrator.calculate(
             chart: chart,
             factorConfig: config.factorConfig,
@@ -117,7 +119,7 @@ struct HarmonicOrbsAspectsTab: View {
 
     /// Map from factor pair → (aspect, color) for fast grid lookup.
     private var aspectLookup: [FactorPairKey: (Aspects, Color)] {
-        guard let config = activeConfigs.first else { return [:] }
+        guard let config else { return [:] }
         let colorMap: [Aspects: Color] = Dictionary(
             uniqueKeysWithValues: config.aspectConfig.aspectSettings.map {
                 ($0.aspect, Color($0.color))
@@ -139,7 +141,7 @@ struct HarmonicOrbsAspectsTab: View {
 
     var body: some View {
         AdaptiveScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: isExporting ? AnalysisExportLayout.blockSpacing : 20) {
                 if chartSession.selectedChart == nil {
                     ContentUnavailableView(
                         t(HarmonicOrbsKeys.navTitle),
@@ -148,28 +150,32 @@ struct HarmonicOrbsAspectsTab: View {
                     )
                 } else {
                     if !activeFactors.isEmpty {
-                        Text(t(HarmonicOrbsKeys.gridTitle))
-                            .font(.headline)
-                        HarmonicOrbsAspectGridView(
-                            factors: activeFactors,
-                            aspectLookup: aspectLookup
-                        )
-                        .fixedSize()
+                        HeadedBlock {
+                            Text(t(HarmonicOrbsKeys.gridTitle))
+                                .font(.headline)
+                            HarmonicOrbsAspectGridView(
+                                factors: activeFactors,
+                                aspectLookup: aspectLookup
+                            )
+                            .fixedSize()
+                        }
                     }
 
-                    Text(t(HarmonicOrbsKeys.listTitle))
-                        .font(.headline)
-                    if rows.isEmpty {
-                        Text(t(HarmonicOrbsKeys.noAspectsFound))
-                            .foregroundStyle(.secondary)
-                            .font(.callout)
-                    } else {
-                        aspectsTable
+                    HeadedBlock {
+                        Text(t(HarmonicOrbsKeys.listTitle))
+                            .font(.headline)
+                        if rows.isEmpty {
+                            Text(t(HarmonicOrbsKeys.noAspectsFound))
+                                .foregroundStyle(.secondary)
+                                .font(.callout)
+                        } else {
+                            aspectsTable
+                        }
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
+            .padding(isExporting ? 0 : 16)
         }
     }
 
@@ -178,7 +184,7 @@ struct HarmonicOrbsAspectsTab: View {
     @ViewBuilder
     private var aspectsTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: true) {
+            TableScrollView {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 8) {

@@ -23,7 +23,7 @@ struct FactsheetView: View {
                 if let url = resolvedURL() {
                     PDFKitView(url: url)
                 } else {
-                    Text("PDF not found.")
+                    Text(t(SharedKeys.factsheetNotFound))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }

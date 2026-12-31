@@ -1,0 +1,14 @@
+/* Aspects.strings */
+"view.aspectsscreen.title"               = "Aspects";
+"view.aspectsscreen.back"                = "Back to Analysis";
+"view.aspectsscreen.nochart.title"       = "No chart";
+"view.aspectsscreen.nochart.description" = "Calculate or select a chart to see aspects.";
+"view.aspectsscreen.grid.title"          = "Aspect grid";
+"view.aspectsscreen.list.title"          = "Aspect list";
+"view.aspectsscreen.list.empty"          = "No aspects found for the current configuration.";
+"view.aspectsscreen.col.factor1"         = "Factor 1";
+"view.aspectsscreen.col.aspect"          = "Aspect";
+"view.aspectsscreen.col.factor2"         = "Factor 2";
+"view.aspectsscreen.col.orb"             = "Orb";
+"view.aspectsscreen.col.exactness"       = "Exactness";
+"view.aspectsscreen.help"                = "The aspect grid shows the aspects in a matrix. The aspect list shows all aspects found with factor, aspect, orb and exactness. The exactness is 100% for an exact aspect and decreases as the orb gets larger.";

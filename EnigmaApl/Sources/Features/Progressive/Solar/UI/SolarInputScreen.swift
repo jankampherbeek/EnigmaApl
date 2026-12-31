@@ -49,7 +49,7 @@ struct SolarInputScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(SolarReturnKeys.help))
@@ -130,7 +130,7 @@ struct SolarInputScreen: View {
                         Text(t(SolarReturnKeys.longitudeLabel))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
-                        TextField("ddd:mm:ss", text: $geoLongText)
+                        TextField(t(SolarReturnKeys.longitudePlaceholder), text: $geoLongText)
                             .textFieldStyle(.roundedBorder)
                             .frame(maxWidth: 140)
                     }
@@ -148,7 +148,7 @@ struct SolarInputScreen: View {
                         Text(t(SolarReturnKeys.latitudeLabel))
                             .font(.caption.weight(.medium))
                             .foregroundStyle(.secondary)
-                        TextField("dd:mm:ss", text: $geoLatText)
+                        TextField(t(SolarReturnKeys.latitudePlaceholder), text: $geoLatText)
                             .textFieldStyle(.roundedBorder)
                             .frame(maxWidth: 140)
                     }
@@ -182,7 +182,7 @@ struct SolarInputScreen: View {
         validationError = nil
 
         guard let ageValue = Int(ageText.trimmingCharacters(in: .whitespaces)), ageValue > 0 else {
-            validationError = "Please enter a valid age (integer > 0)."
+            validationError = t(SolarReturnKeys.errorAge)
             return
         }
 
@@ -201,7 +201,7 @@ struct SolarInputScreen: View {
         } else {
             guard let parsedLong = parseDms(geoLongText),
                   let parsedLat  = parseDms(geoLatText) else {
-                validationError = "Invalid coordinates. Use format ddd:mm:ss."
+                validationError = t(SolarReturnKeys.errorCoordinates)
                 return
             }
             geoLong = longDirection == 1 ? -parsedLong : parsedLong

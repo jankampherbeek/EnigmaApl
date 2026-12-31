@@ -43,7 +43,7 @@ enum AafWriter {
     private static func sanitizeField(_ value: String, field: String, recordNumber: Int, messages: inout [ExchangeMessage]) -> String {
         guard value.contains(",") else { return value }
         messages.append(.warning(
-            "Field '\(field)' contained a comma, which AAF cannot use inside a field-based chunk; it was replaced with a space.",
+            ImportExportKeys.msgAafFieldComma, ExchangeMessage.fieldName(field),
             recordNumber: recordNumber, field: field
         ))
         return value.replacingOccurrences(of: ",", with: " ")

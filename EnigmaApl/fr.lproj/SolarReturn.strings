@@ -53,3 +53,9 @@
 
 // Aide
 "view.solarreturn.results.help"             = "Vous voyez cinq onglets. Le premier onglet, 'Carte solaire', affiche le dessin de l'horoscope du retour solaire calculé. L'onglet 'Carte combinée' affiche le radix avec les positions du retour solaire dans l'anneau extérieur supplémentaire. Via 'Positions', vous obtenez un tableau de toutes les positions et via 'Aspects avec le radix', un tableau des aspects formés entre les positions du retour solaire et le radix. Le dernier onglet 'Détails' fournit des informations sur le calcul utilisé.\n\nLes figures horoscopiques peuvent être basculées entre couleur et noir et blanc, vous pouvez masquer les lignes d'aspects et vous pouvez exporter la figure.";
+
+/* Input */
+"view.solarreturn.longitude.placeholder" = "ddd:mm:ss";
+"view.solarreturn.latitude.placeholder"  = "dd:mm:ss";
+"view.solarreturn.error.age"             = "Saisissez un âge valide (nombre entier supérieur à 0).";
+"view.solarreturn.error.coordinates"     = "Coordonnées invalides. Utilisez le format ddd:mm:ss.";

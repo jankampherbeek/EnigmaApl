@@ -54,10 +54,14 @@ struct DeclinationParallelsView: View {
         }
         .columnToolbar {
             tabPicker
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnDeclinations, part: t(DeclinationsKeys.btnParallels),
+                                 title: t(DeclinationsKeys.parallelsTitle), isEmpty: parallels.isEmpty) {
+                parallelsTable
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "declinations")
         }
         .sheet(isPresented: $showHelp) {
@@ -66,13 +70,13 @@ struct DeclinationParallelsView: View {
                     Text(t(DeclinationsKeys.parallelsHelp))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }
@@ -85,7 +89,7 @@ struct DeclinationParallelsView: View {
     @ViewBuilder
     private var parallelsTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: true) {
+            TableScrollView {
                 VStack(spacing: 0) {
                     HStack(spacing: 8) {
                         Text(t(DeclinationsKeys.parallelsColFactor1))
@@ -126,7 +130,7 @@ struct DeclinationParallelsView: View {
             Text(GlyphSelector.getGlyphForFactor(parallel.factor1))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(parallel.factor1.localizedName)
+                .accessibilityLabel(NSLocalizedString(parallel.factor1.localizedName, comment: ""))
 
             Text(decl1.map { PositionInDegreesConversion.DoubleToDms($0) } ?? "-")
                 .frame(width: declW, alignment: .trailing)
@@ -139,7 +143,7 @@ struct DeclinationParallelsView: View {
             Text(GlyphSelector.getGlyphForFactor(parallel.factor2))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(parallel.factor2.localizedName)
+                .accessibilityLabel(NSLocalizedString(parallel.factor2.localizedName, comment: ""))
 
             Text(decl2.map { PositionInDegreesConversion.DoubleToDms($0) } ?? "-")
                 .frame(width: declW, alignment: .trailing)

@@ -47,7 +47,7 @@ struct PreNatalAspectSelectionSheet: View {
             Divider()
 
             HStack {
-                Button("Cancel") { dismiss() }
+                Button(SharedText.cancel) { dismiss() }
                 Spacer()
                 Button(t(PreNatalKeys.selectionDone)) {
                     model.selectedAspects = Aspects.allCases.filter { selected.contains($0) }

@@ -1,0 +1,14 @@
+/* Aspects.strings */
+"view.aspectsscreen.title"               = "Aspecten";
+"view.aspectsscreen.back"                = "Terug naar Analyse";
+"view.aspectsscreen.nochart.title"       = "Geen horoscoop";
+"view.aspectsscreen.nochart.description" = "Bereken of selecteer een horoscoop om aspecten te zien.";
+"view.aspectsscreen.grid.title"          = "Aspectentrap";
+"view.aspectsscreen.list.title"          = "Aspectenlijst";
+"view.aspectsscreen.list.empty"          = "Geen aspecten gevonden voor de huidige configuratie.";
+"view.aspectsscreen.col.factor1"         = "Factor 1";
+"view.aspectsscreen.col.aspect"          = "Aspect";
+"view.aspectsscreen.col.factor2"         = "Factor 2";
+"view.aspectsscreen.col.orb"             = "Orb";
+"view.aspectsscreen.col.exactness"       = "Nauwkeurigheid";
+"view.aspectsscreen.help"                = "De aspectentrap toont aspecten in een matrix. De aspectenlijst toont alle gevonden aspecten met factor, aspect, orb en nauwkeurigheid. De nauwkeurigheid is 100% bij een exact aspect en daalt naarmate de orb groter wordt.";

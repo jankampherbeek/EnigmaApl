@@ -38,7 +38,6 @@ struct ZodiacDivisionsResultsView: View {
     @State private var selectedTab:  ZodiacDivisionsTab = .positions
     @State private var blackWhite   = false
     @State private var hideAspects  = false
-    @State private var showExport   = false
     @State private var showHelp     = false
 
     // Column widths
@@ -71,27 +70,20 @@ struct ZodiacDivisionsResultsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnZodiacDivisions, title: t(ZodiacDivisionsKeys.resultsTitle)) {
+                if let plotData = radixPlotData {
+                    wheel(plotData).exportFigure()
+                }
+                positionsTab
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "zodiacal-divisions")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ZodiacDivisionsKeys.resultsHelp))
-        }
-        .sheet(isPresented: $showExport) {
-            if let plotData = radixPlotData {
-                WheelExportSheet(
-                    wheelView: ZodiacDivisionsWheelCanvas(
-                        radixData:   plotData,
-                        marks:       wheelMarks,
-                        theme:       blackWhite ? .blackWhite : .color,
-                        showAspects: !hideAspects,
-                        drawingType: drawingType
-                    )
-                )
-            }
         }
     }
 
@@ -117,7 +109,7 @@ struct ZodiacDivisionsResultsView: View {
                     .font(.callout)
             } else {
                 GroupBox {
-                    ScrollView(.horizontal, showsIndicators: true) {
+                    TableScrollView {
                         VStack(spacing: 0) {
                             positionsHeader
                             Divider()
@@ -190,15 +182,19 @@ struct ZodiacDivisionsResultsView: View {
         if let plotData = radixPlotData {
             VStack(alignment: .leading, spacing: 8) {
                 wheelControls
-                ZodiacDivisionsWheelCanvas(
-                    radixData:   plotData,
-                    marks:       wheelMarks,
-                    theme:       blackWhite ? .blackWhite : .color,
-                    showAspects: !hideAspects,
-                    drawingType: drawingType
-                )
+                wheel(plotData)
             }
         }
+    }
+
+    private func wheel(_ plotData: WheelPlotData) -> some View {
+        ZodiacDivisionsWheelCanvas(
+            radixData:   plotData,
+            marks:       wheelMarks,
+            theme:       blackWhite ? .blackWhite : .color,
+            showAspects: !hideAspects,
+            drawingType: drawingType
+        )
     }
 
     private var wheelControls: some View {
@@ -207,20 +203,14 @@ struct ZodiacDivisionsResultsView: View {
                 Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            .accessibilityLabel(SharedText.blackWhite(isOn: blackWhite))
 
             Button { hideAspects.toggle() } label: {
                 Image(systemName: "angle")
                     .foregroundStyle(hideAspects ? .secondary : .primary)
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel(hideAspects ? "Show aspects" : "Hide aspects")
-
-            Button { showExport = true } label: {
-                Image(systemName: "square.and.arrow.up")
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel("Export")
+            .accessibilityLabel(SharedText.aspects(areHidden: hideAspects))
         }
     }
 

@@ -203,7 +203,7 @@ struct RadixSearchScreen: View {
 
     private func preferredDateTimeLabel(for horoscope: HoroscopeModel) -> String {
         let dt = horoscope.dateTimes.first(where: { $0.isPreferred }) ?? horoscope.dateTimes.first
-        return dt?.originalInput ?? "–"
+        return dt?.originalInput.map(StoredDateText.localized) ?? "–"
     }
 
     private func performSearch() {

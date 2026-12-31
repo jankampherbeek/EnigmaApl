@@ -41,7 +41,7 @@ private struct CountingsTable: View {
                     }
                 }
             }
-            .textSelection(.enabled)
+            .selectableText()
         }
     }
 }
@@ -107,11 +107,7 @@ struct CountingsScreen: View {
                     VStack(alignment: .leading, spacing: 12) {
                         headerTitle
 
-                        CountingsTable(title: t(CountingsKeys.elementsTitle), countLabel: t(CountingsKeys.colCount), lines: lines.elements)
-                        CountingsPieChart(title: t(CountingsKeys.elementsChartTitle), countLabel: t(CountingsKeys.colCount), lines: lines.elements)
-
-                        CountingsTable(title: t(CountingsKeys.crossesTitle), countLabel: t(CountingsKeys.colCount), lines: lines.crosses)
-                        CountingsPieChart(title: t(CountingsKeys.crossesChartTitle), countLabel: t(CountingsKeys.colCount), lines: lines.crosses)
+                        resultContent
                     }
                     .frame(maxWidth: .infinity, alignment: .topLeading)
                     .padding()
@@ -119,14 +115,29 @@ struct CountingsScreen: View {
             }
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnCountings, title: t(CountingsKeys.title)) {
+                resultContent
+                    .groupBoxStyle(ExportGroupBoxStyle(isCompact: false))
+                    .frame(width: AnalysisExportLayout.contentWidth, alignment: .leading)
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(CountingsKeys.help))
         }
+    }
+
+    /// Tables and charts, for the screen and for the export.
+    @ViewBuilder
+    private var resultContent: some View {
+        CountingsTable(title: t(CountingsKeys.elementsTitle), countLabel: t(CountingsKeys.colCount), lines: lines.elements)
+        CountingsPieChart(title: t(CountingsKeys.elementsChartTitle), countLabel: t(CountingsKeys.colCount), lines: lines.elements)
+
+        CountingsTable(title: t(CountingsKeys.crossesTitle), countLabel: t(CountingsKeys.colCount), lines: lines.crosses)
+        CountingsPieChart(title: t(CountingsKeys.crossesChartTitle), countLabel: t(CountingsKeys.colCount), lines: lines.crosses)
     }
 
     private var headerTitle: some View {

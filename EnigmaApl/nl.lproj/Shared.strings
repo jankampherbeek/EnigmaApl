@@ -7,3 +7,32 @@
 "shared.config.houses" = "Huizen: %@";
 "shared.config.tropical" = "Tropisch";
 "shared.config.sidereal" = "Siderisch (%@)";
+
+/* Shared buttons, dates and messages */
+"shared.btn.ok"                     = "OK";
+"shared.btn.cancel"                 = "Annuleren";
+"shared.btn.help"                   = "Help";
+"shared.btn.export"                 = "Exporteren";
+"shared.btn.exportpdf"              = "Exporteren naar PDF";
+"shared.btn.color"                  = "Overschakelen naar kleur";
+"shared.btn.blackwhite"             = "Overschakelen naar zwart-wit";
+"shared.btn.showaspects"            = "Aspecten tonen";
+"shared.btn.hideaspects"            = "Aspecten verbergen";
+"shared.btn.showtime"               = "Tijd tonen";
+"shared.btn.hidetime"               = "Tijd verbergen";
+"shared.factsheet.notfound"         = "Het factsheet is niet gevonden.";
+"shared.date.placeholder"           = "jjjj/mm/dd";
+"shared.time.placeholder"           = "uu:mm:ss";
+"shared.date.invalidmonth"          = "De maand moet tussen 1 en 12 liggen";
+"shared.date.invalidday"            = "De dag moet minimaal 1 zijn";
+"shared.date.daytoolarge.gregorian" = "Dag %1$d bestaat niet in maand %2$d van de Gregoriaanse kalender (maximaal %3$d)";
+"shared.date.daytoolarge.julian"    = "Dag %1$d bestaat niet in maand %2$d van de Juliaanse kalender (maximaal %3$d)";
+"shared.date.invalid"               = "Ongeldige datum";
+
+"shared.calendar.gregorian.short" = "Greg.";
+"shared.calendar.julian.short"    = "Jul.";
+
+/* Database with locations */
+"shared.locationdb.notfound"    = "De database met plaatsen is niet gevonden.";
+"shared.locationdb.cannotopen"  = "De database met plaatsen kan niet worden geopend: %@";
+"shared.locationdb.queryfailed" = "De plaatsen konden niet worden gelezen.";

@@ -296,7 +296,7 @@ struct ProgressiveCalendarTimelineCanvas: View {
         }()
         let glyph = Text(GlyphSelector.getGlyphForFactor(Self.factor(for: event.kind)))
             .font(.custom("EnigmaAstrology3", size: 15))
-        let label = Text(" OOB" + arrow).font(.caption2)
+        let label = Text(" " + t(ProgressiveCalendarKeys.legendOOB) + arrow).font(.caption2)
         return Text("\(glyph)\(label)")
     }
 
@@ -350,12 +350,12 @@ struct ProgressiveCalendarTimelineCanvas: View {
 
     private var legend: some View {
         HStack(spacing: 14) {
-            legendItem(color: .cyan, label: "∥ parallel")
-            legendItem(color: .indigo, label: "∦ contra-parallel")
-            legendItem(color: .orange, label: "Rx/D station")
-            legendItem(color: .red, label: "OOB")
-            legendItem(color: .green, label: "\u{00B1}Decl")
-            legendItem(color: .gray, label: "Cnj cusp")
+            legendItem(color: .cyan, label: t(ProgressiveCalendarKeys.legendParallel))
+            legendItem(color: .indigo, label: t(ProgressiveCalendarKeys.legendContraParallel))
+            legendItem(color: .orange, label: t(ProgressiveCalendarKeys.legendStation))
+            legendItem(color: .red, label: t(ProgressiveCalendarKeys.legendOOB))
+            legendItem(color: .green, label: t(ProgressiveCalendarKeys.legendDeclination))
+            legendItem(color: .gray, label: t(ProgressiveCalendarKeys.legendCusp))
         }
         .font(.caption2)
         .foregroundStyle(.secondary)

@@ -14,21 +14,4 @@ nonisolated enum RoddenRating: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var rbKey: String { RoddenRatingKeys.key(for: self) }
-
-    var description: String {
-        switch self {
-        case .none : return "Unknown"
-        case .aa: return "AA - Accurate"
-        case .a: return "A - Quoted"
-        case .b: return "B - (Auto)biography"
-        case .c: return "C - Caution, no source"
-        case .dd: return "DD - Dirty Data"
-        case .x: return "X - No time of birth"
-        case .xx: return "XX - No date of birth"
-        }
-    }
-
-    var displayText: String { "\(rawValue) - \(description)" }
 }
-
-

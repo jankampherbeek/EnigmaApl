@@ -35,6 +35,10 @@ final class LogTimeScaleModel: ObservableObject {
     private let tropicalYear = ProgressiveConstants.TROPICAL_YEAR
     private let orchestrator = LogTimeScaleOrchestrator()
 
+    private func t(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "LogTimeScale", bundle: .main, comment: "")
+    }
+
     func calculate(mode: LogTimeScaleMode, chart: FullChart?, event: EventModel?) {
         activeMode = mode
         errorMessage = nil
@@ -44,7 +48,7 @@ final class LogTimeScaleModel: ObservableObject {
         switch mode {
         case .positionsForEvent:
             guard let chart, let event else {
-                errorMessage = "No chart or event selected."
+                errorMessage = t(LogTimeScaleKeys.errorNoChartOrEvent)
                 return
             }
             let age = (event.julianDate - chart.JulianDay) / tropicalYear
@@ -55,7 +59,7 @@ final class LogTimeScaleModel: ObservableObject {
 
         case .overview:
             guard let chart else {
-                errorMessage = "No chart selected."
+                errorMessage = t(LogTimeScaleKeys.errorNoChart)
                 return
             }
             let asc = chart.HousePositions.ascendant.longitude

@@ -1,0 +1,14 @@
+/* Aspects.strings */
+"view.aspectsscreen.title"               = "Aspects";
+"view.aspectsscreen.back"                = "Retour à l'analyse";
+"view.aspectsscreen.nochart.title"       = "Aucun thème";
+"view.aspectsscreen.nochart.description" = "Calculez ou sélectionnez un thème pour voir les aspects.";
+"view.aspectsscreen.grid.title"          = "Grille des aspects";
+"view.aspectsscreen.list.title"          = "Liste des aspects";
+"view.aspectsscreen.list.empty"          = "Aucun aspect trouvé pour la configuration actuelle.";
+"view.aspectsscreen.col.factor1"         = "Facteur 1";
+"view.aspectsscreen.col.aspect"          = "Aspect";
+"view.aspectsscreen.col.factor2"         = "Facteur 2";
+"view.aspectsscreen.col.orb"             = "Orbe";
+"view.aspectsscreen.col.exactness"       = "Exactitude";
+"view.aspectsscreen.help"                = "La grille des aspects montre les aspects dans une matrice. La liste des aspects montre tous les aspects trouvés avec le facteur, l'aspect, l'orbe et l'exactitude. L'exactitude est de 100% pour un aspect exact et diminue à mesure que l'orbe augmente.";

@@ -53,3 +53,9 @@
 
 // Help
 "view.solarreturn.results.help"             = "Je ziet vijf tabs. Via de eerste tab, 'Solaar' zie je de horoscooptekening van de berekende solaar. De tab 'Radix met solaar' geeft de radix met de standen uit de solaar in de buitenste extra ring. Via 'Posities' krijg je een tabel met alle standen en via 'Aspecten met radix' een tabel met de gevormde aspecten tussen de solaar standen en de radix. De laatste tab 'Details' geeft informatie over de gebruikte berekening.\n\nDe horoscoopfiguren kun je wisselen tussen kleur en zwart-wit, je kunt de aspectlijnen weglaten en je kunt de figuur exporteren.";
+
+/* Input */
+"view.solarreturn.longitude.placeholder" = "ggg:mm:ss";
+"view.solarreturn.latitude.placeholder"  = "gg:mm:ss";
+"view.solarreturn.error.age"             = "Voer een geldige leeftijd in (geheel getal groter dan 0).";
+"view.solarreturn.error.coordinates"     = "Ongeldige coördinaten. Gebruik de notatie ggg:mm:ss.";

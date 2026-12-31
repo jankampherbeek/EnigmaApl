@@ -113,7 +113,7 @@ struct EphemerisResultsView: View {
                 Button { showHelp = true } label: {
                     Image(systemName: "questionmark.circle")
                 }
-                .accessibilityLabel("Help")
+                .accessibilityLabel(SharedText.help)
             }
             .sheet(isPresented: $showHelp) {
                 WheelHelpSheet(helpText: e(EphemerisKeys.helpResults))
@@ -362,7 +362,7 @@ private struct EphemerisTableView: View {
         )
         .frame(width: contentWidth)
         guard let data = ephemerisMakePDF(printView, width: contentWidth) else { return }
-        let filename = "Ephemeris_\(model.year)_\(String(format: "%02d", model.month)).pdf"
+        let filename = ephemerisFileName(model, part: e(EphemerisKeys.tabTable)) + ".pdf"
         ephemerisSave(data: data, filename: filename, contentType: .pdf)
     }
 }
@@ -669,7 +669,7 @@ private struct EphemerisGraphView: View {
     private func exportChartPDF() {
         let content = chartExportContent.frame(width: 900)
         guard let data = ephemerisMakePDF(content, width: 900) else { return }
-        let filename = "Ephemeris_\(model.year)_\(String(format: "%02d", model.month))_chart.pdf"
+        let filename = ephemerisFileName(model, part: e(EphemerisKeys.tabGraph)) + ".pdf"
         ephemerisSave(data: data, filename: filename, contentType: .pdf)
     }
 
@@ -677,7 +677,7 @@ private struct EphemerisGraphView: View {
     private func exportChartPNG() {
         let content = chartExportContent.frame(width: 900)
         guard let data = ephemerisMakePNG(content, width: 900, height: 600) else { return }
-        let filename = "Ephemeris_\(model.year)_\(String(format: "%02d", model.month))_chart.png"
+        let filename = ephemerisFileName(model, part: e(EphemerisKeys.tabGraph)) + ".png"
         ephemerisSave(data: data, filename: filename, contentType: .png)
     }
 
@@ -793,7 +793,7 @@ private struct EphemerisTablePrintContent: View {
             .padding(.bottom, 12)
 
             HStack(spacing: 0) {
-                Text("Day")
+                Text(e(EphemerisKeys.dateHeader))
                     .fontWeight(.semibold)
                     .frame(width: dayW, alignment: .center)
                     .padding(.horizontal, padH)
@@ -851,6 +851,13 @@ private struct EphemerisTablePrintContent: View {
 }
 
 // MARK: - Export helpers
+
+/// Default name of an exported file: title, period and the exported part, without extension.
+@MainActor
+private func ephemerisFileName(_ model: EphemerisModel, part: String) -> String {
+    let period = "\(model.year)-\(String(format: "%02d", model.month))"
+    return AnalysisExportName.baseName(analysis: "\(e(EphemerisKeys.title)) \(period)", part: part)
+}
 
 @MainActor
 private func ephemerisMakePDF<V: View>(_ view: V, width: CGFloat) -> Data? {

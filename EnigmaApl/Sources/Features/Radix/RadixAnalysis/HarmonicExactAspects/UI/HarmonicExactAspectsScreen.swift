@@ -73,16 +73,31 @@ struct HarmonicExactAspectsScreen: View {
             }
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnHarmonicExactAspects,
+                                 title: t(HarmonicExactAspectsKeys.title), details: exportDetails,
+                                 isEmpty: results.isEmpty) {
+                resultsTable
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "harmonicexactaspects")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(HarmonicExactAspectsKeys.help))
         }
         .onAppear(perform: initialiseFromConfig)
+    }
+
+    /// The options that were used, for above the export.
+    private var exportDetails: String {
+        [
+            includeAscendant ? t(HarmonicExactAspectsKeys.includeAscendant) : nil,
+            includeMc ? t(HarmonicExactAspectsKeys.includeMc) : nil,
+            t(aspectSelection == .major ? HarmonicExactAspectsKeys.aspectsMajor : HarmonicExactAspectsKeys.aspectsConfigured),
+            "\(t(HarmonicExactAspectsKeys.maxHarmonic)): \(maxHarmonic)"
+        ].compactMap { $0 }.joined(separator: ChartConfigSummary.separator)
     }
 
     // MARK: - Options
@@ -132,7 +147,7 @@ struct HarmonicExactAspectsScreen: View {
     @ViewBuilder
     private var resultsTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: true) {
+            TableScrollView {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 8) {

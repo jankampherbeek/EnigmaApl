@@ -32,6 +32,10 @@ final class AgePointModel: ObservableObject {
     private let tropicalYear = ProgressiveConstants.TROPICAL_YEAR
     private let orchestrator = AgePointOrchestrator()
 
+    private func t(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "AgePoint", bundle: .main, comment: "")
+    }
+
     /// - Parameters:
     ///   - cusps: 12-element array of house-cusp ecliptic longitudes (0-based: index 0 = house 1 = ASC).
     ///            Provided by the caller (typically from ChartSession.houseCuspLongitudes) to avoid
@@ -43,18 +47,18 @@ final class AgePointModel: ObservableObject {
         overviewEntries = []
 
         guard let chart else {
-            errorMessage = "No chart selected."
+            errorMessage = t(AgePointKeys.errorNoChart)
             return
         }
         guard let cusps, cusps.count == 12 else {
-            errorMessage = "House calculation failed."
+            errorMessage = t(AgePointKeys.errorHouses)
             return
         }
 
         switch mode {
         case .positionsForEvent:
             guard let event else {
-                errorMessage = "No event selected."
+                errorMessage = t(AgePointKeys.errorNoEvent)
                 return
             }
             let age = (event.julianDate - chart.JulianDay) / tropicalYear

@@ -50,28 +50,28 @@ enum AafRecordParser {
                 builder = Builder(a93Raw: rest)
             case "B93":
                 if builder != nil { builder?.b93Raw = rest }
-                else { result.messages.append(.warning("'#B93' chunk found before any '#A93' record; ignored.")) }
+                else { result.messages.append(.warning(ImportExportKeys.msgAafChunkBeforeA93, tag)) }
             case "ZNAM":
                 if builder != nil { builder?.zoneName = rest }
-                else { result.messages.append(.warning("'#ZNAM' chunk found before any '#A93' record; ignored.")) }
+                else { result.messages.append(.warning(ImportExportKeys.msgAafChunkBeforeA93, tag)) }
             case "SRC":
                 if builder != nil { builder?.source = rest }
-                else { result.messages.append(.warning("'#SRC' chunk found before any '#A93' record; ignored.")) }
+                else { result.messages.append(.warning(ImportExportKeys.msgAafChunkBeforeA93, tag)) }
             case "VIA":
                 if builder != nil { builder?.via = rest }
-                else { result.messages.append(.warning("'#VIA' chunk found before any '#A93' record; ignored.")) }
+                else { result.messages.append(.warning(ImportExportKeys.msgAafChunkBeforeA93, tag)) }
             case "COM":
                 if builder != nil { builder?.comment = rest }
-                else { result.messages.append(.warning("'#COM' chunk found before any '#A93' record; ignored.")) }
+                else { result.messages.append(.warning(ImportExportKeys.msgAafChunkBeforeA93, tag)) }
             case "ENID":
                 if builder != nil { builder?.enigmaId = rest }
-                else { result.messages.append(.warning("'#ENID' chunk found before any '#A93' record; ignored.")) }
+                else { result.messages.append(.warning(ImportExportKeys.msgAafChunkBeforeA93, tag)) }
             default:
                 if builder != nil {
                     builder?.unknownChunkNames.append(tag)
-                    result.messages.append(.warning("Unknown chunk '#\(tag)' ignored.", recordNumber: recordNumber))
+                    result.messages.append(.warning(ImportExportKeys.msgAafUnknownChunk, tag, recordNumber: recordNumber))
                 } else {
-                    result.messages.append(.warning("Unknown chunk '#\(tag)' ignored."))
+                    result.messages.append(.warning(ImportExportKeys.msgAafUnknownChunk, tag))
                 }
             }
         }
@@ -84,12 +84,12 @@ enum AafRecordParser {
         var messages: [ExchangeMessage] = []
 
         guard let a93Raw = builder.a93Raw else {
-            messages.append(.fatal("Record has no '#A93' chunk.", recordNumber: recordNumber))
+            messages.append(.fatal(ImportExportKeys.msgAafNoA93, recordNumber: recordNumber))
             return (nil, messages)
         }
         let a93Fields = a93Raw.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }
         guard a93Fields.count == 7 else {
-            messages.append(.fatal("'#A93' must have exactly 7 comma-separated fields, found \(a93Fields.count).", recordNumber: recordNumber))
+            messages.append(.fatal(ImportExportKeys.msgAafA93FieldCount, a93Fields.count, recordNumber: recordNumber))
             return (nil, messages)
         }
 
@@ -101,12 +101,12 @@ enum AafRecordParser {
         }
 
         guard let b93Raw = builder.b93Raw else {
-            messages.append(.fatal("Record has no '#B93' chunk.", recordNumber: recordNumber))
+            messages.append(.fatal(ImportExportKeys.msgAafNoB93, recordNumber: recordNumber))
             return (nil, messages)
         }
         let b93Fields = b93Raw.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces) }
         guard b93Fields.count == 5 else {
-            messages.append(.fatal("'#B93' must have exactly 5 comma-separated fields, found \(b93Fields.count).", recordNumber: recordNumber))
+            messages.append(.fatal(ImportExportKeys.msgAafB93FieldCount, b93Fields.count, recordNumber: recordNumber))
             return (nil, messages)
         }
 
@@ -131,7 +131,7 @@ enum AafRecordParser {
             let trimmed = rawEnigmaId.trimmingCharacters(in: .whitespaces)
             enigmaId = UUID(uuidString: trimmed)
             if enigmaId == nil {
-                messages.append(.warning("'#ENID' value '\(rawEnigmaId)' is not a valid id; a new id will be generated.", recordNumber: recordNumber, field: "enid"))
+                messages.append(.warning(ImportExportKeys.msgAafInvalidEnid, rawEnigmaId, recordNumber: recordNumber, field: "enid"))
             }
         }
 

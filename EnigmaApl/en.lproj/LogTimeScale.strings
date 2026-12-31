@@ -35,3 +35,7 @@
 "view.logtimescale.matches.midpoints.timescaleheader"   = "Timescale midpoints";
 "view.logtimescale.matches.midpoints.nomatches"         = "No occupied midpoints found.";
 "view.logtimescaleresults.help"            = "The content of this screen depends on the choice you made in the input screen.\n\nIf you chose 'Positions for Event', you see three tabs. The Positions tab shows the exact position according to the Logarithmic Time Scale. The 'Matches' tab shows the aspects and midpoints. The asterisk '*' represents the position on the Logarithmic Time Scale. The 'Wheel' tab shows the horoscope with the time scale position indicated by an arrow.\n\nIf you chose 'Overview', you see two tabs. The 'Positions' tab shows a list of positions for all ages. The 'Wheel' tab shows the horoscope with the moments from conception shown in the outer ring, indicated in months or years.\n\nFor both horoscope charts, the icons at the top let you switch between colour and black/white, show or hide aspects, and export the chart to PNG.";
+
+/* Errors */
+"view.logtimescale.error.nochart"        = "No chart selected.";
+"view.logtimescale.error.nochartorevent" = "No chart or event selected.";

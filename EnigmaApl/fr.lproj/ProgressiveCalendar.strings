@@ -79,3 +79,11 @@
 
 // Diagramme chronologique
 "view.progressivecalendar.diagram.selecteddate"              = "Date sélectionnée : %@";
+
+/* Legend of the diagram */
+"view.progressivecalendar.diagram.legend.parallel"       = "∥ parallèle";
+"view.progressivecalendar.diagram.legend.contraparallel" = "∦ contre-parallèle";
+"view.progressivecalendar.diagram.legend.station"        = "Station Rx/D";
+"view.progressivecalendar.diagram.legend.oob"            = "OOB";
+"view.progressivecalendar.diagram.legend.declination"    = "±Décl";
+"view.progressivecalendar.diagram.legend.cusp"           = "Cnj cuspide";

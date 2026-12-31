@@ -39,7 +39,7 @@ struct EnneagramOverviewView: View {
             Button { activeSheet = .help } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(item: $activeSheet) { sheet in
             switch sheet {

@@ -64,15 +64,21 @@ struct EnneagramResultsScreen: View {
                 Text(t(EnneagramKeys.tabOverview)).tag(ResultsTab.overview)
                 Text(t(EnneagramKeys.tabDetails)).tag(ResultsTab.details)
             }
-            Button { activeSheet = .export } label: {
-                Image(systemName: "square.and.arrow.up")
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnEnneagram, part: exportPart, title: exportTitle,
+                                 isEmpty: results.isEmpty) {
+                switch activeTab {
+                case .overview:
+                    EnneagramCanvas(results: results, size: AnalysisExportLayout.contentWidth, onTap: { _ in })
+                        .exportFigure()
+                    overviewTable
+                case .details:
+                    EnneagramDetailsTable(detailLines: detailLines)
+                }
             }
-            .accessibilityLabel("Export")
-            .disabled(chartSession.selectedChart == nil)
             Button { activeSheet = .help } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(item: $activeSheet) { sheet in
             switch sheet {
@@ -80,16 +86,18 @@ struct EnneagramResultsScreen: View {
                 WheelHelpSheet(helpText: t(EnneagramKeys.help))
             case .typeDescription(let type):
                 EnneagramTypeDescriptionSheet(type: type)
-            case .export:
-                WheelExportSheet(
-                    wheelView: EnneagramCanvas(
-                        results: results,
-                        size: 800,
-                        onTap: { _ in }
-                    )
-                )
             }
         }
+    }
+
+    // MARK: - Export
+
+    private var exportPart: String {
+        t(activeTab == .overview ? EnneagramKeys.tabOverview : EnneagramKeys.tabDetails)
+    }
+
+    private var exportTitle: String {
+        t(activeTab == .overview ? EnneagramKeys.diagramTitle : EnneagramKeys.detailsTitle)
     }
 
     // MARK: - Tab content
@@ -197,13 +205,11 @@ private enum ResultsTab {
 private enum ActiveSheet: Identifiable {
     case help
     case typeDescription(Int)
-    case export
 
     var id: String {
         switch self {
         case .help:                   return "help"
         case .typeDescription(let n): return "desc_\(n)"
-        case .export:                 return "export"
         }
     }
 }

@@ -77,7 +77,7 @@ struct LogTimeScaleResultsScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "logtimescale")
         }
         .sheet(isPresented: $showHelp) {
@@ -346,20 +346,20 @@ struct LogTimeScaleResultsScreen: View {
                 Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            .accessibilityLabel(SharedText.blackWhite(isOn: blackWhite))
 
             Button { hideAspects.toggle() } label: {
                 Image(systemName: "angle")
                     .foregroundStyle(hideAspects ? .secondary : .primary)
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel(hideAspects ? "Show aspects" : "Hide aspects")
+            .accessibilityLabel(SharedText.aspects(areHidden: hideAspects))
 
             Button { showExport = true } label: {
                 Image(systemName: "square.and.arrow.up")
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel("Export")
+            .accessibilityLabel(SharedText.export)
         }
     }
 

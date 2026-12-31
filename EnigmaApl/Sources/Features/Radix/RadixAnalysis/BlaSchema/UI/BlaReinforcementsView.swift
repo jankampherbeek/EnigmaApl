@@ -6,6 +6,7 @@ import SwiftUI
 
 struct BlaReinforcementsView: View {
     @ObservedObject var model: BlaSchemaModel
+    @Environment(\.isExporting) private var isExporting
 
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "BlaSchema", bundle: .main, comment: "")
@@ -30,7 +31,7 @@ struct BlaReinforcementsView: View {
     private let threeColumns = [BlaTableColumn("", width: 30), BlaTableColumn("", width: 40), BlaTableColumn("", width: 40)]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: isExporting ? AnalysisExportLayout.blockSpacing : 12) {
             BlaTableBlock(title: t(BlaSchemaKeys.ownSignTitle), columns: threeColumns, rows: rowsWithSignGlyph(model.factorsInOwnSigns))
             BlaTableBlock(title: t(BlaSchemaKeys.ownHouseTitle), columns: threeColumns, rows: rowsWithHouseNumber(model.factorsInOwnHouses))
             BlaTableBlock(title: t(BlaSchemaKeys.ownMundaneHouseTitle), columns: threeColumns, rows: rowsWithHouseNumber(model.factorsInOwnMundaneHouses))

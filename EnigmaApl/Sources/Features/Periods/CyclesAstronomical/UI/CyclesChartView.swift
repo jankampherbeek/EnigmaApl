@@ -63,7 +63,7 @@ struct CyclesChartView: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: ac(AstroCyclesKeys.chartHelp))
@@ -79,7 +79,7 @@ struct CyclesChartView: View {
                 Button(ac(AstroCyclesKeys.chartExport)) {
                     if let data = renderChartToPNG() {
                         #if os(macOS)
-                        savePanel(data: data, defaultName: "astronomical_cycles.png", ext: "png")
+                        savePanel(data: data, defaultName: AnalysisExportName.baseName(analysis: ac(AstroCyclesKeys.title), part: ac(AstroCyclesKeys.tabChart)) + ".png", ext: "png")
                         #endif
                     }
                 }
@@ -188,7 +188,7 @@ struct CyclesChartView: View {
                     let csv = buildCSV()
                     if let data = csv.data(using: .utf8) {
                         #if os(macOS)
-                        savePanel(data: data, defaultName: "astronomical_cycles.csv", ext: "csv")
+                        savePanel(data: data, defaultName: AnalysisExportName.baseName(analysis: ac(AstroCyclesKeys.title), part: ac(AstroCyclesKeys.tabPositions)) + ".csv", ext: "csv")
                         #endif
                     }
                 }

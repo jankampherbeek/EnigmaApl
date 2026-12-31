@@ -18,7 +18,6 @@ struct VspDiagramView: View {
     private var activeConfigs: [UserConfiguration]
 
     @StateObject private var wheelModel = ZodiacTypeWheelModel()
-    @State private var showExport    = false
 
     private var activeConfig: UserConfiguration? { activeConfigs.first }
     private var currentTheme: WheelTheme { app.ui.blackWhite ? .blackWhite : .color }
@@ -91,13 +90,7 @@ struct VspDiagramView: View {
                     description: Text(t(VspKeys.noChart))
                 )
             } else {
-                VspWheelCanvas(
-                    plotData:             chartPlotData,
-                    vspItems:             vspWheelItems,
-                    theme:                currentTheme,
-                    originalAscLongitude: wheelModel.plotData.ascendantLongitude,
-                    drawingType:          drawingType
-                )
+                wheel
                 .aspectRatio(1, contentMode: .fit)
             }
         }
@@ -113,25 +106,26 @@ struct VspDiagramView: View {
             }
             .accessibilityLabel(nv(app.ui.hideTime ? NavigationKeys.menuShowTime : NavigationKeys.menuHideTime))
             .disabled(chartSession.selectedChart == nil)
-            Button { showExport = true } label: {
-                Image(systemName: "square.and.arrow.up")
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnVsp, title: t(VspKeys.title), basis: .geocentric,
+                                 isEmpty: vspModel.positions.isEmpty) {
+                wheel.exportFigure()
+                VspPositionsTable(positions: vspModel.positions)
             }
-            .accessibilityLabel(nv(NavigationKeys.export))
-            .disabled(vspModel.positions.isEmpty)
-        }
-        .sheet(isPresented: $showExport) {
-            WheelExportSheet(
-                wheelView: VspWheelCanvas(
-                    plotData:             chartPlotData,
-                    vspItems:             vspWheelItems,
-                    theme:                currentTheme,
-                    originalAscLongitude: wheelModel.plotData.ascendantLongitude,
-                    drawingType:          drawingType
-                )
-            )
         }
         .onAppear { refresh() }
         .onChange(of: chartSession.selected?.version) { refresh() }
+    }
+
+    // MARK: - Wheel
+
+    private var wheel: some View {
+        VspWheelCanvas(
+            plotData:             chartPlotData,
+            vspItems:             vspWheelItems,
+            theme:                currentTheme,
+            originalAscLongitude: wheelModel.plotData.ascendantLongitude,
+            drawingType:          drawingType
+        )
     }
 
     // MARK: - Helpers

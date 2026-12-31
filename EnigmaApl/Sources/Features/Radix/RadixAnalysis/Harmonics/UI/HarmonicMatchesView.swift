@@ -55,10 +55,15 @@ struct HarmonicMatchesView: View {
             .padding()
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnHarmonics, part: t(RadixAnalysisKeys.btnMatches),
+                                 title: t(RadixAnalysisKeys.matchesTitle),
+                                 details: harmonicDetails(harmonicNumber), isEmpty: matches.isEmpty) {
+                matchesTable
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "harmonics")
         }
         .sheet(isPresented: $showHelp) {
@@ -67,13 +72,13 @@ struct HarmonicMatchesView: View {
                     Text(t(RadixAnalysisKeys.matchesHelp))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }
@@ -102,7 +107,7 @@ struct HarmonicMatchesView: View {
     @ViewBuilder
     private var matchesTable: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: true) {
+            TableScrollView {
                 VStack(spacing: 0) {
                     // Header
                     HStack(spacing: 8) {
@@ -136,12 +141,12 @@ struct HarmonicMatchesView: View {
             Text(GlyphSelector.getGlyphForFactor(match.harmonicFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(match.harmonicFactor.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.harmonicFactor.localizedName, comment: ""))
 
             Text(GlyphSelector.getGlyphForFactor(match.radixFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(match.radixFactor.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.radixFactor.localizedName, comment: ""))
 
             Text(orbText(match.actualOrb))
                 .frame(width: orbW, alignment: .trailing)

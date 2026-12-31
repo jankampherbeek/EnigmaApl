@@ -21,11 +21,11 @@ enum QckWriter {
         var messages: [ExchangeMessage] = []
 
         guard record.year >= -9999 && record.year <= 99999 else {
-            messages.append(.fatal("Year \(record.year) is outside the range QCK can represent (-9999...99999); record skipped.", recordNumber: recordNumber, field: "year"))
+            messages.append(.fatal(ImportExportKeys.msgQckWriteYearRange, record.year, recordNumber: recordNumber, field: "year"))
             return (nil, messages)
         }
         guard let monthText = monthAbbreviations[record.month] else {
-            messages.append(.fatal("Month \(record.month) is not valid; record skipped.", recordNumber: recordNumber, field: "month"))
+            messages.append(.fatal(ImportExportKeys.msgQckWriteMonth, record.month, recordNumber: recordNumber, field: "month"))
             return (nil, messages)
         }
 
@@ -70,7 +70,8 @@ enum QckWriter {
     private static func fixedWidth(_ value: String, width: Int, field: String, recordNumber: Int, messages: inout [ExchangeMessage]) -> String {
         if value.count > width {
             messages.append(.warning(
-                "Field '\(field)' was truncated from \(value.count) to \(width) characters: '\(value)' -> '\(String(value.prefix(width)))'.",
+                ImportExportKeys.msgQckTruncated, ExchangeMessage.fieldName(field), value.count, width, value,
+                String(value.prefix(width)),
                 recordNumber: recordNumber, field: field
             ))
             return String(value.prefix(width))

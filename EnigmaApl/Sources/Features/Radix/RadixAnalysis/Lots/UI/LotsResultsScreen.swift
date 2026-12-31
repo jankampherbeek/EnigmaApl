@@ -15,16 +15,9 @@ struct LotsResultsScreen: View {
     var body: some View {
         Group {
             if let chart = chartSession.selectedChart {
-                let results = LotsOrchestrator.calculate(chart: chart, useSect: lotsModel.useSect)
                 AdaptiveScrollView {
-                    VStack(spacing: 0) {
-                        headerRow
-                        Divider()
-                        ForEach(Array(results.enumerated()), id: \.offset) { index, lot in
-                            lotRow(lot, index: index)
-                        }
-                    }
-                    .padding(.horizontal)
+                    lotsTable(chart)
+                        .padding(.horizontal)
                 }
             } else {
                 ContentUnavailableView(
@@ -35,14 +28,30 @@ struct LotsResultsScreen: View {
             }
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnLots, title: t(LotsKeys.navTitle)) {
+                if let chart = chartSession.selectedChart {
+                    lotsTable(chart).fixedSize()
+                }
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "lots")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(LotsKeys.helpInput))
+        }
+    }
+
+    private func lotsTable(_ chart: FullChart) -> some View {
+        let results = LotsOrchestrator.calculate(chart: chart, useSect: lotsModel.useSect)
+        return VStack(spacing: 0) {
+            headerRow
+            Divider()
+            ForEach(Array(results.enumerated()), id: \.offset) { index, lot in
+                lotRow(lot, index: index)
+            }
         }
     }
 

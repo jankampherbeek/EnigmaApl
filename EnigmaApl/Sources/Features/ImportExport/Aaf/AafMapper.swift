@@ -55,7 +55,7 @@ enum AafMapper {
         if record.julianDayRaw != "*", let providedJd = Double(record.julianDayRaw) {
             if abs(providedJd - julianDate) > 0.001 {
                 messages.append(.warning(
-                    "The '#B93' Julian Day (\(providedJd)) differs from the Julian Day computed from date/time/offset (\(julianDate)) by more than rounding; the computed value was used.",
+                    ImportExportKeys.msgAafJdMismatch, providedJd, julianDate,
                     recordNumber: recordNumber, field: "julianDay"
                 ))
             }
@@ -63,7 +63,7 @@ enum AafMapper {
 
         if record.type == "m" || record.type == "f" || record.type == "w" {
             messages.append(.warning(
-                "AAF gender information ('\(record.type)') has no equivalent field in the Enigma domain model and was not preserved.",
+                ImportExportKeys.msgAafGender, record.type,
                 recordNumber: recordNumber, field: "type"
             ))
         }
@@ -131,7 +131,7 @@ enum AafMapper {
         default:
             guard let base = record.greenwichOffsetSeconds else {
                 messages.append(.fatal(
-                    "Greenwich offset is unknown ('*') and time type '\(record.timeType)' is not LMT; the instant cannot be computed.",
+                    ImportExportKeys.msgAafUnknownOffset, record.timeType,
                     recordNumber: recordNumber, field: "greenwichOffset"
                 ))
                 return (nil, messages)
@@ -143,7 +143,7 @@ enum AafMapper {
             case "h": dstSeconds = 1800
             case "0", "": dstSeconds = 0
             default:
-                messages.append(.warning("Unrecognized AAF time type '\(record.timeType)'; treated as standard time.", recordNumber: recordNumber, field: "timeType"))
+                messages.append(.warning(ImportExportKeys.msgAafUnknownTimeType, record.timeType, recordNumber: recordNumber, field: "timeType"))
                 dstSeconds = 0
             }
             return (base + dstSeconds, messages)
@@ -182,7 +182,7 @@ enum AafMapper {
         var messages: [ExchangeMessage] = []
         if timeZoneIdentifier != "UTC" {
             messages.append(.warning(
-                "The chart's timezone identifier '\(timeZoneIdentifier)' was not preserved; AAF export always writes UT with a zero Greenwich offset.",
+                ImportExportKeys.msgAafTzNotPreserved, timeZoneIdentifier,
                 recordNumber: recordNumber, field: "timezone"
             ))
         }
@@ -202,7 +202,7 @@ enum AafMapper {
         let country = "*"
         if rawPlace.contains(",") {
             messages.append(.warning(
-                "Place '\(rawPlace)' contains a comma, which AAF cannot use as a field separator; it was rewritten to '\(place)'.",
+                ImportExportKeys.msgAafPlaceComma, rawPlace, place,
                 recordNumber: recordNumber, field: "place"
             ))
         }

@@ -42,19 +42,19 @@ public struct AstronomicalDateValidation {
     /// including leap-year handling and month-length constraints.
     public static func validateDateComponents(year: Int, month: Int, day: Int, gregorian: Bool) -> DateComponentsValidationResult {
         guard month >= 1 && month <= 12 else {
-            return DateComponentsValidationResult(isValid: false, message: "Month must be between 1 and 12")
+            return DateComponentsValidationResult(isValid: false, message: SharedText.text(SharedKeys.invalidMonth))
         }
 
         guard day >= 1 else {
-            return DateComponentsValidationResult(isValid: false, message: "Day must be at least 1")
+            return DateComponentsValidationResult(isValid: false, message: SharedText.text(SharedKeys.invalidDay))
         }
 
         let maxDay = daysInMonth(year: year, month: month, gregorian: gregorian)
         guard day <= maxDay else {
-            let cal = gregorian ? "Gregorian" : "Julian"
+            let key = gregorian ? SharedKeys.dayTooLargeGregorian : SharedKeys.dayTooLargeJulian
             return DateComponentsValidationResult(
                 isValid: false,
-                message: "Day \(day) is invalid for month \(month) in the \(cal) calendar (max \(maxDay))"
+                message: String(format: SharedText.text(key), day, month, maxDay)
             )
         }
 

@@ -99,10 +99,20 @@ struct BlaSchemaScreen: View {
                 }
             }
             .columnToolbar {
+                AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnBlaSchema, part: t(selectedSection.titleKey),
+                                     title: "\(t(BlaSchemaKeys.headerTitle)) - \(t(selectedSection.titleKey))",
+                                     details: exportDetails, houseSystem: model.houseSystem, basis: .tropicalGeocentric,
+                                     isEmpty: !model.hasChart) {
+                    sectionContent
+                        .groupBoxStyle(ExportGroupBoxStyle(isCompact: false))
+                        .frame(width: selectedSection == .dispositors ? AnalysisExportLayout.wideContentWidth
+                                                                      : AnalysisExportLayout.contentWidth,
+                               alignment: .leading)
+                }
                 Button { showHelp = true } label: {
                     Image(systemName: "questionmark.circle")
                 }
-                .accessibilityLabel("Help")
+                .accessibilityLabel(SharedText.help)
                 FactsheetButton(baseName: "bla")
             }
             .sheet(isPresented: $showHelp) {
@@ -117,7 +127,7 @@ struct BlaSchemaScreen: View {
                     #endif
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("OK") { showHelp = false }
+                            Button(SharedText.ok) { showHelp = false }
                         }
                     }
                 }
@@ -131,6 +141,18 @@ struct BlaSchemaScreen: View {
             }
             model.recalculate(baseRequest: named.baseRequest, chartName: named.name)
         }
+    }
+
+    /// The settings that are switched on, for above the export.
+    private var exportDetails: String {
+        [
+            model.useChiron ? t(BlaSchemaKeys.configUseChiron) : nil,
+            model.useCeres ? t(BlaSchemaKeys.configUseCeres) : nil,
+            model.useDecanates ? t(BlaSchemaKeys.configUseDecanates) : nil,
+            model.useTrueNode ? t(BlaSchemaKeys.configUseTrueNode) : nil,
+            "\(t(BlaSchemaKeys.configBlackMoonCorrectionType)): "
+                + NSLocalizedString(model.blackMoonCorrectionType.rbKey, comment: "")
+        ].compactMap { $0 }.joined(separator: ChartConfigSummary.separator)
     }
 
     private var headerTitle: some View {

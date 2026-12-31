@@ -40,7 +40,7 @@ struct EclipsesResultsScreen: View {
                 }
             }
             Button { showHelp = true } label: {
-                Label("Help", systemImage: "questionmark.circle")
+                Label(SharedText.help, systemImage: "questionmark.circle")
             }
             FactsheetButton(baseName: "eclipses")
         }

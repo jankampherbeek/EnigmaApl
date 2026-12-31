@@ -8,6 +8,10 @@ import UniformTypeIdentifiers
 
 struct EclipsesPDFExporter {
 
+    private static func t(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "Eclipses", bundle: .main, comment: "")
+    }
+
     // MARK: - Page geometry
 
     private static let pageW: CGFloat   = 595   // A4 portrait
@@ -38,14 +42,14 @@ struct EclipsesPDFExporter {
         // Column definitions differ for global vs local table
         let cols: [(label: String, width: CGFloat)] = hasLocation
             ? [("",          24),
-               ("Date/Time", 145),
-               ("Position",  112),
-               ("Type",       90),
-               ("Visible",    60),
-               ("Saros",      84)]
+               (t(EclipsesKeys.colDate), 145),
+               (t(EclipsesKeys.colPosition), 112),
+               (t(EclipsesKeys.colType), 90),
+               (t(EclipsesKeys.colVisible), 60),
+               (t(EclipsesKeys.colSaros), 84)]
             : [("",           24),
-               ("Date/Time", 200),
-               ("Position",  291)]
+               (t(EclipsesKeys.colDate), 200),
+               (t(EclipsesKeys.colPosition), 291)]
 
         let tableW = cols.reduce(0.0) { $0 + $1.width }
 
@@ -59,7 +63,7 @@ struct EclipsesPDFExporter {
 
             if isFirstPage {
                 // Title
-                let titleAttr = attributed("Eclipses", font: titleFont)
+                let titleAttr = attributed(t(EclipsesKeys.title), font: titleFont)
                 drawLine(ctx: ctx, attrStr: titleAttr, x: marginL, baseline: yTop - titleH + 8)
                 yTop -= titleH
                 isFirstPage = false
@@ -161,10 +165,10 @@ struct EclipsesPDFExporter {
 
     // MARK: - Save panel
 
-    static func saveWithPanel(data: Data, defaultName: String = "Eclipses.pdf") {
+    static func saveWithPanel(data: Data) {
         let panel = NSSavePanel()
         panel.allowedContentTypes  = [.pdf]
-        panel.nameFieldStringValue = defaultName
+        panel.nameFieldStringValue = AnalysisExportName.baseName(analysis: t(EclipsesKeys.title)) + ".pdf"
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
             try? data.write(to: url)
@@ -227,10 +231,10 @@ struct EclipsesPDFExporter {
     }
 
     private static func typeLabel(_ event: EclipseEvent) -> String {
-        if event.isTotal     { return "Total" }
-        if event.isAnnular   { return "Annular" }
-        if event.isPenumbral { return "Penumbral" }
-        if event.isPartial   { return "Partial" }
+        if event.isTotal     { return t(EclipsesKeys.typeTotal) }
+        if event.isAnnular   { return t(EclipsesKeys.typeAnnular) }
+        if event.isPenumbral { return t(EclipsesKeys.typePenumbral) }
+        if event.isPartial   { return t(EclipsesKeys.typePartial) }
         return "—"
     }
 }

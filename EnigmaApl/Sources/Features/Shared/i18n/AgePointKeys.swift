@@ -37,4 +37,7 @@ nonisolated struct AgePointKeys {
     // MARK: - Results screen – Overview positions table
     static let overviewColLabel = "view.agepoint.overview.col.label"
     static let overviewAgeFmt   = "view.agepoint.overview.age"
+    static let errorNoChart = "view.agepoint.error.nochart"
+    static let errorHouses = "view.agepoint.error.houses"
+    static let errorNoEvent = "view.agepoint.error.noevent"
 }

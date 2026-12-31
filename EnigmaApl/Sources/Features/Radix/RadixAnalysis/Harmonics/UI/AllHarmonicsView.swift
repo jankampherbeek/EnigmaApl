@@ -15,9 +15,6 @@ struct AllHarmonicsView: View {
 
     @State private var showHelp      = false
 
-    private let glyphW: CGFloat = 28
-    private let posW:   CGFloat = 140
-
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "RadixAnalysis", bundle: .main, comment: "")
     }
@@ -48,17 +45,22 @@ struct AllHarmonicsView: View {
                         .foregroundStyle(.secondary)
                         .font(.callout)
                 } else {
-                    positionsTable
+                    HarmonicPositionsTable(positions: harmonicPositions)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnHarmonics, part: t(RadixAnalysisKeys.btnAllHarmonics),
+                                 title: t(RadixAnalysisKeys.allHarmonicsTitle),
+                                 details: harmonicDetails(harmonicNumber), isEmpty: harmonicPositions.isEmpty) {
+                HarmonicPositionsTable(positions: harmonicPositions)
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "harmonics")
         }
         .sheet(isPresented: $showHelp) {
@@ -67,13 +69,13 @@ struct AllHarmonicsView: View {
                     Text(t(RadixAnalysisKeys.allHarmonicsHelp))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }
@@ -96,11 +98,20 @@ struct AllHarmonicsView: View {
                 .frame(width: 80)
         }
     }
+}
 
-    // MARK: - Table
+/// Table with the harmonic positions, in the order in which they are given.
+struct HarmonicPositionsTable: View {
+    let positions: [HarmonicPosition]
 
-    @ViewBuilder
-    private var positionsTable: some View {
+    private let glyphW: CGFloat = 28
+    private let posW:   CGFloat = 140
+
+    private func t(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "RadixAnalysis", bundle: .main, comment: "")
+    }
+
+    var body: some View {
         GroupBox {
             VStack(spacing: 0) {
                 // Header
@@ -117,7 +128,7 @@ struct AllHarmonicsView: View {
 
                 Divider()
 
-                ForEach(Array(harmonicPositions.enumerated()), id: \.offset) { index, item in
+                ForEach(Array(positions.enumerated()), id: \.offset) { index, item in
                     positionRow(item, index: index)
                 }
             }
@@ -130,7 +141,7 @@ struct AllHarmonicsView: View {
             Text(GlyphSelector.getGlyphForFactor(item.factor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(item.factor.localizedName)
+                .accessibilityLabel(NSLocalizedString(item.factor.localizedName, comment: ""))
 
             positionText(item.longitude)
                 .frame(width: posW, alignment: .trailing)
@@ -159,4 +170,10 @@ struct AllHarmonicsView: View {
         glyphAttr.font = .custom("EnigmaAstrology3", size: 18)
         return dmsAttr + glyphAttr
     }
+}
+
+/// The number of the harmonic, for above an export.
+func harmonicDetails(_ harmonic: Double) -> String {
+    let label = NSLocalizedString(RadixAnalysisKeys.inputLabel, tableName: "RadixAnalysis", bundle: .main, comment: "")
+    return "\(label): \(harmonic.formatted(.number.grouping(.never)))"
 }

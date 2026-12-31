@@ -7,6 +7,7 @@ import Charts
 
 struct BlaCountsView: View {
     @ObservedObject var model: BlaSchemaModel
+    @Environment(\.isExporting) private var isExporting
 
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "BlaSchema", bundle: .main, comment: "")
@@ -34,7 +35,7 @@ struct BlaCountsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: isExporting ? AnalysisExportLayout.blockSpacing : 12) {
             BlaTableBlock(title: t(BlaSchemaKeys.elementsTitle), columns: countsColumns, rows: countsRows(model.elementsCounts))
             pieChartBlock(title: t(BlaSchemaKeys.elementsChartTitle), counts: model.elementsCounts)
 

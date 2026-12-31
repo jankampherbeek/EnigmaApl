@@ -35,3 +35,7 @@
 "view.logtimescale.matches.midpoints.timescaleheader"   = "Zeitskala Mittelpunkte";
 "view.logtimescale.matches.midpoints.nomatches"         = "Keine besetzten Mittelpunkte gefunden.";
 "view.logtimescaleresults.help"            = "Der Inhalt dieses Bildschirms hängt von der Auswahl ab, die Sie im Eingabebildschirm getroffen haben.\n\nWenn Sie 'Positionen für Ereignis' gewählt haben, sehen Sie drei Tabs. Der Tab Positionen zeigt die genaue Stellung gemäß der Logarithmischen Zeitskala. Der Tab 'Übereinstimmungen' zeigt die Aspekte und Mittelpunkte. Das Sternchen '*' steht für die Position in der Logarithmischen Zeitskala. Der Tab 'Rad' zeigt das Horoskop mit der Position in der Zeitskala, die durch einen Pfeil angezeigt wird.\n\nWenn Sie 'Übersicht' gewählt haben, sehen Sie zwei Tabs. Der Tab 'Positionen' zeigt eine Liste mit Stellungen für alle Lebensalter. Im Tab 'Rad' sehen Sie die Horoskopfigur mit den Momenten ab der Empfängnis am äußeren Rand, angegeben in Monaten oder Jahren.\n\nFür beide Horoskopfiguren können Sie über die Icons oben zwischen Farbe und Schwarz/Weiß wechseln, Aspekte ein- oder ausblenden und die Figur als PNG exportieren.";
+
+/* Errors */
+"view.logtimescale.error.nochart"        = "Kein Horoskop ausgewählt.";
+"view.logtimescale.error.nochartorevent" = "Kein Horoskop oder Ereignis ausgewählt.";

@@ -36,13 +36,13 @@ enum QckMapper {
             let longitudeDerivedMinutes = record.longitude / 15.0 * 60.0
             if abs(longitudeDerivedMinutes - Double(offsetMinutes)) > 2.0 {
                 messages.append(.warning(
-                    "LMT correction (\(offsetMinutes) min) differs from the longitude-derived offset (\(String(format: "%.1f", longitudeDerivedMinutes)) min) by more than rounding.",
+                    ImportExportKeys.msgQckLmtMismatch, offsetMinutes, DecimalFormat.fixed(longitudeDerivedMinutes, 1),
                     recordNumber: recordNumber, field: "lmt"
                 ))
             }
         } else if !record.timeZoneAbbreviation.isEmpty {
             messages.append(.warning(
-                "Timezone abbreviation '\(record.timeZoneAbbreviation)' could not be translated to an IANA timezone; the numeric QCK correction was used for the calculation and the chart's timezone identifier was set to \"UTC\".",
+                ImportExportKeys.msgQckTzAbbreviation, record.timeZoneAbbreviation,
                 recordNumber: recordNumber, field: "timezone"
             ))
         }
@@ -94,7 +94,7 @@ enum QckMapper {
         var messages: [ExchangeMessage] = []
         if timeZoneIdentifier != "UTC" {
             messages.append(.warning(
-                "The chart's timezone identifier '\(timeZoneIdentifier)' was not preserved; QCK requires a fixed local offset that Enigma does not store, so the time was written as UT.",
+                ImportExportKeys.msgQckTzNotPreserved, timeZoneIdentifier,
                 recordNumber: recordNumber, field: "timezone"
             ))
         }

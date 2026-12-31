@@ -1,0 +1,14 @@
+/* Aspects.strings */
+"view.aspectsscreen.title"               = "Aspekte";
+"view.aspectsscreen.back"                = "Zurück zur Analyse";
+"view.aspectsscreen.nochart.title"       = "Kein Horoskop";
+"view.aspectsscreen.nochart.description" = "Berechnen oder wählen Sie ein Horoskop, um Aspekte zu sehen.";
+"view.aspectsscreen.grid.title"          = "Aspektraster";
+"view.aspectsscreen.list.title"          = "Aspektliste";
+"view.aspectsscreen.list.empty"          = "Keine Aspekte für die aktuelle Konfiguration gefunden.";
+"view.aspectsscreen.col.factor1"         = "Faktor 1";
+"view.aspectsscreen.col.aspect"          = "Aspekt";
+"view.aspectsscreen.col.factor2"         = "Faktor 2";
+"view.aspectsscreen.col.orb"             = "Orb";
+"view.aspectsscreen.col.exactness"       = "Exaktheit";
+"view.aspectsscreen.help"                = "Das Aspektraster zeigt die Aspekte in einer Matrix. Die Aspektliste zeigt alle gefundenen Aspekte mit Faktor, Aspekt, Orb und Exaktheit. Die Exaktheit beträgt 100% bei einem exakten Aspekt und nimmt ab, je größer der Orb wird.";

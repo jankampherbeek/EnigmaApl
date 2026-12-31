@@ -10,6 +10,7 @@ private func t(_ key: String) -> String {
 
 struct FixStarResultsScreen: View {
     @EnvironmentObject private var fixStarModel: FixStarModel
+    @State private var selectedTab: FixStarTab = .positions
     @State private var showHelp = false
 
     var body: some View {
@@ -19,23 +20,81 @@ struct FixStarResultsScreen: View {
             } else if fixStarModel.positionEntries.isEmpty {
                 ContentUnavailableView(t(FixStarKeys.noResults), systemImage: "star.slash")
             } else {
-                TabView {
+                TabView(selection: $selectedTab) {
                     FixStarPositionsTab()
                         .tabItem { Text(t(FixStarKeys.tabPositions)) }
+                        .tag(FixStarTab.positions)
                     FixStarMatchesTab()
                         .tabItem { Text(t(FixStarKeys.tabMatches)) }
+                        .tag(FixStarTab.matches)
                 }
             }
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnFixStars, part: tabName,
+                                 title: "\(t(FixStarKeys.title)) - \(tabName)", isEmpty: isTabEmpty) {
+                Group {
+                    switch selectedTab {
+                    case .positions: FixStarPositionsTab()
+                    case .matches:   FixStarMatchesTab()
+                    }
+                }
+                .environmentObject(fixStarModel)
+                .frame(width: AnalysisExportLayout.contentWidth)
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "fixstars")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(FixStarKeys.helpResults))
+        }
+    }
+
+    private var tabName: String {
+        t(selectedTab == .positions ? FixStarKeys.tabPositions : FixStarKeys.tabMatches)
+    }
+
+    private var isTabEmpty: Bool {
+        fixStarModel.errorMessage != nil
+            || (selectedTab == .positions ? fixStarModel.positionEntries.isEmpty : fixStarModel.matches.isEmpty)
+    }
+}
+
+private enum FixStarTab { case positions, matches }
+
+/// List on the screen; in an export, where lists are not drawn, the rows below each other.
+private struct FixStarList<Content: View>: View {
+    @ViewBuilder let content: Content
+    @Environment(\.isExporting) private var isExporting
+
+    var body: some View {
+        if isExporting {
+            VStack(spacing: 0) { content }
+        } else {
+            List { content }
+        }
+    }
+}
+
+private extension View {
+    /// Background of a row, in the list and in an export.
+    func fixStarRow(shaded: Bool) -> some View {
+        modifier(FixStarRowModifier(color: shaded ? Color.primary.opacity(0.06) : Color.clear))
+    }
+}
+
+private struct FixStarRowModifier: ViewModifier {
+    let color: Color
+    @Environment(\.isExporting) private var isExporting
+
+    func body(content: Content) -> some View {
+        if isExporting {
+            content.padding(.horizontal, 8).padding(.vertical, 4).background(color)
+        } else {
+            content.listRowBackground(color)
         }
     }
 }
@@ -46,7 +105,7 @@ private struct FixStarPositionsTab: View {
     @EnvironmentObject private var fixStarModel: FixStarModel
 
     var body: some View {
-        List {
+        FixStarList {
             HStack {
                 Text(t(FixStarKeys.colName))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,7 +120,7 @@ private struct FixStarPositionsTab: View {
                     .frame(width: 90, alignment: .trailing)
                     .fontWeight(.semibold)
             }
-            .listRowBackground(Color.primary.opacity(0.06))
+            .fixStarRow(shaded: true)
 
             ForEach(Array(fixStarModel.positionEntries.enumerated()), id: \.element.id) { index, entry in
                 HStack {
@@ -75,7 +134,7 @@ private struct FixStarPositionsTab: View {
                         .frame(width: 90, alignment: .trailing)
                         .monospacedDigit()
                 }
-                .listRowBackground(index % 2 == 1 ? Color.primary.opacity(0.06) : Color.clear)
+                .fixStarRow(shaded: index % 2 == 1)
             }
         }
     }
@@ -103,7 +162,7 @@ private struct FixStarMatchesTab: View {
         if fixStarModel.matches.isEmpty {
             ContentUnavailableView(t(FixStarKeys.noResults), systemImage: "star.slash")
         } else {
-            List {
+            FixStarList {
                 HStack {
                     Text(t(FixStarKeys.colName))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,7 +177,7 @@ private struct FixStarMatchesTab: View {
                         .frame(width: 80, alignment: .trailing)
                         .fontWeight(.semibold)
                 }
-                .listRowBackground(Color.primary.opacity(0.06))
+                .fixStarRow(shaded: true)
 
                 ForEach(Array(fixStarModel.matches.enumerated()), id: \.element.id) { index, match in
                     HStack {
@@ -133,7 +192,7 @@ private struct FixStarMatchesTab: View {
                             .frame(width: 80, alignment: .trailing)
                             .monospacedDigit()
                     }
-                    .listRowBackground(index % 2 == 1 ? Color.primary.opacity(0.06) : Color.clear)
+                    .fixStarRow(shaded: index % 2 == 1)
                 }
             }
         }

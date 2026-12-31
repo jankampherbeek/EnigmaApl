@@ -91,7 +91,7 @@ private struct SingleMidpointTree: View {
         }
         .frame(width: treeW, height: treeHeight)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(factor.localizedName)
+        .accessibilityLabel(NSLocalizedString(factor.localizedName, comment: ""))
     }
 
     private func drawGlyph(_ ctx: inout GraphicsContext, text: String, cx: CGFloat, cy: CGFloat) {

@@ -75,7 +75,7 @@ struct BlaTableBlock: View {
                     }
                 }
             }
-            .textSelection(.enabled)
+            .selectableText()
         }
     }
 

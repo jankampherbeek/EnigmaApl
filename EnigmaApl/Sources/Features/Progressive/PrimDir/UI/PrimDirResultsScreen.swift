@@ -69,7 +69,7 @@ struct PrimDirResultsScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "primdir")
         }
         .sheet(isPresented: $showHelp) {
@@ -118,7 +118,7 @@ struct PrimDirResultsScreen: View {
             Text(GlyphSelector.getGlyphForFactor(hit.promissor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphWidth, alignment: .center)
-                .accessibilityLabel(hit.promissor.localizedName)
+                .accessibilityLabel(NSLocalizedString(hit.promissor.localizedName, comment: ""))
 
             Text(GlyphSelector.getGlyphForAspect(hit.aspect))
                 .font(.custom("EnigmaAstrology3", size: 18))
@@ -127,7 +127,7 @@ struct PrimDirResultsScreen: View {
             Text(GlyphSelector.getGlyphForFactor(hit.significator))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphWidth, alignment: .center)
-                .accessibilityLabel(hit.significator.localizedName)
+                .accessibilityLabel(NSLocalizedString(hit.significator.localizedName, comment: ""))
 
             if primDirModel.isEventMode {
                 Text(formatOrb(hit.orbDays))

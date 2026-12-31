@@ -35,3 +35,7 @@
 "view.logtimescale.matches.midpoints.timescaleheader"   = "Tijdschaal middelpunten";
 "view.logtimescale.matches.midpoints.nomatches"         = "Geen bezette middelpunten gevonden.";
 "view.logtimescaleresults.help"            = "De inhoud van dit scherm is afhankelijk van de keuze die je in het invoerscherm maakte.\n\nAls je 'Posities voor Gebeurtenis' hebt gekozen zie je drie tabs. In de tab Posities zie je de exacte stand volgens de Logaritmische Tijdschaal. De tab 'Overeenkomsten' toont de aspecten en halfsommen. De asterisk '*' staat voor de positie in de Logaritmische Tijdschaal. De tab 'Wiel' toont de horoscoop met de positie in de tijdschaal aangegeven met een pijl.\n\nAls je 'Overzicht' hebt gekozen zie je twee tabs. De tab 'Posities' geeft een lijst met posities voor alle leeftijden. In de tab 'Wiel' zie je de horoscoopfiguur met in de buitenste rand de momenten vanaf de conceptie, aangegeven in maanden of jaren.\n\nVoor beide horoscoopfiguren kun je via de iconen bovenin wisselen tussen kleur en zwart/wit, aspecten tonen of verbergen en de figuur exporteren naar PNG.";
+
+/* Errors */
+"view.logtimescale.error.nochart"        = "Geen horoscoop geselecteerd.";
+"view.logtimescale.error.nochartorevent" = "Geen horoscoop of gebeurtenis geselecteerd.";

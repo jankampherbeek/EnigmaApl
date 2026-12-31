@@ -79,3 +79,11 @@
 
 // Zeitleistendiagramm
 "view.progressivecalendar.diagram.selecteddate"              = "Ausgewähltes Datum: %@";
+
+/* Legend of the diagram */
+"view.progressivecalendar.diagram.legend.parallel"       = "∥ Parallele";
+"view.progressivecalendar.diagram.legend.contraparallel" = "∦ Kontraparallele";
+"view.progressivecalendar.diagram.legend.station"        = "Rx/D Station";
+"view.progressivecalendar.diagram.legend.oob"            = "OOB";
+"view.progressivecalendar.diagram.legend.declination"    = "±Dekl";
+"view.progressivecalendar.diagram.legend.cusp"           = "Knj Spitze";

@@ -39,4 +39,6 @@ nonisolated struct LogTimeScaleKeys {
     static let overviewColLabel  = "view.logtimescale.overview.col.label"
     static let overviewMonthFmt  = "view.logtimescale.overview.month"
     static let overviewAgeFmt    = "view.logtimescale.overview.age"
+    static let errorNoChart = "view.logtimescale.error.nochart"
+    static let errorNoChartOrEvent = "view.logtimescale.error.nochartorevent"
 }

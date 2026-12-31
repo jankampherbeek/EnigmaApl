@@ -53,3 +53,9 @@
 
 // Hilfe
 "view.solarreturn.results.help"             = "Sie sehen fünf Reiter. Über den ersten Reiter, 'Sonnenrückkehr-Karte', sehen Sie die Horoskopzeichnung der berechneten Sonnenrückkehr. Der Reiter 'Kombinierte Karte' zeigt das Radix mit den Positionen der Sonnenrückkehr im äußeren Zusatzring. Über 'Positionen' erhalten Sie eine Tabelle mit allen Positionen und über 'Aspekte mit Radix' eine Tabelle mit den gebildeten Aspekten zwischen den Sonnenrückkehr-Positionen und dem Radix. Der letzte Reiter 'Details' gibt Informationen über die verwendete Berechnung.\n\nDie Horoskopfiguren können zwischen Farbe und Schwarz-Weiß umgeschaltet werden, Sie können die Aspektlinien ausblenden und Sie können die Figur exportieren.";
+
+/* Input */
+"view.solarreturn.longitude.placeholder" = "ggg:mm:ss";
+"view.solarreturn.latitude.placeholder"  = "gg:mm:ss";
+"view.solarreturn.error.age"             = "Geben Sie ein gültiges Alter ein (ganze Zahl größer als 0).";
+"view.solarreturn.error.coordinates"     = "Ungültige Koordinaten. Verwenden Sie das Format ggg:mm:ss.";

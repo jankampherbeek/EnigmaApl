@@ -9,11 +9,6 @@ struct EnneagramDetailsView: View {
 
     @State private var showHelp = false
 
-    private let factorW:   CGFloat = 36
-    private let posW:      CGFloat = 46
-    private let inSignsW:  CGFloat = 90
-    private let typeW:     CGFloat = 52
-
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "Enneagram", bundle: .main, comment: "")
     }
@@ -30,7 +25,7 @@ struct EnneagramDetailsView: View {
                         .foregroundStyle(.secondary)
                         .font(.callout)
                 } else {
-                    detailsTable
+                    EnneagramDetailsTable(detailLines: detailLines)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -40,17 +35,30 @@ struct EnneagramDetailsView: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(EnneagramKeys.detailsHelp))
         }
     }
+}
 
-    @ViewBuilder
-    private var detailsTable: some View {
+/// Table with the details of the enneagram calculation.
+struct EnneagramDetailsTable: View {
+    let detailLines: [EnneagramDetailLine]
+
+    private let factorW:   CGFloat = 36
+    private let posW:      CGFloat = 46
+    private let inSignsW:  CGFloat = 90
+    private let typeW:     CGFloat = 52
+
+    private func t(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "Enneagram", bundle: .main, comment: "")
+    }
+
+    var body: some View {
         GroupBox {
-            ScrollView(.horizontal, showsIndicators: true) {
+            TableScrollView {
                 VStack(spacing: 0) {
                     columnHeaders
                     Divider()
@@ -109,7 +117,7 @@ struct EnneagramDetailsView: View {
         if let factor = line.factor {
             Text(GlyphSelector.getGlyphForFactor(factor))
                 .font(.custom("EnigmaAstrology3", size: 16))
-                .accessibilityLabel(factor.localizedName)
+                .accessibilityLabel(NSLocalizedString(factor.localizedName, comment: ""))
         } else {
             Text(line.specialLabel)
                 .font(.caption.weight(.semibold))

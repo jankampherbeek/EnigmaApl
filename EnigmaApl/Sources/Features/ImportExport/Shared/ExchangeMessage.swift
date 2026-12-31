@@ -29,11 +29,28 @@ nonisolated struct ExchangeMessage {
         self.message = message
     }
 
-    static func warning(_ message: String, recordNumber: Int? = nil, field: String? = nil) -> ExchangeMessage {
-        ExchangeMessage(severity: .warning, recordNumber: recordNumber, field: field, message: message)
+    /// - Parameters:
+    ///   - key: key of the text in ImportExport.strings, see ImportExportKeys.
+    ///   - args: values for the placeholders in the text.
+    static func warning(_ key: String, _ args: Any..., recordNumber: Int? = nil, field: String? = nil) -> ExchangeMessage {
+        ExchangeMessage(severity: .warning, recordNumber: recordNumber, field: field, message: text(key, args))
     }
 
-    static func fatal(_ message: String, recordNumber: Int? = nil, field: String? = nil) -> ExchangeMessage {
-        ExchangeMessage(severity: .fatal, recordNumber: recordNumber, field: field, message: message)
+    /// - Parameters:
+    ///   - key: key of the text in ImportExport.strings, see ImportExportKeys.
+    ///   - args: values for the placeholders in the text.
+    static func fatal(_ key: String, _ args: Any..., recordNumber: Int? = nil, field: String? = nil) -> ExchangeMessage {
+        ExchangeMessage(severity: .fatal, recordNumber: recordNumber, field: field, message: text(key, args))
+    }
+
+    /// Localized name of a field that is mentioned in a message.
+    static func fieldName(_ field: String) -> String {
+        NSLocalizedString(ImportExportKeys.fieldPrefix + field.lowercased(), tableName: "ImportExport", bundle: .main,
+                          value: field, comment: "")
+    }
+
+    private static func text(_ key: String, _ args: [Any]) -> String {
+        String(format: NSLocalizedString(key, tableName: "ImportExport", bundle: .main, comment: ""),
+               arguments: args.map { String(describing: $0) as NSString })
     }
 }

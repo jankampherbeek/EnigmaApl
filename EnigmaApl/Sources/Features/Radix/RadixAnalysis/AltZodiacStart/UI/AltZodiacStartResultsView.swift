@@ -37,7 +37,6 @@ struct AltZodiacStartResultsView: View {
     @State private var selectedTab: AltZodiacStartTab = .positions
     @State private var blackWhite  = false
     @State private var hideAspects = false
-    @State private var showExport  = false
     @State private var showHelp    = false
 
     // Column widths
@@ -71,27 +70,21 @@ struct AltZodiacStartResultsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnAltZodiacStart, title: t(AltZodiacStartKeys.resultsTitle)) {
+                startFactorBanner
+                if let plotData = radixPlotData, let startLongitude {
+                    wheel(plotData, startLongitude: startLongitude).exportFigure()
+                }
+                positionsTab
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "altzodiacstart")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(AltZodiacStartKeys.resultsHelp))
-        }
-        .sheet(isPresented: $showExport) {
-            if let plotData = radixPlotData, let startLongitude {
-                WheelExportSheet(
-                    wheelView: AltZodiacStartWheelCanvas(
-                        radixData:            plotData,
-                        zodiacStartLongitude: startLongitude,
-                        theme:                blackWhite ? .blackWhite : .color,
-                        showAspects:          !hideAspects,
-                        drawingType:          drawingType
-                    )
-                )
-            }
         }
     }
 
@@ -129,7 +122,7 @@ struct AltZodiacStartResultsView: View {
                     .font(.callout)
             } else {
                 GroupBox {
-                    ScrollView(.horizontal, showsIndicators: true) {
+                    TableScrollView {
                         VStack(spacing: 0) {
                             positionsHeader
                             Divider()
@@ -198,15 +191,19 @@ struct AltZodiacStartResultsView: View {
         if let plotData = radixPlotData, let startLongitude {
             VStack(alignment: .leading, spacing: 8) {
                 wheelControls
-                AltZodiacStartWheelCanvas(
-                    radixData:            plotData,
-                    zodiacStartLongitude: startLongitude,
-                    theme:                blackWhite ? .blackWhite : .color,
-                    showAspects:          !hideAspects,
-                    drawingType:          drawingType
-                )
+                wheel(plotData, startLongitude: startLongitude)
             }
         }
+    }
+
+    private func wheel(_ plotData: WheelPlotData, startLongitude: Double) -> some View {
+        AltZodiacStartWheelCanvas(
+            radixData:            plotData,
+            zodiacStartLongitude: startLongitude,
+            theme:                blackWhite ? .blackWhite : .color,
+            showAspects:          !hideAspects,
+            drawingType:          drawingType
+        )
     }
 
     private var wheelControls: some View {
@@ -215,20 +212,14 @@ struct AltZodiacStartResultsView: View {
                 Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            .accessibilityLabel(SharedText.blackWhite(isOn: blackWhite))
 
             Button { hideAspects.toggle() } label: {
                 Image(systemName: "angle")
                     .foregroundStyle(hideAspects ? .secondary : .primary)
             }
             .buttonStyle(.bordered)
-            .accessibilityLabel(hideAspects ? "Show aspects" : "Hide aspects")
-
-            Button { showExport = true } label: {
-                Image(systemName: "square.and.arrow.up")
-            }
-            .buttonStyle(.bordered)
-            .accessibilityLabel("Export")
+            .accessibilityLabel(SharedText.aspects(areHidden: hideAspects))
         }
     }
 

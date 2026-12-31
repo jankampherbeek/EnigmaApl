@@ -58,4 +58,8 @@ nonisolated struct SolarReturnKeys {
 
     // Help
     static let helpResults      = "view.solarreturn.results.help"
+    static let longitudePlaceholder = "view.solarreturn.longitude.placeholder"
+    static let latitudePlaceholder = "view.solarreturn.latitude.placeholder"
+    static let errorAge = "view.solarreturn.error.age"
+    static let errorCoordinates = "view.solarreturn.error.coordinates"
 }

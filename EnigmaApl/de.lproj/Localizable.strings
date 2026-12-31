@@ -247,13 +247,13 @@
 "enum.lunarnodetypes.true" = "Wahrer Mondknoten";
 // Rodden Rating
 "enum.roddenrating.none" = "Unbekannt";
-"enum.roddenrating.aa" = "Genau";
-"enum.roddenrating.a" = "Zitiert";
-"enum.roddenrating.b" = "(Auto)biografie";
-"enum.roddenrating.c" = "Vorsicht, keine Quelle";
-"enum.roddenrating.dd" = "Fragwürdige Daten";
-"enum.roddenrating.x" = "Keine Geburtszeit";
-"enum.roddenrating.xx" = "Kein Geburtsdatum";
+"enum.roddenrating.aa" = "AA - Genau";
+"enum.roddenrating.a" = "A - Zitiert";
+"enum.roddenrating.b" = "B - (Auto)biografie";
+"enum.roddenrating.c" = "C - Vorsicht, keine Quelle";
+"enum.roddenrating.dd" = "DD - Fragwürdige Daten";
+"enum.roddenrating.x" = "X - Keine Geburtszeit";
+"enum.roddenrating.xx" = "XX - Kein Geburtsdatum";
 // Observer positions
 "enum.observerpos.geocentric" = "Geozentrisch";
 "enum.observerpos.topocentric" = "Topozentrisch";
@@ -402,3 +402,7 @@
 "enum.importexportsection.enigma" = "Enigma";
 "enum.importexportsection.quickchart" = "QuickChart";
 "enum.importexportsection.aaf97" = "AAF'97";
+
+"enum.factor.agepoint"     = "Alterspunkt";
+"enum.zodiactype.sidereal" = "Siderisch";
+"enum.zodiactype.tropical" = "Tropisch";

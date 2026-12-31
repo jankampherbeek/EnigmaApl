@@ -72,7 +72,7 @@ struct SynastryDeclinationComparisonView: View {
             Image(systemName: "square.and.arrow.up")
         }
         .buttonStyle(.bordered)
-        .accessibilityLabel("Export to PDF")
+        .accessibilityLabel(SharedText.exportPDF)
     }
 
     private var helpButton: some View {
@@ -80,7 +80,7 @@ struct SynastryDeclinationComparisonView: View {
             Image(systemName: "questionmark.circle")
         }
         .buttonStyle(.bordered)
-        .accessibilityLabel("Help")
+        .accessibilityLabel(SharedText.help)
     }
 
     // MARK: - Section
@@ -158,7 +158,7 @@ struct SynastryDeclinationComparisonView: View {
             Text(GlyphSelector.getGlyphForFactor(row.ownFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: factorW, alignment: .center)
-                .accessibilityLabel(row.ownFactor.localizedName)
+                .accessibilityLabel(NSLocalizedString(row.ownFactor.localizedName, comment: ""))
 
             Text(row.isContraParallel ? "\u{F010}" : "\u{F000}")
                 .font(.custom("EnigmaAstrology3", size: 18))
@@ -167,7 +167,7 @@ struct SynastryDeclinationComparisonView: View {
             Text(GlyphSelector.getGlyphForFactor(row.otherFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: factorW, alignment: .center)
-                .accessibilityLabel(row.otherFactor.localizedName)
+                .accessibilityLabel(NSLocalizedString(row.otherFactor.localizedName, comment: ""))
 
             Text(orbText(row.orb))
                 .frame(width: orbW, alignment: .trailing)
@@ -243,7 +243,7 @@ struct SynastryDeclinationComparisonView: View {
     private func exportPDF() {
         let panel = NSSavePanel()
         panel.allowedContentTypes  = [.pdf]
-        panel.nameFieldStringValue = "Synastry declinations.pdf"
+        panel.nameFieldStringValue = AnalysisExportName.baseName(analysis: t(SynastryKeys.title), part: t(SynastryKeys.resultsTitleDeclinationComparison)) + ".pdf"
         panel.canCreateDirectories = true
 
         if let window = NSApp.keyWindow {

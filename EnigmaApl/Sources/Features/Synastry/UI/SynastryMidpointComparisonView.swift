@@ -62,7 +62,7 @@ struct SynastryMidpointComparisonView: View {
             Image(systemName: "square.and.arrow.up")
         }
         .buttonStyle(.bordered)
-        .accessibilityLabel("Export to PDF")
+        .accessibilityLabel(SharedText.exportPDF)
     }
 
     private var helpButton: some View {
@@ -70,7 +70,7 @@ struct SynastryMidpointComparisonView: View {
             Image(systemName: "questionmark.circle")
         }
         .buttonStyle(.bordered)
-        .accessibilityLabel("Help")
+        .accessibilityLabel(SharedText.help)
     }
 
     // MARK: - Section
@@ -151,12 +151,12 @@ struct SynastryMidpointComparisonView: View {
             Text(GlyphSelector.getGlyphForFactor(match.factor1))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: factorW, alignment: .center)
-                .accessibilityLabel(match.factor1.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.factor1.localizedName, comment: ""))
 
             Text(GlyphSelector.getGlyphForFactor(match.factor2))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: factorW, alignment: .center)
-                .accessibilityLabel(match.factor2.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.factor2.localizedName, comment: ""))
 
             positionText(match.midpointPosition)
                 .frame(width: posW, alignment: .trailing)
@@ -164,7 +164,7 @@ struct SynastryMidpointComparisonView: View {
             Text(GlyphSelector.getGlyphForFactor(match.matchingFactor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: radixW, alignment: .center)
-                .accessibilityLabel(match.matchingFactor.localizedName)
+                .accessibilityLabel(NSLocalizedString(match.matchingFactor.localizedName, comment: ""))
 
             Text(orbText(match.actualOrb))
                 .frame(width: orbW, alignment: .trailing)
@@ -270,7 +270,7 @@ struct SynastryMidpointComparisonView: View {
     private func exportPDF() {
         let panel = NSSavePanel()
         panel.allowedContentTypes  = [.pdf]
-        panel.nameFieldStringValue = "Synastry midpoints.pdf"
+        panel.nameFieldStringValue = AnalysisExportName.baseName(analysis: t(SynastryKeys.title), part: t(SynastryKeys.resultsTitleMidpointComparison)) + ".pdf"
         panel.canCreateDirectories = true
 
         if let window = NSApp.keyWindow {

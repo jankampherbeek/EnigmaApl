@@ -44,10 +44,6 @@ nonisolated struct DeclinationsKeys {
     static let equivalentsColEquiv    = "view.declinationlongequivalentsview.col.equivalent"
     static let equivalentsColCoDecl   = "view.declinationlongequivalentsview.col.codeclination"
 
-    // Export buttons (equivalents and midpoints)
-    static let exportImage            = "view.declinations.export.image"
-    static let exportList             = "view.declinations.export.list"
-
     // DeclinationDiagramView
     static let diagramTitle              = "view.declinationdiagramview.title"
     static let diagramPlaceholder        = "view.declinationdiagramview.placeholder"

@@ -50,7 +50,7 @@ struct TransitScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(TransitKeys.help))
@@ -166,7 +166,7 @@ struct TransitScreen: View {
             }
             .frame(width: titleWidth, alignment: .leading)
 
-            Text(event.originalInput ?? DecimalFormat.fixed(event.julianDate, 4))
+            Text(event.originalInput.map(StoredDateText.localized) ?? DecimalFormat.fixed(event.julianDate, 4))
                 .frame(width: dateTimeWidth, alignment: .leading)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)

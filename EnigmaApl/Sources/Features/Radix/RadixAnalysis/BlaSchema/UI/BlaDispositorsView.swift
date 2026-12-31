@@ -7,6 +7,7 @@ import Charts
 
 struct BlaDispositorsView: View {
     @ObservedObject var model: BlaSchemaModel
+    @Environment(\.isExporting) private var isExporting
 
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "BlaSchema", bundle: .main, comment: "")
@@ -17,7 +18,7 @@ struct BlaDispositorsView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: isExporting ? AnalysisExportLayout.blockSpacing : 12) {
             BlaTableBlock(
                 title: t(BlaSchemaKeys.dispositorsTitle),
                 columns: [

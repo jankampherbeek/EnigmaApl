@@ -9,13 +9,6 @@ struct VspScreen: View {
     @EnvironmentObject private var vspModel:     VspModel
     @State private var showHelp      = false
 
-    private let seqW:    CGFloat = 36
-    private let nameW:   CGFloat = 60
-    private let phenW:   CGFloat = 100
-    private let dateW:   CGFloat = 170
-    private let posW:    CGFloat = 80
-    private let glyphW:  CGFloat = 30
-
     var body: some View {
         Group {
             if chartSession.selectedChart == nil {
@@ -32,7 +25,7 @@ struct VspScreen: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "vsp")
         }
         .sheet(isPresented: $showHelp) {
@@ -58,21 +51,35 @@ struct VspScreen: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                positionsTable
+                VspPositionsTable(positions: vspModel.positions)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
     }
 
-    // MARK: - Table
+    private func t(_ key: String) -> String {
+        NSLocalizedString(key, tableName: "Vsp", bundle: .main, comment: "")
+    }
+}
 
-    private var positionsTable: some View {
+/// Table with the five Venus Star Point positions.
+struct VspPositionsTable: View {
+    let positions: [PresentableVspPosition]
+
+    private let seqW:    CGFloat = 36
+    private let nameW:   CGFloat = 60
+    private let phenW:   CGFloat = 100
+    private let dateW:   CGFloat = 170
+    private let posW:    CGFloat = 80
+    private let glyphW:  CGFloat = 30
+
+    var body: some View {
         GroupBox {
             VStack(spacing: 0) {
                 headerRow
                 Divider()
-                ForEach(Array(vspModel.positions.enumerated()), id: \.element.id) { index, pos in
+                ForEach(Array(positions.enumerated()), id: \.element.id) { index, pos in
                     dataRow(pos, index: index)
                 }
             }

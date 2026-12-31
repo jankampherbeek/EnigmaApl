@@ -16,7 +16,6 @@ struct HarmonicDrawingView: View {
     @State private var blackWhite    = false
     @State private var hideAspects   = false
     @State private var hideAscMc     = false
-    @State private var showExport    = false
     @State private var showHelp      = false
 
     private func t(_ key: String) -> String {
@@ -73,33 +72,30 @@ struct HarmonicDrawingView: View {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
-            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            .accessibilityLabel(SharedText.blackWhite(isOn: blackWhite))
             Button { hideAspects.toggle() } label: {
                 Image(systemName: "angle")
                     .foregroundStyle(hideAspects ? .secondary : .primary)
             }
-            .accessibilityLabel(hideAspects ? "Show aspects" : "Hide aspects")
+            .accessibilityLabel(SharedText.aspects(areHidden: hideAspects))
             Button { hideAscMc.toggle() } label: {
                 Image(systemName: "clock")
                     .foregroundStyle(hideAscMc ? .secondary : .primary)
             }
             .accessibilityLabel(hideAscMc ? t(RadixAnalysisKeys.drawingShowAscMc)
                                           : t(RadixAnalysisKeys.drawingHideAscMc))
-            Button { showExport = true } label: {
-                Image(systemName: "square.and.arrow.up")
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnHarmonics, part: t(RadixAnalysisKeys.btnDrawing),
+                                 title: t(RadixAnalysisKeys.drawingTitle),
+                                 details: harmonicDetails(harmonicNumber), isEmpty: harmonicPositions.isEmpty) {
+                HarmonicWheelCanvas(plotData: plotData, theme: currentTheme, showAspects: !hideAspects)
+                    .exportFigure()
+                HarmonicPositionsTable(positions: harmonicPositions.sorted { $0.factor.standardIndex < $1.factor.standardIndex })
             }
-            .accessibilityLabel("Export")
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "harmonics")
-        }
-        .sheet(isPresented: $showExport) {
-            WheelExportSheet(
-                wheelView: HarmonicWheelCanvas(plotData: plotData, theme: currentTheme,
-                                               showAspects: !hideAspects)
-            )
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
@@ -107,13 +103,13 @@ struct HarmonicDrawingView: View {
                     Text(t(RadixAnalysisKeys.drawingHelp))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }

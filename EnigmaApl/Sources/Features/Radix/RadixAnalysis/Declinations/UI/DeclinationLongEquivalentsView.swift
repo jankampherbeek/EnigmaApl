@@ -15,7 +15,6 @@ struct DeclinationLongEquivalentsView: View {
     @State private var blackWhite    = false
     @State private var hideAspects   = false
     @State private var hideTime      = false
-    @State private var showExport    = false
     @State private var showHelp      = false
 
     // Column widths
@@ -207,17 +206,17 @@ struct DeclinationLongEquivalentsView: View {
             Button { blackWhite.toggle() } label: {
                 Image(systemName: blackWhite ? "paintpalette" : "circle.lefthalf.filled")
             }
-            .accessibilityLabel(blackWhite ? "Switch to color" : "Switch to black and white")
+            .accessibilityLabel(SharedText.blackWhite(isOn: blackWhite))
             Button { hideAspects.toggle() } label: {
                 Image(systemName: "angle")
             }
             .foregroundStyle(hideAspects ? .secondary : .primary)
-            .accessibilityLabel(hideAspects ? "Show aspects" : "Hide aspects")
+            .accessibilityLabel(SharedText.aspects(areHidden: hideAspects))
             Button { hideTime.toggle() } label: {
                 Image(systemName: "clock")
             }
             .foregroundStyle(hideTime ? .secondary : .primary)
-            .accessibilityLabel(hideTime ? "Show time" : "Hide time")
+            .accessibilityLabel(SharedText.time(isHidden: hideTime))
             if isDial {
                 Picker("", selection: dialTypeBinding) {
                     Text(tw(ChartWheelKeys.dialType360)).tag(DrawingType.dial360)
@@ -226,25 +225,16 @@ struct DeclinationLongEquivalentsView: View {
                 }
                 .pickerStyle(.segmented)
             }
-            Button { showExport = true } label: {
-                Image(systemName: "square.and.arrow.up")
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnDeclinations, part: t(DeclinationsKeys.btnEquivalents),
+                                 title: t(DeclinationsKeys.equivalentsTitle), isEmpty: equivalents.isEmpty) {
+                wheelCanvas.exportFigure()
+                equivalentsTable
             }
-            .help(t(DeclinationsKeys.exportImage))
-            .accessibilityLabel(t(DeclinationsKeys.exportImage))
-            Button { exportList() } label: {
-                Image(systemName: "list.bullet.rectangle")
-            }
-            .disabled(equivalents.isEmpty)
-            .help(t(DeclinationsKeys.exportList))
-            .accessibilityLabel(t(DeclinationsKeys.exportList))
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "declinations")
-        }
-        .sheet(isPresented: $showExport) {
-            WheelExportSheet(wheelView: exportCanvas)
         }
         .sheet(isPresented: $showHelp) {
             NavigationStack {
@@ -252,13 +242,13 @@ struct DeclinationLongEquivalentsView: View {
                     Text(t(DeclinationsKeys.equivalentsHelp))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }
@@ -270,26 +260,6 @@ struct DeclinationLongEquivalentsView: View {
 
     @ViewBuilder
     private var wheelCanvas: some View {
-        switch drawingType {
-        case .signBased:
-            ZodiacTypeWheelCanvas(plotData: effectivePlotData, theme: theme, showAspects: !hideAspects)
-        case .houseBased:
-            HouseTypeWheelCanvas(plotData: effectivePlotData, theme: theme)
-        case .french:
-            FrenchTypeWheelCanvas(plotData: effectivePlotData, theme: theme, showAspects: !hideAspects)
-        case .ring:
-            RingTypeWheelCanvas(plotData: effectivePlotData, theme: theme, showAspects: !hideAspects)
-        case .dial360:
-            Dial360TypeWheelCanvas(plotData: effectivePlotData, theme: theme)
-        case .dial90:
-            Dial90TypeWheelCanvas(plotData: effectivePlotData, theme: theme)
-        case .dial45:
-            Dial45TypeWheelCanvas(plotData: effectivePlotData, theme: theme)
-        }
-    }
-
-    @ViewBuilder
-    private var exportCanvas: some View {
         switch drawingType {
         case .signBased:
             ZodiacTypeWheelCanvas(plotData: effectivePlotData, theme: theme, showAspects: !hideAspects)
@@ -345,7 +315,7 @@ struct DeclinationLongEquivalentsView: View {
             Text(GlyphSelector.getGlyphForFactor(result.factor))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(result.factor.localizedName)
+                .accessibilityLabel(NSLocalizedString(result.factor.localizedName, comment: ""))
 
             longitudeText(originalLong ?? 0)
                 .frame(width: longW, alignment: .trailing)
@@ -360,44 +330,6 @@ struct DeclinationLongEquivalentsView: View {
         .padding(.horizontal, 6)
         .padding(.vertical, 4)
         .background(index.isMultiple(of: 2) ? Color.clear : Color.primary.opacity(0.06))
-    }
-
-    // MARK: - List export
-
-    @MainActor
-    private func exportList() {
-        let columns = [
-            DeclListColumn(header: t(DeclinationsKeys.equivalentsColFactor), width: glyphW, alignment: .center),
-            DeclListColumn(header: t(DeclinationsKeys.equivalentsColLong),   width: longW,  alignment: .trailing),
-            DeclListColumn(header: t(DeclinationsKeys.equivalentsColEquiv),  width: longW,  alignment: .trailing),
-            DeclListColumn(header: t(DeclinationsKeys.equivalentsColCoDecl), width: declW,  alignment: .trailing)
-        ]
-        let rows: [[DeclListCell]] = equivalents.map { result in
-            let originalLong = chartSession.selectedChart
-                .flatMap { DeclMidpointsCalculator.longAndDeclination(for: result.factor, in: $0)?.0 } ?? 0
-            return [
-                .glyph(GlyphSelector.getGlyphForFactor(result.factor)),
-                longitudeCell(originalLong),
-                longitudeCell(result.longitudeEquivalent),
-                DeclListCell(result.coDeclination.map { PositionInDegreesConversion.DoubleToDms($0) } ?? "")
-            ]
-        }
-        DeclinationsListExport.exportPDF(
-            title:     t(DeclinationsKeys.equivalentsTitle),
-            chartName: chartSession.selected?.name ?? "",
-            config:    chartSession.selected.map { ChartConfigSummary.text(for: $0.baseRequest.calculationConfig) } ?? "",
-            columns:   columns,
-            rows:      rows,
-            filename:  "Longitude equivalents.pdf"
-        )
-    }
-
-    private func longitudeCell(_ longitude: Double) -> DeclListCell {
-        let (dmsString, sign, success) = PositionInDegreesConversion.DoubleToDmsSign(longitude)
-        if success, let sign {
-            return DeclListCell(dmsString, glyph: GlyphSelector.getGlyphForSign(sign))
-        }
-        return DeclListCell(PositionInDegreesConversion.DoubleToDms(longitude))
     }
 
     // MARK: - Helpers

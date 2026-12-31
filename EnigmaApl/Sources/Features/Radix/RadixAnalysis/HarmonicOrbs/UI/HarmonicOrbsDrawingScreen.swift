@@ -17,7 +17,6 @@ struct HarmonicOrbsDrawingScreen: View {
     private var activeConfigs: [UserConfiguration]
 
     @State private var basePlotData: WheelPlotData = .empty
-    @State private var showExport = false
     @State private var showHelp = false
     @State private var selectedTab: HarmonicOrbsDrawingTab = .chart
 
@@ -103,7 +102,7 @@ struct HarmonicOrbsDrawingScreen: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             case .aspects:
-                HarmonicOrbsAspectsTab()
+                HarmonicOrbsAspectsTab(config: activeConfig)
             }
         }
         .columnToolbar {
@@ -111,26 +110,24 @@ struct HarmonicOrbsDrawingScreen: View {
                 Button { app.ui.blackWhite.toggle() } label: {
                     Image(systemName: app.ui.blackWhite ? "paintpalette" : "circle.lefthalf.filled")
                 }
-                .accessibilityLabel(app.ui.blackWhite ? "Switch to color" : "Switch to black and white")
-                Button { showExport = true } label: {
-                    Image(systemName: "square.and.arrow.up")
-                }
-                .accessibilityLabel("Export")
-                .disabled(chartSession.selectedChart == nil)
+                .accessibilityLabel(SharedText.blackWhite(isOn: app.ui.blackWhite))
+            }
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnHarmonicOrbs, title: t(HarmonicOrbsKeys.navTitle),
+                                 details: orbDetails) {
+                ChartWheelCanvas(plotData: plotData, drawingType: drawingType, theme: currentTheme, showAspects: true)
+                    .exportFigure()
+                HarmonicOrbsAspectsTab(config: activeConfig)
+                    .environmentObject(chartSession)
+                    .environmentObject(harmonicOrbsModel)
             }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "harmonic-orbs")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(HarmonicOrbsKeys.helpInput))
-        }
-        .sheet(isPresented: $showExport) {
-            WheelExportSheet(
-                wheelView: ChartWheelCanvas(plotData: plotData, drawingType: drawingType, theme: currentTheme, showAspects: true)
-            )
         }
         .onAppear { refresh() }
         .onChange(of: chartSession.selected?.version) { refresh() }
@@ -138,6 +135,11 @@ struct HarmonicOrbsDrawingScreen: View {
     }
 
     // MARK: - Helpers
+
+    private var orbDetails: String {
+        String(format: "%@: %d°%02d'", t(HarmonicOrbsKeys.orbSection),
+               harmonicOrbsModel.orbDegrees, harmonicOrbsModel.orbMinutes)
+    }
 
     private func refresh() {
         guard let chart = chartSession.selectedChart else { return }

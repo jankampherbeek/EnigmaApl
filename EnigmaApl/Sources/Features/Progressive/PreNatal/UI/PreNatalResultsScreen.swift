@@ -48,7 +48,7 @@ struct PreNatalResultsScreen: View {
         .navigationTitle(t(PreNatalKeys.resultsTitle))
         .columnToolbar {
             Button { showHelp = true } label: { Image(systemName: "questionmark.circle") }
-                .accessibilityLabel("Help")
+                .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "prenatal")
         }
         .sheet(isPresented: $showHelp) {

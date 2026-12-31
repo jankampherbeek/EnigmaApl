@@ -79,3 +79,11 @@
 
 // Tijdlijndiagram
 "view.progressivecalendar.diagram.selecteddate"              = "Geselecteerde datum: %@";
+
+/* Legend of the diagram */
+"view.progressivecalendar.diagram.legend.parallel"       = "∥ parallel";
+"view.progressivecalendar.diagram.legend.contraparallel" = "∦ contra-parallel";
+"view.progressivecalendar.diagram.legend.station"        = "Rx/D station";
+"view.progressivecalendar.diagram.legend.oob"            = "OOB";
+"view.progressivecalendar.diagram.legend.declination"    = "±Decl";
+"view.progressivecalendar.diagram.legend.cusp"           = "Cnj cusp";

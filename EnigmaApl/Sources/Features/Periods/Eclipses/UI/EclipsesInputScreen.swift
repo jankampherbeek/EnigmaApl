@@ -245,7 +245,7 @@ struct EclipsesInputScreen: View {
         .navigationTitle(ec(EclipsesKeys.title))
         .columnToolbar {
             Button { showHelp = true } label: {
-                Label("Help", systemImage: "questionmark.circle")
+                Label(SharedText.help, systemImage: "questionmark.circle")
             }
         }
         .sheet(isPresented: $showHelp) {

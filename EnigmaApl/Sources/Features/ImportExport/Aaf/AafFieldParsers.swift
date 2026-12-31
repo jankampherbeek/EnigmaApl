@@ -22,7 +22,7 @@ enum AafFieldParsers {
     static func parseDate(_ raw: String, recordNumber: Int, messages: inout [ExchangeMessage]) -> DateResult? {
         let parts = raw.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
         guard parts.count == 3, let day = Int(parts[0]), let month = Int(parts[1]) else {
-            messages.append(.fatal("Invalid AAF date: '\(raw)'.", recordNumber: recordNumber, field: "date"))
+            messages.append(.fatal(ImportExportKeys.msgAafInvalidDate, raw, recordNumber: recordNumber, field: "date"))
             return nil
         }
 
@@ -33,7 +33,7 @@ enum AafFieldParsers {
             yearText.removeLast()
         }
         guard let year = Int(yearText) else {
-            messages.append(.fatal("Invalid AAF year: '\(parts[2])'.", recordNumber: recordNumber, field: "date"))
+            messages.append(.fatal(ImportExportKeys.msgAafInvalidYear, parts[2], recordNumber: recordNumber, field: "date"))
             return nil
         }
 
@@ -41,7 +41,7 @@ enum AafFieldParsers {
 
         let validation = AstronomicalDateValidation.validateDateComponents(year: year, month: month, day: day, gregorian: isGregorian)
         guard validation.isValid else {
-            messages.append(.fatal(validation.message ?? "Invalid date.", recordNumber: recordNumber, field: "date"))
+            messages.append(.fatal(ImportExportKeys.msgInvalidDate, raw, recordNumber: recordNumber, field: "date"))
             return nil
         }
 
@@ -59,17 +59,17 @@ enum AafFieldParsers {
         let normalized = raw.replacingOccurrences(of: "h", with: ":").replacingOccurrences(of: "H", with: ":")
         let parts = normalized.split(separator: ":").map(String.init)
         guard !parts.isEmpty, parts.count <= 3, let hour = Int(parts[0]) else {
-            messages.append(.fatal("Invalid AAF time: '\(raw)'.", recordNumber: recordNumber, field: "time"))
+            messages.append(.fatal(ImportExportKeys.msgAafInvalidTime, raw, recordNumber: recordNumber, field: "time"))
             return nil
         }
         let minute = parts.count >= 2 ? Int(parts[1]) : 0
         let second = parts.count >= 3 ? Int(parts[2]) : 0
         guard let minute, let second else {
-            messages.append(.fatal("Invalid AAF time: '\(raw)'.", recordNumber: recordNumber, field: "time"))
+            messages.append(.fatal(ImportExportKeys.msgAafInvalidTime, raw, recordNumber: recordNumber, field: "time"))
             return nil
         }
         guard hour >= 0 && hour <= 23, minute >= 0 && minute <= 59, second >= 0 && second <= 59 else {
-            messages.append(.fatal("AAF time out of range: '\(raw)'.", recordNumber: recordNumber, field: "time"))
+            messages.append(.fatal(ImportExportKeys.msgAafTimeRange, raw, recordNumber: recordNumber, field: "time"))
             return nil
         }
         return TimeResult(hour: hour, minute: minute, second: second)
@@ -83,7 +83,7 @@ enum AafFieldParsers {
     ) -> Double? {
         let lower = raw.lowercased()
         guard let directionIndex = lower.firstIndex(where: { $0 == positiveChar || $0 == negativeChar }) else {
-            messages.append(.fatal("Invalid AAF coordinate: '\(raw)'.", recordNumber: recordNumber, field: field))
+            messages.append(.fatal(ImportExportKeys.msgAafInvalidCoordinate, raw, recordNumber: recordNumber, field: field))
             return nil
         }
         let degreesText = String(lower[lower.startIndex..<directionIndex])
@@ -98,7 +98,7 @@ enum AafFieldParsers {
         let minutesText = rest
 
         guard let degrees = Int(degreesText), let minutes = Int(minutesText), let seconds = Int(secondsText) else {
-            messages.append(.fatal("Invalid AAF coordinate: '\(raw)'.", recordNumber: recordNumber, field: field))
+            messages.append(.fatal(ImportExportKeys.msgAafInvalidCoordinate, raw, recordNumber: recordNumber, field: field))
             return nil
         }
 
@@ -106,7 +106,7 @@ enum AafFieldParsers {
             ? GeoCoordinateConversion.isValidLongitude(degrees: degrees, minutes: minutes, seconds: seconds)
             : GeoCoordinateConversion.isValidLatitude(degrees: degrees, minutes: minutes, seconds: seconds)
         guard isValid else {
-            messages.append(.fatal("AAF coordinate out of range: '\(raw)'.", recordNumber: recordNumber, field: field))
+            messages.append(.fatal(ImportExportKeys.msgAafCoordinateRange, raw, recordNumber: recordNumber, field: field))
             return nil
         }
 
@@ -121,13 +121,13 @@ enum AafFieldParsers {
 
         let lower = trimmed.lowercased()
         guard let hIndex = lower.firstIndex(of: "h") else {
-            messages.append(.fatal("Invalid AAF Greenwich offset: '\(raw)'.", recordNumber: recordNumber, field: "greenwichOffset"))
+            messages.append(.fatal(ImportExportKeys.msgAafInvalidOffset, raw, recordNumber: recordNumber, field: "greenwichOffset"))
             return nil
         }
         let hoursText = String(lower[lower.startIndex..<hIndex])
         let afterH = lower[lower.index(after: hIndex)...]
         guard let directionChar = afterH.first, directionChar == "e" || directionChar == "w" else {
-            messages.append(.fatal("Invalid AAF Greenwich offset direction: '\(raw)'.", recordNumber: recordNumber, field: "greenwichOffset"))
+            messages.append(.fatal(ImportExportKeys.msgAafInvalidOffsetDirection, raw, recordNumber: recordNumber, field: "greenwichOffset"))
             return nil
         }
         var rest = String(afterH.dropFirst())
@@ -140,7 +140,7 @@ enum AafFieldParsers {
         let minutesText = rest.isEmpty ? "0" : rest
 
         guard let hours = Int(hoursText), let minutes = Int(minutesText), let seconds = Int(secondsText) else {
-            messages.append(.fatal("Invalid AAF Greenwich offset: '\(raw)'.", recordNumber: recordNumber, field: "greenwichOffset"))
+            messages.append(.fatal(ImportExportKeys.msgAafInvalidOffset, raw, recordNumber: recordNumber, field: "greenwichOffset"))
             return nil
         }
         let magnitude = hours * 3600 + minutes * 60 + seconds

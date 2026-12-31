@@ -44,10 +44,14 @@ struct AllMidpointsView: View {
             .padding()
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnMidpoints, part: t(MidpointsKeys.btnAllMidpoints),
+                                 title: t(MidpointsKeys.allMidpointsTitle), isEmpty: midpoints.isEmpty) {
+                twoColumns
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "midpoints")
         }
         .sheet(isPresented: $showHelp) {
@@ -56,13 +60,13 @@ struct AllMidpointsView: View {
                     Text(t(MidpointsKeys.allHelp))
                         .padding()
                 }
-                .navigationTitle("Help")
+                .navigationTitle(SharedText.help)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("OK") { showHelp = false }
+                        Button(SharedText.ok) { showHelp = false }
                     }
                 }
             }
@@ -76,19 +80,23 @@ struct AllMidpointsView: View {
     private var midpointsGrid: some View {
         GeometryReader { geo in
             let useTwo = geo.size.width >= 600
-            let half = midpoints.count / 2 + midpoints.count % 2
 
             if useTwo {
-                HStack(alignment: .top, spacing: 16) {
-                    midpointsColumn(Array(midpoints.prefix(half)))
-                    midpointsColumn(Array(midpoints.suffix(from: half)))
-                }
+                twoColumns
             } else {
                 midpointsColumn(midpoints)
             }
         }
         // Give GeometryReader a concrete height so ScrollView can size correctly.
         .frame(minHeight: rowHeight * CGFloat((midpoints.count + 1) / 2 + 2))
+    }
+
+    private var twoColumns: some View {
+        let half = midpoints.count / 2 + midpoints.count % 2
+        return HStack(alignment: .top, spacing: 16) {
+            midpointsColumn(Array(midpoints.prefix(half)))
+            midpointsColumn(Array(midpoints.suffix(from: half)))
+        }
     }
 
     private let rowHeight: CGFloat = 32
@@ -128,12 +136,12 @@ struct AllMidpointsView: View {
             Text(GlyphSelector.getGlyphForFactor(mp.factor1))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(mp.factor1.localizedName)
+                .accessibilityLabel(NSLocalizedString(mp.factor1.localizedName, comment: ""))
 
             Text(GlyphSelector.getGlyphForFactor(mp.factor2))
                 .font(.custom("EnigmaAstrology3", size: 18))
                 .frame(width: glyphW, alignment: .center)
-                .accessibilityLabel(mp.factor2.localizedName)
+                .accessibilityLabel(NSLocalizedString(mp.factor2.localizedName, comment: ""))
 
             positionText(mp.position)
                 .frame(width: posW, alignment: .trailing)

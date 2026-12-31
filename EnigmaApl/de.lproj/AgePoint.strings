@@ -34,3 +34,8 @@
 "view.agepoint.overview.age"       = "%d";
 
 "view.agepointresults.help"        = "Der Inhalt dieses Bildschirms hängt von der Auswahl ab, die Sie im Eingabebildschirm getroffen haben.\n\nWenn Sie 'Position für Ereignis' gewählt haben, sehen Sie drei Tabs. Der Tab 'Positionen' zeigt die genaue Alterspunkt-Position. Der Tab 'Übereinstimmungen' zeigt Aspekte und Mittelpunkte zum Radix. Das Sternchen '*' steht für die Alterspunkt-Position. Der Tab 'Rad' zeigt das Horoskop mit der Alterspunkt-Position, die durch einen Pfeil angezeigt wird.\n\nWenn Sie 'Übersicht' gewählt haben, sehen Sie zwei Tabs. Der Tab 'Positionen' zeigt eine Liste mit der Alterspunkt-Position für jedes Jahr von 0 bis 71. Für die Alter 0–48 wird auch das entsprechende Alter im zweiten Zyklus angezeigt (z. B. 0/72, 1/73 … 48/120). Im Tab 'Rad' sehen Sie die Horoskopfigur mit Jahresmarkierungen im äußeren Ring.\n\nFür beide Horoskopfiguren können Sie über die Icons oben zwischen Farbe und Schwarz/Weiß wechseln, Aspekte ein- oder ausblenden und die Figur als PNG exportieren.";
+
+/* Errors */
+"view.agepoint.error.nochart" = "Kein Horoskop ausgewählt.";
+"view.agepoint.error.houses"  = "Die Häuser konnten nicht berechnet werden.";
+"view.agepoint.error.noevent" = "Kein Ereignis ausgewählt.";

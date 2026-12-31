@@ -224,9 +224,9 @@ enum LocationDbError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .databaseNotFound:      return "enigma.db not found in app bundle."
-        case .cannotOpen(let path):  return "Cannot open database at \(path)."
-        case .prepareFailed(let sql): return "Failed to prepare SQL: \(sql)"
+        case .databaseNotFound:      return SharedText.text(SharedKeys.locationDbNotFound)
+        case .cannotOpen(let path):  return String(format: SharedText.text(SharedKeys.locationDbCannotOpen), path)
+        case .prepareFailed:         return SharedText.text(SharedKeys.locationDbQueryFailed)
         }
     }
 }

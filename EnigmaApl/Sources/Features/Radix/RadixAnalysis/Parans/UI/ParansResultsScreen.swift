@@ -30,8 +30,7 @@ struct ParansResultsScreen: View {
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let result = paranModel.result {
-                let offsetHours = chartSession.selected?.timeZoneOffsetHours ?? 0.0
+            } else if paranModel.result != nil {
                 VStack(alignment: .leading, spacing: 0) {
                     WrappingSegmentedPicker(selection: $selectedTab) {
                         Text(t(ParansKeys.tabPositions)).tag(ParansTab.positions)
@@ -41,23 +40,45 @@ struct ParansResultsScreen: View {
 
                     Divider().padding(.top, 8)
 
-                    switch selectedTab {
-                    case .positions: ParansPositionsTab(allTimes: result.allTimes, offsetHours: offsetHours)
-                    case .matches:   ParansMatchesTab(matches: result.matches, offsetHours: offsetHours)
-                    }
+                    resultContent
                 }
             }
         }
         .columnToolbar {
+            AnalysisExportButton(analysisKey: RadixAnalysisKeys.btnParans, part: tabName,
+                                 title: "\(t(ParansKeys.title)) - \(tabName)", isEmpty: isTabEmpty) {
+                resultContent.fixedSize()
+            }
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "parans")
         }
         .sheet(isPresented: $showHelp) {
             WheelHelpSheet(helpText: t(ParansKeys.helpResults))
         }
+    }
+
+    /// The table of the selected tab, for the screen and for the export.
+    @ViewBuilder
+    private var resultContent: some View {
+        if let result = paranModel.result {
+            let offsetHours = chartSession.selected?.timeZoneOffsetHours ?? 0.0
+            switch selectedTab {
+            case .positions: ParansPositionsTab(allTimes: result.allTimes, offsetHours: offsetHours)
+            case .matches:   ParansMatchesTab(matches: result.matches, offsetHours: offsetHours)
+            }
+        }
+    }
+
+    private var tabName: String {
+        t(selectedTab == .positions ? ParansKeys.tabPositions : ParansKeys.tabMatches)
+    }
+
+    private var isTabEmpty: Bool {
+        guard !paranModel.isCalculating, let result = paranModel.result else { return true }
+        return selectedTab == .positions ? result.allTimes.isEmpty : result.matches.isEmpty
     }
 }
 

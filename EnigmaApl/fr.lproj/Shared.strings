@@ -7,3 +7,32 @@
 "shared.config.houses" = "Maisons : %@";
 "shared.config.tropical" = "Tropical";
 "shared.config.sidereal" = "Sidéral (%@)";
+
+/* Shared buttons, dates and messages */
+"shared.btn.ok"                     = "OK";
+"shared.btn.cancel"                 = "Annuler";
+"shared.btn.help"                   = "Aide";
+"shared.btn.export"                 = "Exporter";
+"shared.btn.exportpdf"              = "Exporter en PDF";
+"shared.btn.color"                  = "Passer en couleur";
+"shared.btn.blackwhite"             = "Passer en noir et blanc";
+"shared.btn.showaspects"            = "Afficher les aspects";
+"shared.btn.hideaspects"            = "Masquer les aspects";
+"shared.btn.showtime"               = "Afficher l'heure";
+"shared.btn.hidetime"               = "Masquer l'heure";
+"shared.factsheet.notfound"         = "Le factsheet n'a pas été trouvé.";
+"shared.date.placeholder"           = "aaaa/mm/jj";
+"shared.time.placeholder"           = "hh:mm:ss";
+"shared.date.invalidmonth"          = "Le mois doit être compris entre 1 et 12";
+"shared.date.invalidday"            = "Le jour doit être au moins 1";
+"shared.date.daytoolarge.gregorian" = "Le jour %1$d n'existe pas pour le mois %2$d du calendrier grégorien (maximum %3$d)";
+"shared.date.daytoolarge.julian"    = "Le jour %1$d n'existe pas pour le mois %2$d du calendrier julien (maximum %3$d)";
+"shared.date.invalid"               = "Date invalide";
+
+"shared.calendar.gregorian.short" = "Grég.";
+"shared.calendar.julian.short"    = "Jul.";
+
+/* Database with locations */
+"shared.locationdb.notfound"    = "La base de données des lieux n'a pas été trouvée.";
+"shared.locationdb.cannotopen"  = "La base de données des lieux ne peut pas être ouverte : %@";
+"shared.locationdb.queryfailed" = "Les lieux n'ont pas pu être lus.";

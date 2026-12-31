@@ -155,3 +155,15 @@
 "view.researchprojectconfigscreen.dial.90"             = "90°";
 "view.researchprojectconfigscreen.dial.45"             = "45°";
 "view.researchprojectconfigscreen.help"                = "In diesem Bildschirm können Sie detaillierte Informationen zu Ihrem Projekt eingeben. Der Inhalt hängt vom Untersuchungstyp ab. Es kann um Orben, das Häusersystem oder die zu verwendende Midpunktscheibe gehen.\n\nIn allen Fällen können Sie die Faktoren auswählen, die Sie in Ihre Untersuchung einbeziehen möchten. Enigma wählt bereits die Einstellungen vor, die Sie in der aktuellen Konfiguration festgelegt haben, aber viele dieser Einstellungen können angepasst werden.\n\nWenn Sie einen Orb anpassen möchten, aktivieren Sie das Kontrollkästchen 'Mit festem Orb überschreiben'; Sie erhalten dann ein Eingabefeld für die Orben.\n\nKlicken Sie auf die Schaltfläche 'Speichern', um das Projekt in der Datenbank zu speichern und die Untersuchung gegebenenfalls auszuführen.";
+
+/* Fields in a data file, default file name */
+"view.researchprojectdetailscreen.file.field.year"      = "Jahr";
+"view.researchprojectdetailscreen.file.field.month"     = "Monat";
+"view.researchprojectdetailscreen.file.field.day"       = "Tag";
+"view.researchprojectdetailscreen.file.field.hour"      = "Stunde";
+"view.researchprojectdetailscreen.file.field.minute"    = "Minute";
+"view.researchprojectdetailscreen.file.field.second"    = "Sekunde";
+"view.researchprojectdetailscreen.file.field.latitude"  = "Breite";
+"view.researchprojectdetailscreen.file.field.longitude" = "Länge";
+"view.researchprojectdetailscreen.file.field.offset"    = "Zeitunterschied zur UT";
+"view.researchprojectdetailscreen.result.filename"      = "Ergebnisse";

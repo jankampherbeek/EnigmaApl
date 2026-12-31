@@ -6,34 +6,37 @@ import SwiftUI
 
 struct BlaConfigPositionsView: View {
     @ObservedObject var model: BlaSchemaModel
+    @Environment(\.isExporting) private var isExporting
 
     private func t(_ key: String) -> String {
         NSLocalizedString(key, tableName: "BlaSchema", bundle: .main, comment: "")
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            GroupBox {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(t(BlaSchemaKeys.explanation))
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: isExporting ? AnalysisExportLayout.blockSpacing : 12) {
+            if !isExporting {
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(t(BlaSchemaKeys.explanation))
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
 
-                    Picker(t(BlaSchemaKeys.configHouseSystem), selection: $model.houseSystem) {
-                        // The BLA schema needs house cusps, so 'No houses' is not offered.
-                        ForEach(HouseSystems.allCases.filter { $0 != .noHouses }, id: \.self) { system in
-                            Text(LocalizedStringKey(system.localizedName)).tag(system)
+                        Picker(t(BlaSchemaKeys.configHouseSystem), selection: $model.houseSystem) {
+                            // The BLA schema needs house cusps, so 'No houses' is not offered.
+                            ForEach(HouseSystems.allCases.filter { $0 != .noHouses }, id: \.self) { system in
+                                Text(LocalizedStringKey(system.localizedName)).tag(system)
+                            }
                         }
-                    }
 
-                    Toggle(t(BlaSchemaKeys.configUseChiron), isOn: $model.useChiron)
-                    Toggle(t(BlaSchemaKeys.configUseCeres), isOn: $model.useCeres)
-                    Toggle(t(BlaSchemaKeys.configUseDecanates), isOn: $model.useDecanates)
-                    Toggle(t(BlaSchemaKeys.configUseTrueNode), isOn: $model.useTrueNode)
+                        Toggle(t(BlaSchemaKeys.configUseChiron), isOn: $model.useChiron)
+                        Toggle(t(BlaSchemaKeys.configUseCeres), isOn: $model.useCeres)
+                        Toggle(t(BlaSchemaKeys.configUseDecanates), isOn: $model.useDecanates)
+                        Toggle(t(BlaSchemaKeys.configUseTrueNode), isOn: $model.useTrueNode)
 
-                    Picker(t(BlaSchemaKeys.configBlackMoonCorrectionType), selection: $model.blackMoonCorrectionType) {
-                        ForEach(BlackMoonCorrectionType.allCases, id: \.self) { type in
-                            Text(LocalizedStringKey(type.rbKey)).tag(type)
+                        Picker(t(BlaSchemaKeys.configBlackMoonCorrectionType), selection: $model.blackMoonCorrectionType) {
+                            ForEach(BlackMoonCorrectionType.allCases, id: \.self) { type in
+                                Text(LocalizedStringKey(type.rbKey)).tag(type)
+                            }
                         }
                     }
                 }

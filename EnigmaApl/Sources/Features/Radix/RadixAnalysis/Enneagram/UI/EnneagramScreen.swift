@@ -88,7 +88,7 @@ struct EnneagramOptionsView: View {
             Button { showHelp = true } label: {
                 Image(systemName: "questionmark.circle")
             }
-            .accessibilityLabel("Help")
+            .accessibilityLabel(SharedText.help)
             FactsheetButton(baseName: "enneagram")
         }
         .sheet(isPresented: $showHelp) {

@@ -18,7 +18,7 @@ struct WheelHelpSheet: View {
             }
             HStack {
                 Spacer()
-                Button("OK") { dismiss() }
+                Button(SharedText.ok) { dismiss() }
                     .keyboardShortcut(.defaultAction)
                     .buttonStyle(.borderedProminent)
             }

@@ -259,7 +259,7 @@
 "enum.roddenrating.b" = "B - (Auto)biografie";
 "enum.roddenrating.c" = "C - Voorzichtig, geen bron";
 "enum.roddenrating.dd" = "DD - Twijfelachtige data";
-"enum.roddenrating.x" = "X - Geen geboortетijd";
+"enum.roddenrating.x" = "X - Geen geboortetijd";
 "enum.roddenrating.xx" = "XX - Geen geboortedatum";
 // UT Offset direction
 "enum.utoffsetdirection.earlier" = "Eerder";
@@ -402,3 +402,7 @@
 "enum.importexportsection.enigma" = "Enigma";
 "enum.importexportsection.quickchart" = "QuickChart";
 "enum.importexportsection.aaf97" = "AAF'97";
+
+"enum.factor.agepoint"     = "Leeftijdspunt";
+"enum.zodiactype.sidereal" = "Siderisch";
+"enum.zodiactype.tropical" = "Tropisch";
